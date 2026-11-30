@@ -10,17 +10,29 @@ import {
   Clock,
   XCircle,
   Eye,
-  Mail,
-  Phone,
-  Building,
   User,
   GraduationCap,
   Lock,
   Loader2,
-  AlertCircle
+  AlertCircle,
+  BookOpen,
+  Calendar,
+  MessageSquare,
+  Plus,
+  Trash2,
+  Edit
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
-import { Speaker, CampusAmbassador, ApplicationStatus } from '../../types/database';
+import {
+  Speaker,
+  CampusAmbassador,
+  CampusBooking,
+  ResourceItem,
+  ResourceItemInsert,
+  ApplicationStatus,
+  ResourceType,
+  ResourceCategory
+} from '../../types/database';
 import {
   fetchSpeakers,
   updateSpeakerStatus,
@@ -31,6 +43,22 @@ import {
   updateAmbassadorStatus,
   exportAmbassadorsToCsv
 } from '../../services/ambassadorService';
+import {
+  fetchCampusBookings,
+  updateBookingStatus,
+  exportBookingsToCsv
+} from '../../services/campusBookingService';
+import {
+  fetchAdminResources,
+  createResource,
+  updateResource,
+  deleteResource
+} from '../../services/resourceService';
+import {
+  openWhatsApp,
+  getSpeakerApprovedConfirmationMessage,
+  getCampusBookingApprovedConfirmationMessage
+} from '../../services/whatsappService';
 
 interface AdminDashboardProps {
   isOpen: boolean;
@@ -38,7 +66,7 @@ interface AdminDashboardProps {
 }
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose }) => {
-  const [activeTab, setActiveTab] = useState<'speakers' | 'ambassadors'>('speakers');
+  const [activeTab, setActiveTab] = useState<'speakers' | 'bookings' | 'resources' | 'ambassadors'>('speakers');
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [adminEmail, setAdminEmail] = useState<string>('');
   const [loginEmail, setLoginEmail] = useState<string>('');
@@ -48,21 +76,43 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
 
   // Data states
   const [speakers, setSpeakers] = useState<Speaker[]>([]);
+  const [bookings, setBookings] = useState<CampusBooking[]>([]);
+  const [resources, setResources] = useState<ResourceItem[]>([]);
   const [ambassadors, setAmbassadors] = useState<CampusAmbassador[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [statusFilter, setStatusFilter] = useState<ApplicationStatus | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
-  // Selected item modal
+  // Selected item inspection modals
   const [selectedSpeaker, setSelectedSpeaker] = useState<Speaker | null>(null);
+  const [selectedBooking, setSelectedBooking] = useState<CampusBooking | null>(null);
   const [selectedAmbassador, setSelectedAmbassador] = useState<CampusAmbassador | null>(null);
+
+  // Resource CMS modal state
+  const [isResourceModalOpen, setIsResourceModalOpen] = useState<boolean>(false);
+  const [editingResource, setEditingResource] = useState<ResourceItem | null>(null);
+  const [resourceFormData, setResourceFormData] = useState<ResourceItemInsert>({
+    title: '',
+    type: 'book',
+    category: 'sql',
+    badge: 'FREE BOOK',
+    badge_type: 'free',
+    description: '',
+    price: 0,
+    link_text: 'Read Book',
+    link_url: '',
+    cover_image_url: '',
+    author: 'Ctrl Data Grow Editorial',
+    tag: 'SQL & MySQL',
+    content_preview: '',
+    is_published: true,
+  });
 
   // Check auth session on load
   useEffect(() => {
     if (!isOpen) return;
 
     if (!isSupabaseConfigured()) {
-      // In dev mode when Supabase is not configured yet, allow demo inspection
       setIsAuthenticated(true);
       setAdminEmail('admin@ctrldatagrow.com (Local Preview Mode)');
       return;
@@ -96,21 +146,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
     if (!isOpen || !isAuthenticated) return;
     setLoading(true);
 
-    if (activeTab === 'speakers') {
-      const res = await fetchSpeakers({
-        status: statusFilter,
-        searchQuery: searchQuery,
-      });
-      setSpeakers(res.speakers);
-    } else {
-      const res = await fetchCampusAmbassadors({
-        status: statusFilter,
-        searchQuery: searchQuery,
-      });
-      setAmbassadors(res.ambassadors);
+    try {
+      if (activeTab === 'speakers') {
+        const res = await fetchSpeakers({ status: statusFilter, searchQuery });
+        setSpeakers(res.speakers);
+      } else if (activeTab === 'bookings') {
+        const res = await fetchCampusBookings({ status: statusFilter, searchQuery });
+        setBookings(res.bookings);
+      } else if (activeTab === 'resources') {
+        const res = await fetchAdminResources();
+        setResources(res.resources);
+      } else if (activeTab === 'ambassadors') {
+        const res = await fetchCampusAmbassadors({ status: statusFilter, searchQuery });
+        setAmbassadors(res.ambassadors);
+      }
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   }, [isOpen, isAuthenticated, activeTab, statusFilter, searchQuery]);
 
   useEffect(() => {
@@ -126,14 +180,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
     setLoginLoading(true);
 
     try {
-      if (!isSupabaseConfigured()) {
-        // Fallback demo mode
-        setIsAuthenticated(true);
-        setAdminEmail(loginEmail || 'admin@ctrldatagrow.com');
-        setLoginLoading(false);
-        return;
-      }
-
       const { data, error } = await supabase.auth.signInWithPassword({
         email: loginEmail.trim(),
         password: loginPassword,
@@ -153,12 +199,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
   };
 
   const handleLogout = async () => {
-    if (isSupabaseConfigured()) {
-      await supabase.auth.signOut();
-    }
+    await supabase.auth.signOut();
     setIsAuthenticated(false);
     setAdminEmail('');
     setSpeakers([]);
+    setBookings([]);
     setAmbassadors([]);
   };
 
@@ -169,6 +214,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
       setSpeakers(prev => prev.map(s => s.id === id ? { ...s, status: newStatus } : s));
       if (selectedSpeaker && selectedSpeaker.id === id) {
         setSelectedSpeaker(prev => prev ? { ...prev, status: newStatus } : null);
+      }
+    } else {
+      alert(`Error updating status: ${res.error}`);
+    }
+  };
+
+  const handleUpdateBookingStatus = async (id: string, newStatus: ApplicationStatus) => {
+    const res = await updateBookingStatus(id, newStatus);
+    if (res.success) {
+      setBookings(prev => prev.map(b => b.id === id ? { ...b, status: newStatus } : b));
+      if (selectedBooking && selectedBooking.id === id) {
+        setSelectedBooking(prev => prev ? { ...prev, status: newStatus } : null);
       }
     } else {
       alert(`Error updating status: ${res.error}`);
@@ -187,27 +244,122 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
     }
   };
 
+  // WhatsApp Actions
+  const handleSendSpeakerWhatsApp = (speaker: Speaker) => {
+    const msg = getSpeakerApprovedConfirmationMessage(speaker.full_name, speaker.registration_id);
+    openWhatsApp(speaker.phone, msg);
+  };
+
+  const handleSendBookingWhatsApp = (booking: CampusBooking) => {
+    const msg = getCampusBookingApprovedConfirmationMessage({
+      contactPerson: booking.contact_person,
+      institution: booking.institution_name,
+      refId: booking.booking_id,
+      preferredDate: booking.preferred_date,
+      topic: booking.preferred_topic,
+      deliveryMode: booking.delivery_mode,
+    });
+    openWhatsApp(booking.phone_number, msg);
+  };
+
   // CSV Export
   const handleExportCsv = () => {
-    let csvContent = '';
-    let filename = '';
-
     if (activeTab === 'speakers') {
-      csvContent = exportSpeakersToCsv(speakers);
-      filename = `cdg-speakers-${new Date().toISOString().slice(0, 10)}.csv`;
-    } else {
-      csvContent = exportAmbassadorsToCsv(ambassadors);
-      filename = `cdg-ambassadors-${new Date().toISOString().slice(0, 10)}.csv`;
+      const csv = exportSpeakersToCsv(speakers);
+      downloadCsv(csv, `CDG_Speakers_${new Date().toISOString().slice(0, 10)}.csv`);
+    } else if (activeTab === 'bookings') {
+      exportBookingsToCsv(bookings);
+    } else if (activeTab === 'ambassadors') {
+      const csv = exportAmbassadorsToCsv(ambassadors);
+      downloadCsv(csv, `CDG_Ambassadors_${new Date().toISOString().slice(0, 10)}.csv`);
     }
+  };
 
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const downloadCsv = (content: string, filename: string) => {
+    const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.setAttribute('href', url);
-    link.setAttribute('download', filename);
+    link.href = url;
+    link.download = filename;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+  };
+
+  // Resource CMS Actions
+  const handleOpenAddResource = () => {
+    setEditingResource(null);
+    setResourceFormData({
+      title: '',
+      type: 'book',
+      category: 'sql',
+      badge: 'FREE BOOK',
+      badge_type: 'free',
+      description: '',
+      price: 0,
+      link_text: 'Read Book',
+      link_url: '',
+      cover_image_url: '',
+      author: 'Ctrl Data Grow Editorial',
+      tag: 'SQL & MySQL',
+      content_preview: '',
+      is_published: true,
+    });
+    setIsResourceModalOpen(true);
+  };
+
+  const handleOpenEditResource = (item: ResourceItem) => {
+    setEditingResource(item);
+    setResourceFormData({
+      title: item.title,
+      type: item.type,
+      category: item.category,
+      badge: item.badge,
+      badge_type: item.badge_type,
+      description: item.description,
+      price: item.price,
+      link_text: item.link_text,
+      link_url: item.link_url || '',
+      cover_image_url: item.cover_image_url || '',
+      author: item.author || '',
+      tag: item.tag,
+      content_preview: item.content_preview || '',
+      is_published: item.is_published,
+    });
+    setIsResourceModalOpen(true);
+  };
+
+  const handleSaveResource = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!resourceFormData.title.trim()) return;
+
+    if (editingResource) {
+      const res = await updateResource(editingResource.id, resourceFormData);
+      if (res.success) {
+        setIsResourceModalOpen(false);
+        loadData();
+      } else {
+        alert('Failed to update resource: ' + res.error);
+      }
+    } else {
+      const res = await createResource(resourceFormData);
+      if (res.success) {
+        setIsResourceModalOpen(false);
+        loadData();
+      } else {
+        alert('Failed to create resource: ' + res.error);
+      }
+    }
+  };
+
+  const handleDeleteResource = async (id: string) => {
+    if (!confirm('Are you sure you want to delete this resource/book?')) return;
+    const res = await deleteResource(id);
+    if (res.success) {
+      setResources(prev => prev.filter(r => r.id !== id));
+    } else {
+      alert('Failed to delete resource: ' + res.error);
+    }
   };
 
   const renderStatusBadge = (status: ApplicationStatus) => {
@@ -257,7 +409,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                 </span>
               </h2>
               <p className="text-xs text-slate-400">
-                Persistent Supabase PostgreSQL Management Desk
+                Resource Persons, Campus Bookings &amp; Learning Resources CMS
               </p>
             </div>
           </div>
@@ -270,7 +422,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                 <button
                   onClick={handleLogout}
                   title="Sign Out"
-                  className="ml-2 text-slate-400 hover:text-rose-400 transition-colors"
+                  className="ml-2 text-slate-400 hover:text-rose-400 transition-colors cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                 </button>
@@ -278,23 +430,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
             )}
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition-colors"
+              className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white transition-colors cursor-pointer"
               aria-label="Close admin dashboard"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
         </div>
-
-        {/* Missing Vercel Environment Variables Banner */}
-        {!isSupabaseConfigured() && (
-          <div className="bg-amber-500/15 border-b border-amber-500/30 px-5 py-2.5 flex items-start sm:items-center gap-2 text-amber-200 text-xs shrink-0">
-            <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5 sm:mt-0" />
-            <div className="leading-relaxed">
-              <strong>Environment Missing:</strong> Supabase is not connected in this deployment. Please add <code className="bg-black/40 px-1.5 py-0.5 rounded font-mono text-amber-100">VITE_SUPABASE_URL</code> and <code className="bg-black/40 px-1.5 py-0.5 rounded font-mono text-amber-100">VITE_SUPABASE_ANON_KEY</code> in your Vercel Project Settings $\rightarrow$ Environment Variables, then redeploy.
-            </div>
-          </div>
-        )}
 
         {/* Auth Barrier if not logged in */}
         {!isAuthenticated ? (
@@ -305,7 +447,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
               </div>
               <h3 className="text-xl font-bold text-center text-white">Administrator Access</h3>
               <p className="text-xs text-center text-slate-300 mt-1 mb-6">
-                Please sign in with your authorized CDG Supabase administrative credentials to inspect registrations.
+                Sign in with authorized administrator credentials (<code className="text-[#8ED0EA]">admin@ctrldatagrow.com</code>)
               </p>
 
               {loginError && (
@@ -365,447 +507,694 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
           /* Authenticated Dashboard Body */
           <div className="flex-1 flex flex-col overflow-hidden">
             
-            {/* Control Strip: Tabs, Search, Filters, CSV Export */}
+            {/* Control Strip: 4 Tabs, Search, Actions */}
             <div className="p-4 bg-[#0B1F33] border-b border-[#1769AA]/20 space-y-3 shrink-0">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                {/* Navigation Tabs */}
-                <div className="flex items-center gap-2 bg-[#071524] p-1 rounded-xl border border-[#1769AA]/30">
+                
+                {/* 4 Navigation Tabs */}
+                <div className="flex flex-wrap items-center gap-1.5 bg-[#071524] p-1 rounded-xl border border-[#1769AA]/30">
                   <button
                     onClick={() => setActiveTab('speakers')}
-                    className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 ${
+                    className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
                       activeTab === 'speakers'
                         ? 'bg-[#138A9E] text-white shadow-sm'
                         : 'text-slate-400 hover:text-white'
                     }`}
                   >
                     <User className="w-3.5 h-3.5" />
-                    <span>Corporate Speakers</span>
+                    <span>Resource Persons</span>
                     <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-white/20">
                       {speakers.length}
                     </span>
                   </button>
 
                   <button
+                    onClick={() => setActiveTab('bookings')}
+                    className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
+                      activeTab === 'bookings'
+                        ? 'bg-[#138A9E] text-white shadow-sm'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    <Calendar className="w-3.5 h-3.5" />
+                    <span>Campus Bookings</span>
+                    <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-white/20">
+                      {bookings.length}
+                    </span>
+                  </button>
+
+                  <button
+                    onClick={() => setActiveTab('resources')}
+                    className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
+                      activeTab === 'resources'
+                        ? 'bg-[#138A9E] text-white shadow-sm'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    <BookOpen className="w-3.5 h-3.5" />
+                    <span>Books &amp; CMS</span>
+                    <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-white/20">
+                      {resources.length}
+                    </span>
+                  </button>
+
+                  <button
                     onClick={() => setActiveTab('ambassadors')}
-                    className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 ${
+                    className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
                       activeTab === 'ambassadors'
                         ? 'bg-[#138A9E] text-white shadow-sm'
                         : 'text-slate-400 hover:text-white'
                     }`}
                   >
                     <GraduationCap className="w-3.5 h-3.5" />
-                    <span>Campus Ambassadors</span>
+                    <span>Ambassadors</span>
                     <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-white/20">
                       {ambassadors.length}
                     </span>
                   </button>
                 </div>
 
-                {/* Actions: Refresh & CSV Export */}
+                {/* Right Actions */}
                 <div className="flex items-center gap-2">
+                  {activeTab === 'resources' && (
+                    <button
+                      onClick={handleOpenAddResource}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow-sm transition-all cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Add Book / Resource</span>
+                    </button>
+                  )}
+
                   <button
                     onClick={loadData}
                     disabled={loading}
-                    className="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white transition-colors"
+                    className="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer"
                     title="Refresh Data"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-[#138A9E]' : ''}`} />
                   </button>
 
-                  <button
-                    onClick={handleExportCsv}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1769AA]/30 hover:bg-[#1769AA]/50 border border-[#1769AA]/40 text-xs font-bold text-[#8ED0EA] transition-all"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>Export CSV</span>
-                  </button>
+                  {activeTab !== 'resources' && (
+                    <button
+                      onClick={handleExportCsv}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1769AA]/30 hover:bg-[#1769AA]/50 border border-[#1769AA]/40 text-xs font-bold text-[#8ED0EA] transition-all cursor-pointer"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Export CSV</span>
+                    </button>
+                  )}
                 </div>
               </div>
 
               {/* Search & Status Filters */}
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="relative flex-1 min-w-[240px]">
-                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder={
-                      activeTab === 'speakers'
-                        ? 'Search speakers by name, email, company, topics, or ID...'
-                        : 'Search ambassadors by name, email, college, branch, or ID...'
-                    }
-                    className="w-full bg-[#071524] border border-[#1769AA]/30 rounded-xl pl-9 pr-3.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#138A9E]"
-                  />
-                </div>
+              {activeTab !== 'resources' && (
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="relative flex-1 min-w-[240px]">
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder={`Search ${activeTab}...`}
+                      className="w-full bg-[#071524] border border-[#1769AA]/30 rounded-xl pl-9 pr-3.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#138A9E]"
+                    />
+                  </div>
 
-                <div className="flex items-center gap-1 text-xs">
-                  <span className="text-slate-400 text-[11px] mr-1">Status:</span>
-                  {(['all', 'pending', 'under_review', 'approved', 'rejected'] as const).map((st) => (
-                    <button
-                      key={st}
-                      onClick={() => setStatusFilter(st)}
-                      className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-colors ${
-                        statusFilter === st
-                          ? 'bg-white/20 text-white border border-white/30'
-                          : 'text-slate-400 hover:text-white hover:bg-white/5'
-                      }`}
+                  <div className="flex items-center gap-1 text-xs">
+                    <span className="text-slate-400 text-[11px] mr-1">Status:</span>
+                    {(['all', 'pending', 'under_review', 'approved', 'rejected'] as const).map((st) => (
+                      <button
+                        key={st}
+                        onClick={() => setStatusFilter(st)}
+                        className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                          statusFilter === st
+                            ? 'bg-white/20 text-white border border-white/30'
+                            : 'text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        {st.replace('_', ' ')}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* TAB CONTENT 1: Resource Persons (Speakers) */}
+            {activeTab === 'speakers' && (
+              <div className="flex-1 overflow-y-auto p-4">
+                {speakers.length === 0 ? (
+                  <div className="text-center py-16 text-slate-400 text-xs">
+                    No speaker registrations found matching current filter.
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto rounded-xl border border-[#1769AA]/20 bg-[#071524]">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-[#102A45] text-slate-300 font-semibold border-b border-[#1769AA]/30">
+                        <tr>
+                          <th className="p-3">Ref ID</th>
+                          <th className="p-3">Speaker Name</th>
+                          <th className="p-3">Designation &amp; Company</th>
+                          <th className="p-3">Phone / WhatsApp</th>
+                          <th className="p-3">Key Topics</th>
+                          <th className="p-3">Status</th>
+                          <th className="p-3 text-right">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#1769AA]/20 text-slate-200">
+                        {speakers.map((s) => (
+                          <tr key={s.id} className="hover:bg-white/5 transition-colors">
+                            <td className="p-3 font-mono text-[11px] text-[#8ED0EA]">
+                              {s.registration_id}
+                            </td>
+                            <td className="p-3 font-bold text-white flex items-center gap-2">
+                              {s.photo_url && (
+                                <img
+                                  src={s.photo_url}
+                                  alt={s.full_name}
+                                  className="w-7 h-7 rounded-full object-cover border border-[#138A9E]"
+                                />
+                              )}
+                              <span>{s.full_name}</span>
+                            </td>
+                            <td className="p-3">
+                              <span className="font-semibold">{s.designation}</span> at {s.company}
+                            </td>
+                            <td className="p-3 font-mono">{s.phone}</td>
+                            <td className="p-3 truncate max-w-xs">{s.topics}</td>
+                            <td className="p-3">{renderStatusBadge(s.status)}</td>
+                            <td className="p-3 text-right">
+                              <div className="inline-flex items-center gap-1.5">
+                                <button
+                                  onClick={() => setSelectedSpeaker(s)}
+                                  className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white"
+                                  title="View Details"
+                                >
+                                  <Eye className="w-3.5 h-3.5" />
+                                </button>
+
+                                <button
+                                  onClick={() => handleSendSpeakerWhatsApp(s)}
+                                  className="p-1.5 rounded-lg bg-emerald-600/30 hover:bg-emerald-600 text-emerald-300 hover:text-white transition-colors"
+                                  title="Send WhatsApp Confirmation"
+                                >
+                                  <MessageSquare className="w-3.5 h-3.5" />
+                                </button>
+
+                                {s.status !== 'approved' && (
+                                  <button
+                                    onClick={() => handleUpdateSpeakerStatus(s.id, 'approved')}
+                                    className="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-[10px] font-bold text-white transition-colors"
+                                  >
+                                    Approve
+                                  </button>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* TAB CONTENT 2: Campus Bookings */}
+            {activeTab === 'bookings' && (
+              <div className="flex-1 overflow-y-auto p-4">
+                {bookings.length === 0 ? (
+                  <div className="text-center py-16 text-slate-400 text-xs">
+                    No campus bookings found matching current filter.
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto rounded-xl border border-[#1769AA]/20 bg-[#071524]">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-[#102A45] text-slate-300 font-semibold border-b border-[#1769AA]/30">
+                        <tr>
+                          <th className="p-3">Booking ID</th>
+                          <th className="p-3">Institution Name</th>
+                          <th className="p-3">Contact Person &amp; Phone</th>
+                          <th className="p-3">Department</th>
+                          <th className="p-3">Session Date</th>
+                          <th className="p-3">Topic</th>
+                          <th className="p-3">Status</th>
+                          <th className="p-3 text-right">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#1769AA]/20 text-slate-200">
+                        {bookings.map((b) => (
+                          <tr key={b.id} className="hover:bg-white/5 transition-colors">
+                            <td className="p-3 font-mono text-[11px] text-[#8ED0EA]">
+                              {b.booking_id}
+                            </td>
+                            <td className="p-3 font-bold text-white">
+                              {b.institution_name}
+                            </td>
+                            <td className="p-3">
+                              <div>{b.contact_person} ({b.designation})</div>
+                              <div className="text-slate-400 font-mono text-[11px]">{b.phone_number}</div>
+                            </td>
+                            <td className="p-3 truncate max-w-xs">{b.department}</td>
+                            <td className="p-3 font-semibold text-amber-300">{b.preferred_date}</td>
+                            <td className="p-3 truncate max-w-xs">{b.preferred_topic}</td>
+                            <td className="p-3">{renderStatusBadge(b.status)}</td>
+                            <td className="p-3 text-right">
+                              <div className="inline-flex items-center gap-1.5">
+                                <button
+                                  onClick={() => setSelectedBooking(b)}
+                                  className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white"
+                                  title="View Details"
+                                >
+                                  <Eye className="w-3.5 h-3.5" />
+                                </button>
+
+                                <button
+                                  onClick={() => handleSendBookingWhatsApp(b)}
+                                  className="p-1.5 rounded-lg bg-emerald-600/30 hover:bg-emerald-600 text-emerald-300 hover:text-white transition-colors"
+                                  title="Send WhatsApp Confirmation"
+                                >
+                                  <MessageSquare className="w-3.5 h-3.5" />
+                                </button>
+
+                                {b.status !== 'approved' && (
+                                  <button
+                                    onClick={() => handleUpdateBookingStatus(b.id, 'approved')}
+                                    className="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-[10px] font-bold text-white transition-colors"
+                                  >
+                                    Confirm
+                                  </button>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* TAB CONTENT 3: Books & Learning Resources CMS */}
+            {activeTab === 'resources' && (
+              <div className="flex-1 overflow-y-auto p-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {resources.map((item) => (
+                    <div
+                      key={item.id}
+                      className="bg-[#071524] rounded-xl p-4 border border-[#1769AA]/30 flex flex-col justify-between"
                     >
-                      {st.replace('_', ' ')}
-                    </button>
+                      <div>
+                        {item.cover_image_url && (
+                          <div className="w-full h-32 rounded-lg overflow-hidden mb-3 bg-black/40">
+                            <img
+                              src={item.cover_image_url}
+                              alt={item.title}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                        )}
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#138A9E]/20 text-[#8ED0EA] border border-[#138A9E]/30">
+                            {item.type === 'book' ? '📖 Book' : item.type}
+                          </span>
+                          <span className="text-[10px] font-bold text-emerald-400">
+                            {item.price > 0 ? `₹${item.price}` : 'Free'}
+                          </span>
+                        </div>
+
+                        <h4 className="text-sm font-bold text-white mb-1">{item.title}</h4>
+                        {item.author && (
+                          <p className="text-[11px] text-slate-400 mb-2">By {item.author}</p>
+                        )}
+                        <p className="text-xs text-slate-300 line-clamp-2">{item.description}</p>
+                      </div>
+
+                      <div className="pt-3 mt-3 border-t border-white/10 flex items-center justify-between">
+                        <span className={`text-[10px] font-semibold ${item.is_published ? 'text-emerald-400' : 'text-slate-500'}`}>
+                          {item.is_published ? '● Published' : '○ Draft'}
+                        </span>
+
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            onClick={() => handleOpenEditResource(item)}
+                            className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white"
+                            title="Edit Resource"
+                          >
+                            <Edit className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => handleDeleteResource(item.id)}
+                            className="p-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-white"
+                            title="Delete Resource"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
                   ))}
                 </div>
               </div>
-            </div>
+            )}
 
-            {/* Records Table / List */}
-            <div className="flex-1 overflow-y-auto p-4">
-              {loading ? (
-                <div className="py-20 flex flex-col items-center justify-center text-slate-400 space-y-2">
-                  <Loader2 className="w-7 h-7 animate-spin text-[#138A9E]" />
-                  <span className="text-xs">Querying Supabase PostgreSQL...</span>
-                </div>
-              ) : activeTab === 'speakers' ? (
-                speakers.length === 0 ? (
-                  <div className="py-20 text-center text-slate-400 space-y-2">
-                    <p className="text-sm font-semibold">No speaker applications found.</p>
-                    <p className="text-xs text-slate-500">
-                      Submissions made via the Speaker Application form will be securely listed here.
-                    </p>
+            {/* TAB CONTENT 4: Campus Ambassadors */}
+            {activeTab === 'ambassadors' && (
+              <div className="flex-1 overflow-y-auto p-4">
+                {ambassadors.length === 0 ? (
+                  <div className="text-center py-16 text-slate-400 text-xs">
+                    No ambassador applications found matching current filter.
                   </div>
                 ) : (
-                  <div className="space-y-2.5">
-                    {speakers.map((spk) => (
-                      <div
-                        key={spk.id}
-                        className="p-3.5 sm:p-4 rounded-xl bg-[#0E243A] border border-[#1769AA]/30 hover:border-[#138A9E]/50 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
-                      >
-                        <div className="flex items-start gap-3 min-w-0 flex-1">
-                          {/* Speaker Avatar Thumbnail */}
-                          <div className="relative w-11 h-11 sm:w-12 sm:h-12 rounded-xl overflow-hidden bg-[#071524] border border-[#1769AA]/40 shrink-0 flex items-center justify-center mt-0.5 shadow-sm">
-                            {(spk.photo_url || spk.resume_url) ? (
-                              <img
-                                src={spk.photo_url || spk.resume_url || ''}
-                                alt={spk.full_name}
-                                className="w-full h-full object-cover"
-                              />
-                            ) : (
-                              <User className="w-5 h-5 text-slate-500" />
-                            )}
-                          </div>
-
-                          <div className="space-y-1 min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="font-mono text-[10px] text-[#138A9E] font-bold bg-[#138A9E]/10 px-2 py-0.5 rounded border border-[#138A9E]/20">
-                                {spk.registration_id}
-                              </span>
-                              <span className="font-bold text-white text-sm">{spk.full_name}</span>
-                              {renderStatusBadge(spk.status)}
-                            </div>
-
-                            <div className="flex flex-wrap items-center gap-3 text-xs text-slate-300">
-                              <span className="flex items-center gap-1 text-slate-200">
-                                <Building className="w-3 h-3 text-[#138A9E]" />
-                                {spk.designation} at {spk.company}
-                              </span>
-                              <span className="flex items-center gap-1 text-slate-400">
-                                <Mail className="w-3 h-3" />
-                                {spk.email}
-                              </span>
-                              <span className="flex items-center gap-1 text-slate-400">
-                                <Phone className="w-3 h-3" />
-                                {spk.phone}
-                              </span>
-                            </div>
-
-                            <p className="text-xs text-slate-400 line-clamp-1">
-                              <strong className="text-slate-300">Topics:</strong> {spk.topics}
-                            </p>
-                          </div>
-                        </div>
-
-                        {/* Status Changers & View button */}
-                        <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
-                          <button
-                            onClick={() => setSelectedSpeaker(spk)}
-                            className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition-colors flex items-center gap-1"
-                          >
-                            <Eye className="w-3.5 h-3.5" />
-                            <span>Details</span>
-                          </button>
-
-                          <select
-                            value={spk.status}
-                            onChange={(e) => handleUpdateSpeakerStatus(spk.id, e.target.value as ApplicationStatus)}
-                            className="bg-[#071524] border border-[#1769AA]/40 text-xs rounded-lg px-2 py-1.5 text-white focus:outline-none focus:ring-1 focus:ring-[#138A9E]"
-                          >
-                            <option value="pending">Pending</option>
-                            <option value="under_review">Under Review</option>
-                            <option value="approved">Approve</option>
-                            <option value="rejected">Reject</option>
-                          </select>
-                        </div>
-                      </div>
-                    ))}
+                  <div className="overflow-x-auto rounded-xl border border-[#1769AA]/20 bg-[#071524]">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-[#102A45] text-slate-300 font-semibold border-b border-[#1769AA]/30">
+                        <tr>
+                          <th className="p-3">App ID</th>
+                          <th className="p-3">Applicant Name</th>
+                          <th className="p-3">College &amp; Branch</th>
+                          <th className="p-3">Phone</th>
+                          <th className="p-3">Year</th>
+                          <th className="p-3">Status</th>
+                          <th className="p-3 text-right">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#1769AA]/20 text-slate-200">
+                        {ambassadors.map((a) => (
+                          <tr key={a.id} className="hover:bg-white/5 transition-colors">
+                            <td className="p-3 font-mono text-[11px] text-[#8ED0EA]">{a.application_id}</td>
+                            <td className="p-3 font-bold text-white">{a.full_name}</td>
+                            <td className="p-3">{a.college_name} - {a.branch}</td>
+                            <td className="p-3 font-mono">{a.phone}</td>
+                            <td className="p-3">{a.year_of_study}</td>
+                            <td className="p-3">{renderStatusBadge(a.status)}</td>
+                            <td className="p-3 text-right">
+                              <div className="inline-flex items-center gap-1.5">
+                                <button
+                                  onClick={() => setSelectedAmbassador(a)}
+                                  className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white"
+                                  title="View Details"
+                                >
+                                  <Eye className="w-3.5 h-3.5" />
+                                </button>
+                                {a.status !== 'approved' && (
+                                  <button
+                                    onClick={() => handleUpdateAmbassadorStatus(a.id, 'approved')}
+                                    className="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-[10px] font-bold text-white transition-colors"
+                                  >
+                                    Approve
+                                  </button>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
-                )
-              ) : (
-                /* Campus Ambassadors List */
-                ambassadors.length === 0 ? (
-                  <div className="py-20 text-center text-slate-400 space-y-2">
-                    <p className="text-sm font-semibold">No campus ambassador applications found.</p>
-                    <p className="text-xs text-slate-500">
-                      Applications from students will be persistently stored and listed here.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="space-y-2.5">
-                    {ambassadors.map((amb) => (
-                      <div
-                        key={amb.id}
-                        className="p-3.5 sm:p-4 rounded-xl bg-[#0E243A] border border-[#1769AA]/30 hover:border-[#138A9E]/50 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
-                      >
-                        <div className="space-y-1 min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-mono text-[10px] text-[#D6A84F] font-bold bg-[#D6A84F]/10 px-2 py-0.5 rounded border border-[#D6A84F]/20">
-                              {amb.application_id}
-                            </span>
-                            <span className="font-bold text-white text-sm">{amb.full_name}</span>
-                            {renderStatusBadge(amb.status)}
-                          </div>
-
-                          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-300">
-                            <span className="flex items-center gap-1 text-slate-200">
-                              <Building className="w-3 h-3 text-[#138A9E]" />
-                              {amb.college_name} ({amb.city_state})
-                            </span>
-                            <span className="text-slate-400">
-                              {amb.branch} • {amb.year_of_study}
-                            </span>
-                            <span className="flex items-center gap-1 text-slate-400">
-                              <Mail className="w-3 h-3" />
-                              {amb.email}
-                            </span>
-                          </div>
-
-                          <p className="text-xs text-slate-400 line-clamp-1">
-                            <strong className="text-slate-300">Outreach:</strong> {amb.outreach_plan}
-                          </p>
-                        </div>
-
-                        {/* Status Changers & View button */}
-                        <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
-                          <button
-                            onClick={() => setSelectedAmbassador(amb)}
-                            className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition-colors flex items-center gap-1"
-                          >
-                            <Eye className="w-3.5 h-3.5" />
-                            <span>Details</span>
-                          </button>
-
-                          <select
-                            value={amb.status}
-                            onChange={(e) => handleUpdateAmbassadorStatus(amb.id, e.target.value as ApplicationStatus)}
-                            className="bg-[#071524] border border-[#1769AA]/40 text-xs rounded-lg px-2 py-1.5 text-white focus:outline-none focus:ring-1 focus:ring-[#138A9E]"
-                          >
-                            <option value="pending">Pending</option>
-                            <option value="under_review">Under Review</option>
-                            <option value="approved">Approve</option>
-                            <option value="rejected">Reject</option>
-                          </select>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )
-              )}
-            </div>
+                )}
+              </div>
+            )}
 
           </div>
         )}
 
-      </div>
-
-      {/* Speaker Details Modal */}
-      {selectedSpeaker && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="bg-[#0E243A] text-white border border-[#1769AA]/40 rounded-2xl p-6 max-w-xl w-full max-h-[85vh] overflow-y-auto space-y-4">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <div>
-                <span className="font-mono text-xs text-[#138A9E]">{selectedSpeaker.registration_id}</span>
-                <h4 className="text-lg font-bold">{selectedSpeaker.full_name}</h4>
-              </div>
+        {/* Modal: View Speaker Details */}
+        {selectedSpeaker && (
+          <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
+            <div className="bg-[#102A45] rounded-2xl max-w-lg w-full p-6 border border-[#1769AA]/40 text-white relative max-h-[85vh] overflow-y-auto">
               <button
                 onClick={() => setSelectedSpeaker(null)}
-                className="p-1 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white"
+                className="absolute top-4 right-4 p-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
-            </div>
 
-            {/* Speaker Attached Photo Card */}
-            {(selectedSpeaker.photo_url || selectedSpeaker.resume_url) ? (
-              <div className="flex items-center gap-4 p-3 rounded-xl bg-[#071524] border border-[#1769AA]/40">
-                <div className="relative w-16 h-16 rounded-xl overflow-hidden border-2 border-[#138A9E] shrink-0 bg-slate-900 shadow-md">
-                  <img
-                    src={selectedSpeaker.photo_url || selectedSpeaker.resume_url || ''}
-                    alt={selectedSpeaker.full_name}
-                    className="w-full h-full object-cover"
+              <h3 className="text-lg font-bold text-white mb-1">{selectedSpeaker.full_name}</h3>
+              <p className="text-xs text-[#8ED0EA]">{selectedSpeaker.designation} at {selectedSpeaker.company}</p>
+
+              <div className="my-4 space-y-2 text-xs text-slate-300 bg-[#071524] p-3.5 rounded-xl border border-white/5">
+                <p>Registration ID: <strong className="font-mono text-[#8ED0EA]">{selectedSpeaker.registration_id}</strong></p>
+                <p>Email: <strong>{selectedSpeaker.email}</strong></p>
+                <p>Phone: <strong>{selectedSpeaker.phone}</strong></p>
+                <p>LinkedIn: <a href={selectedSpeaker.linkedin_url} target="_blank" rel="noreferrer" className="text-sky-400 underline">{selectedSpeaker.linkedin_url}</a></p>
+                <p>Topics: <strong>{selectedSpeaker.topics}</strong></p>
+                <p>Mode: <strong>{selectedSpeaker.preferred_mode}</strong></p>
+                <p>Status: {renderStatusBadge(selectedSpeaker.status)}</p>
+              </div>
+
+              <div className="flex items-center justify-between pt-2">
+                <button
+                  onClick={() => handleSendSpeakerWhatsApp(selectedSpeaker)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#25D366] text-white text-xs font-bold hover:bg-[#20ba59]"
+                >
+                  <MessageSquare className="w-3.5 h-3.5" />
+                  <span>Send WhatsApp Confirmation</span>
+                </button>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => handleUpdateSpeakerStatus(selectedSpeaker.id, 'approved')}
+                    className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white"
+                  >
+                    Approve Profile
+                  </button>
+                  <button
+                    onClick={() => handleUpdateSpeakerStatus(selectedSpeaker.id, 'rejected')}
+                    className="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white"
+                  >
+                    Reject
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Modal: View Campus Booking Details */}
+        {selectedBooking && (
+          <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
+            <div className="bg-[#102A45] rounded-2xl max-w-lg w-full p-6 border border-[#1769AA]/40 text-white relative max-h-[85vh] overflow-y-auto">
+              <button
+                onClick={() => setSelectedBooking(null)}
+                className="absolute top-4 right-4 p-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
+
+              <h3 className="text-lg font-bold text-white mb-1">{selectedBooking.institution_name}</h3>
+              <p className="text-xs text-[#8ED0EA]">{selectedBooking.department}</p>
+
+              <div className="my-4 space-y-2 text-xs text-slate-300 bg-[#071524] p-3.5 rounded-xl border border-white/5">
+                <p>Booking ID: <strong className="font-mono text-[#8ED0EA]">{selectedBooking.booking_id}</strong></p>
+                <p>Contact: <strong>{selectedBooking.contact_person}</strong> ({selectedBooking.designation})</p>
+                <p>Email: <strong>{selectedBooking.official_email}</strong></p>
+                <p>Phone: <strong>{selectedBooking.phone_number}</strong></p>
+                <p>Date: <strong className="text-amber-300">{selectedBooking.preferred_date}</strong> {selectedBooking.alternative_date && `(Alt: ${selectedBooking.alternative_date})`}</p>
+                <p>Topic: <strong>{selectedBooking.preferred_topic}</strong></p>
+                <p>Audience Size: <strong>{selectedBooking.participants}</strong></p>
+                <p>Mode &amp; Venue: <strong>{selectedBooking.delivery_mode} ({selectedBooking.venue})</strong></p>
+                <p>Duration: <strong>{selectedBooking.session_duration}</strong></p>
+                {selectedBooking.requirements && (
+                  <p>Requirements: <em>{selectedBooking.requirements}</em></p>
+                )}
+                <p>Status: {renderStatusBadge(selectedBooking.status)}</p>
+              </div>
+
+              <div className="flex items-center justify-between pt-2">
+                <button
+                  onClick={() => handleSendBookingWhatsApp(selectedBooking)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#25D366] text-white text-xs font-bold hover:bg-[#20ba59]"
+                >
+                  <MessageSquare className="w-3.5 h-3.5" />
+                  <span>Send WhatsApp Confirmation</span>
+                </button>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => handleUpdateBookingStatus(selectedBooking.id, 'approved')}
+                    className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white"
+                  >
+                    Confirm Session
+                  </button>
+                  <button
+                    onClick={() => handleUpdateBookingStatus(selectedBooking.id, 'rejected')}
+                    className="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white"
+                  >
+                    Reject
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Modal: Add / Edit Book & Resource CMS */}
+        {isResourceModalOpen && (
+          <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
+            <div className="bg-[#102A45] rounded-2xl max-w-lg w-full p-6 border border-[#1769AA]/40 text-white relative max-h-[88vh] overflow-y-auto">
+              <button
+                onClick={() => setIsResourceModalOpen(false)}
+                className="absolute top-4 right-4 p-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
+
+              <h3 className="text-lg font-bold text-white mb-4">
+                {editingResource ? 'Edit Resource / Book' : 'Add New Book or Resource'}
+              </h3>
+
+              <form onSubmit={handleSaveResource} className="space-y-3.5 text-xs">
+                <div>
+                  <label className="block text-slate-300 font-semibold mb-1">Title *</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. SQL & MySQL Master Handbook"
+                    value={resourceFormData.title}
+                    onChange={(e) => setResourceFormData({ ...resourceFormData, title: e.target.value })}
+                    className="w-full bg-[#071524] border border-[#1769AA]/40 rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-[#138A9E]"
                   />
                 </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-slate-300 font-semibold mb-1">Type *</label>
+                    <select
+                      value={resourceFormData.type}
+                      onChange={(e) => setResourceFormData({ ...resourceFormData, type: e.target.value as ResourceType })}
+                      className="w-full bg-[#071524] border border-[#1769AA]/40 rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-[#138A9E]"
+                    >
+                      <option value="book">📖 Book / Handbook</option>
+                      <option value="guide">📑 Guide</option>
+                      <option value="toolkit">🛠️ Toolkit / Code Kit</option>
+                      <option value="blueprint">📊 Dashboard Blueprint</option>
+                      <option value="cheatsheet">📝 Cheat Sheet</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-slate-300 font-semibold mb-1">Category *</label>
+                    <select
+                      value={resourceFormData.category}
+                      onChange={(e) => setResourceFormData({ ...resourceFormData, category: e.target.value as ResourceCategory })}
+                      className="w-full bg-[#071524] border border-[#1769AA]/40 rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-[#138A9E]"
+                    >
+                      <option value="sql">SQL &amp; MySQL</option>
+                      <option value="analytics">Business Analytics</option>
+                      <option value="python">Python &amp; Databricks</option>
+                      <option value="bi">Power BI &amp; Tableau</option>
+                      <option value="career">Career Growth</option>
+                      <option value="general">General</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-slate-300 font-semibold mb-1">Author / Publisher</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Vikram Malhotra & CDG Experts"
+                      value={resourceFormData.author || ''}
+                      onChange={(e) => setResourceFormData({ ...resourceFormData, author: e.target.value })}
+                      className="w-full bg-[#071524] border border-[#1769AA]/40 rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-[#138A9E]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-slate-300 font-semibold mb-1">Price (₹, 0 = Free)</label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={resourceFormData.price}
+                      onChange={(e) => setResourceFormData({ ...resourceFormData, price: Number(e.target.value) })}
+                      className="w-full bg-[#071524] border border-[#1769AA]/40 rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-[#138A9E]"
+                    />
+                  </div>
+                </div>
+
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#138A9E] block">
-                    Verified Profile Headshot
-                  </span>
-                  <p className="text-xs font-bold text-white mt-0.5">{selectedSpeaker.full_name}</p>
-                  <a
-                    href={selectedSpeaker.photo_url || selectedSpeaker.resume_url || '#'}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-[11px] text-[#38BDF8] hover:underline inline-flex items-center gap-1 mt-1 font-medium"
+                  <label className="block text-slate-300 font-semibold mb-1">Cover Image URL</label>
+                  <input
+                    type="url"
+                    placeholder="https://images.unsplash.com/..."
+                    value={resourceFormData.cover_image_url || ''}
+                    onChange={(e) => setResourceFormData({ ...resourceFormData, cover_image_url: e.target.value })}
+                    className="w-full bg-[#071524] border border-[#1769AA]/40 rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-[#138A9E]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-slate-300 font-semibold mb-1">Resource Link / PDF / Drive URL</label>
+                  <input
+                    type="text"
+                    placeholder="https://drive.google.com/... or download URL"
+                    value={resourceFormData.link_url || ''}
+                    onChange={(e) => setResourceFormData({ ...resourceFormData, link_url: e.target.value })}
+                    className="w-full bg-[#071524] border border-[#1769AA]/40 rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-[#138A9E]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-slate-300 font-semibold mb-1">Short Description *</label>
+                  <textarea
+                    rows={2}
+                    required
+                    placeholder="Brief overview of what students will learn..."
+                    value={resourceFormData.description}
+                    onChange={(e) => setResourceFormData({ ...resourceFormData, description: e.target.value })}
+                    className="w-full bg-[#071524] border border-[#1769AA]/40 rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-[#138A9E]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-slate-300 font-semibold mb-1">Content Preview / Syllabus Points</label>
+                  <textarea
+                    rows={2}
+                    placeholder="Detailed bullet points or module breakdown..."
+                    value={resourceFormData.content_preview || ''}
+                    onChange={(e) => setResourceFormData({ ...resourceFormData, content_preview: e.target.value })}
+                    className="w-full bg-[#071524] border border-[#1769AA]/40 rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-[#138A9E]"
+                  />
+                </div>
+
+                <div className="flex items-center gap-2 pt-1">
+                  <input
+                    type="checkbox"
+                    id="is_published"
+                    checked={resourceFormData.is_published}
+                    onChange={(e) => setResourceFormData({ ...resourceFormData, is_published: e.target.checked })}
+                    className="rounded text-[#138A9E] focus:ring-0"
+                  />
+                  <label htmlFor="is_published" className="text-slate-300 font-semibold cursor-pointer">
+                    Publish immediately (Visible in Public Student Hub)
+                  </label>
+                </div>
+
+                <div className="flex items-center justify-end gap-3 pt-3 border-t border-white/10">
+                  <button
+                    type="button"
+                    onClick={() => setIsResourceModalOpen(false)}
+                    className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-300 text-xs font-semibold"
                   >
-                    <span>Open full photo</span>
-                    <span>↗</span>
-                  </a>
-                </div>
-              </div>
-            ) : (
-              <div className="p-3 rounded-xl bg-[#071524] border border-white/5 text-slate-400 text-xs flex items-center gap-2">
-                <User className="w-4 h-4 text-slate-500" />
-                <span>No profile photo was attached with this registration.</span>
-              </div>
-            )}
-
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <div><strong className="text-slate-400">Designation:</strong> <p>{selectedSpeaker.designation}</p></div>
-              <div><strong className="text-slate-400">Company:</strong> <p>{selectedSpeaker.company}</p></div>
-              <div><strong className="text-slate-400">Email:</strong> <p>{selectedSpeaker.email}</p></div>
-              <div><strong className="text-slate-400">Phone:</strong> <p>{selectedSpeaker.phone}</p></div>
-              <div><strong className="text-slate-400">Preferred Mode:</strong> <p>{selectedSpeaker.preferred_mode}</p></div>
-              <div><strong className="text-slate-400">Fee Range:</strong> <p>{selectedSpeaker.fee_range || 'Not specified'}</p></div>
-            </div>
-
-            <div className="text-xs space-y-2 pt-2 border-t border-white/10">
-              <div>
-                <strong className="text-slate-400">LinkedIn Profile:</strong>
-                <a
-                  href={selectedSpeaker.linkedin_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="block text-[#0077B5] hover:underline truncate"
-                >
-                  {selectedSpeaker.linkedin_url}
-                </a>
-              </div>
-              {selectedSpeaker.portfolio_url && (
-                <div>
-                  <strong className="text-slate-400">Portfolio Link:</strong>
-                  <a
-                    href={selectedSpeaker.portfolio_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="block text-[#138A9E] hover:underline truncate"
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-5 py-2 rounded-xl bg-[#138A9E] hover:bg-[#0E6D82] text-white text-xs font-bold shadow-md"
                   >
-                    {selectedSpeaker.portfolio_url}
-                  </a>
+                    {editingResource ? 'Update Resource' : 'Save & Publish'}
+                  </button>
                 </div>
-              )}
-              <div>
-                <strong className="text-slate-400">Topics & Expertise:</strong>
-                <p className="bg-[#071524] p-2.5 rounded-lg border border-white/5 mt-1 leading-relaxed">
-                  {selectedSpeaker.topics}
-                </p>
-              </div>
-              {selectedSpeaker.speaking_experience && (
-                <div>
-                  <strong className="text-slate-400">Speaking Experience:</strong>
-                  <p className="bg-[#071524] p-2.5 rounded-lg border border-white/5 mt-1 leading-relaxed">
-                    {selectedSpeaker.speaking_experience}
-                  </p>
-                </div>
-              )}
-            </div>
-
-            <div className="pt-3 border-t border-white/10 flex items-center justify-between">
-              <div>{renderStatusBadge(selectedSpeaker.status)}</div>
-              <button
-                onClick={() => setSelectedSpeaker(null)}
-                className="px-4 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold"
-              >
-                Close
-              </button>
+              </form>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Ambassador Details Modal */}
-      {selectedAmbassador && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="bg-[#0E243A] text-white border border-[#1769AA]/40 rounded-2xl p-6 max-w-xl w-full max-h-[85vh] overflow-y-auto space-y-4">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <div>
-                <span className="font-mono text-xs text-[#D6A84F]">{selectedAmbassador.application_id}</span>
-                <h4 className="text-lg font-bold">{selectedAmbassador.full_name}</h4>
-              </div>
-              <button
-                onClick={() => setSelectedAmbassador(null)}
-                className="p-1 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <div><strong className="text-slate-400">College:</strong> <p>{selectedAmbassador.college_name}</p></div>
-              <div><strong className="text-slate-400">Location:</strong> <p>{selectedAmbassador.city_state}</p></div>
-              <div><strong className="text-slate-400">Branch:</strong> <p>{selectedAmbassador.branch}</p></div>
-              <div><strong className="text-slate-400">Year:</strong> <p>{selectedAmbassador.year_of_study}</p></div>
-              <div><strong className="text-slate-400">Email:</strong> <p>{selectedAmbassador.email}</p></div>
-              <div><strong className="text-slate-400">WhatsApp:</strong> <p>{selectedAmbassador.phone}</p></div>
-            </div>
-
-            <div className="text-xs space-y-2 pt-2 border-t border-white/10">
-              <div>
-                <strong className="text-slate-400">LinkedIn Profile:</strong>
-                <a
-                  href={selectedAmbassador.linkedin_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="block text-[#0077B5] hover:underline truncate"
-                >
-                  {selectedAmbassador.linkedin_url}
-                </a>
-              </div>
-              {selectedAmbassador.club_involvement && (
-                <div>
-                  <strong className="text-slate-400">Club / Leadership Positions:</strong>
-                  <p className="bg-[#071524] p-2.5 rounded-lg border border-white/5 mt-1 leading-relaxed">
-                    {selectedAmbassador.club_involvement}
-                  </p>
-                </div>
-              )}
-              <div>
-                <strong className="text-slate-400">Campus Outreach Plan:</strong>
-                <p className="bg-[#071524] p-2.5 rounded-lg border border-white/5 mt-1 leading-relaxed">
-                  {selectedAmbassador.outreach_plan}
-                </p>
-              </div>
-            </div>
-
-            <div className="pt-3 border-t border-white/10 flex items-center justify-between">
-              <div>{renderStatusBadge(selectedAmbassador.status)}</div>
-              <button
-                onClick={() => setSelectedAmbassador(null)}
-                className="px-4 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
+      </div>
     </div>
   );
 };

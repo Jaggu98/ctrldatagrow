@@ -59,6 +59,65 @@ export type CampusAmbassadorInsert = Omit<CampusAmbassador, 'id' | 'application_
   status?: ApplicationStatus;
 };
 
+export interface CampusBooking {
+  id: string;
+  booking_id: string;
+  institution_name: string;
+  contact_person: string;
+  designation: string;
+  official_email: string;
+  phone_number: string;
+  college_location?: string | null;
+  department: string;
+  program_type: string;
+  preferred_topic: string;
+  participants: string;
+  preferred_date: string;
+  alternative_date?: string | null;
+  delivery_mode: string;
+  session_duration: string;
+  venue: string;
+  budget_range?: string | null;
+  requirements?: string | null;
+  status: ApplicationStatus;
+  internal_notes?: string | null;
+  reviewed_by?: string | null;
+  reviewed_at?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type CampusBookingInsert = Omit<CampusBooking, 'id' | 'booking_id' | 'status' | 'created_at' | 'updated_at' | 'internal_notes' | 'reviewed_by' | 'reviewed_at'> & {
+  booking_id?: string;
+  status?: ApplicationStatus;
+};
+
+export type ResourceType = 'book' | 'guide' | 'toolkit' | 'blueprint' | 'cheatsheet';
+export type ResourceCategory = 'analytics' | 'sql' | 'bi' | 'python' | 'career' | 'general';
+export type ResourceBadgeType = 'free' | 'premium' | 'official' | 'doc';
+
+export interface ResourceItem {
+  id: string;
+  title: string;
+  type: ResourceType;
+  category: ResourceCategory;
+  badge: string;
+  badge_type: ResourceBadgeType;
+  description: string;
+  price: number;
+  link_text: string;
+  link_url?: string | null;
+  cover_image_url?: string | null;
+  author?: string | null;
+  tag: string;
+  content_preview?: string | null;
+  is_published: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export type ResourceItemInsert = Omit<ResourceItem, 'id' | 'created_at' | 'updated_at'>;
+
 export interface AdminUser {
   id: string;
   user_id: string;

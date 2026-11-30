@@ -14,9 +14,18 @@ import {
   DollarSign,
   MessageSquare,
   Navigation,
-  Briefcase
+  Briefcase,
+  AlertCircle,
+  Share2
 } from 'lucide-react';
 import { Expert } from '../data/mockData';
+import { submitCampusBooking } from '../services/campusBookingService';
+import {
+  openWhatsApp,
+  getCampusBookingUserMessage,
+  getCampusBookingAdminAlert,
+  CDG_OFFICIAL_WHATSAPP
+} from '../services/whatsappService';
 
 interface PartnerModalProps {
   isOpen: boolean;
@@ -53,6 +62,8 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
 
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [referenceId, setReferenceId] = useState<string>('');
   const [isLocating, setIsLocating] = useState(false);
   const [locationStatus, setLocationStatus] = useState<string | null>(null);
 
@@ -108,19 +119,54 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorMsg(null);
     setLoading(true);
 
-    setTimeout(() => {
+    try {
+      const res = await submitCampusBooking(formData);
+      if (res.success) {
+        const ref = res.referenceId || 'CB-' + Date.now().toString().slice(-6);
+        setReferenceId(ref);
+        setSubmitted(true);
+      } else {
+        setErrorMsg(res.error || 'Failed to submit campus booking request. Please check required fields.');
+      }
+    } catch (err: any) {
+      setErrorMsg(err.message || 'An unexpected error occurred. Please try again.');
+    } finally {
       setLoading(false);
-      setSubmitted(true);
-    }, 600);
+    }
   };
 
   const handleReset = () => {
     setSubmitted(false);
+    setReferenceId('');
+    setErrorMsg(null);
     onClose();
+  };
+
+  const handleSendUserReceipt = () => {
+    const msg = getCampusBookingUserMessage(
+      formData.contactPerson || 'Colleague',
+      formData.institutionName || 'your campus',
+      referenceId,
+      formData.preferredTopic
+    );
+    openWhatsApp(formData.phoneNumber, msg);
+  };
+
+  const handleAlertAdminDesk = () => {
+    const msg = getCampusBookingAdminAlert({
+      institution: formData.institutionName,
+      contactPerson: formData.contactPerson,
+      phone: formData.phoneNumber,
+      preferredDate: formData.preferredDate,
+      topic: formData.preferredTopic,
+      refId: referenceId
+    });
+    openWhatsApp(CDG_OFFICIAL_WHATSAPP, msg);
   };
 
   return (
@@ -158,365 +204,395 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
                 <img
                   src={preselectedExpert.image}
                   alt={preselectedExpert.name}
-                  className="w-11 h-11 rounded-full object-cover border-2 border-[#138A9E]"
+                  className="w-12 h-12 rounded-xl object-cover border border-[#138A9E]"
                 />
                 <div>
-                  <h5 className="text-xs sm:text-sm font-bold text-[#0B1F33]">{preselectedExpert.name}</h5>
-                  <p className="text-xs text-slate-500">{preselectedExpert.role} • {preselectedExpert.company}</p>
-                  <p className="text-[11px] text-[#138A9E] font-medium mt-0.5">Focus: {preselectedExpert.expertise}</p>
+                  <h4 className="text-sm font-bold text-[#0B1F33]">{preselectedExpert.name}</h4>
+                  <p className="text-xs text-[#138A9E] font-medium">{preselectedExpert.role}</p>
+                  <p className="text-[11px] text-[#4A6D88] mt-0.5">Specialization: {preselectedExpert.expertise}</p>
                 </div>
               </div>
             )}
 
+            {errorMsg && (
+              <div className="mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
+                <span>{errorMsg}</span>
+              </div>
+            )}
+
             <form onSubmit={handleSubmit} className="space-y-6">
-              
-              {/* Group 1: Institutional & Contact Details */}
-              <div>
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#138A9E] mb-3 flex items-center gap-1.5">
-                  <Building className="w-3.5 h-3.5" />
-                  <span>1. Institutional &amp; Contact Details</span>
-                </h4>
-                
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                  {/* 1. Institution Name */}
+
+              {/* SECTION 1: Institutional & Contact Details */}
+              <div className="space-y-3.5">
+                <div className="flex items-center gap-2 pb-1 border-b border-[#EAF4F8]">
+                  <Building className="w-4 h-4 text-[#138A9E]" />
+                  <span className="text-xs font-bold text-[#0B1F33] tracking-wider uppercase">
+                    1. Institutional &amp; Contact Details
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  {/* Institution name */}
                   <div>
-                    <label className="text-[11px] font-bold text-[#0B1F33] mb-1 block">
-                      Institution Name *
+                    <label className="block text-xs font-semibold text-[#0B1F33] mb-1">
+                      Institution Name <span className="text-red-500">*</span>
                     </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. SRM / GITAM / IIT"
-                      value={formData.institutionName}
-                      onChange={(e) => setFormData({ ...formData, institutionName: e.target.value })}
-                      className="w-full bg-[#F4F9FC] border border-[#D7EAF3] rounded-xl px-3 py-2 text-xs text-[#0B1F33] font-medium focus:outline-none focus:ring-2 focus:ring-[#138A9E]/20 focus:border-[#138A9E]"
-                    />
+                    <div className="relative">
+                      <Building className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. SRM / GITAM / IIT"
+                        value={formData.institutionName}
+                        onChange={(e) => setFormData({ ...formData, institutionName: e.target.value })}
+                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs text-[#0B1F33] focus:border-[#138A9E] focus:outline-none"
+                      />
+                    </div>
                   </div>
 
-                  {/* 2. Contact Person */}
+                  {/* Contact person */}
                   <div>
-                    <label className="text-[11px] font-bold text-[#0B1F33] mb-1 flex items-center gap-1">
-                      <User className="w-3 h-3 text-[#138A9E]" />
-                      <span>Contact Person *</span>
+                    <label className="block text-xs font-semibold text-[#0B1F33] mb-1">
+                      Contact Person <span className="text-red-500">*</span>
                     </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. Dr. K. Sharma"
-                      value={formData.contactPerson}
-                      onChange={(e) => setFormData({ ...formData, contactPerson: e.target.value })}
-                      className="w-full bg-[#F4F9FC] border border-[#D7EAF3] rounded-xl px-3 py-2 text-xs text-[#0B1F33] font-medium focus:outline-none focus:ring-2 focus:ring-[#138A9E]/20 focus:border-[#138A9E]"
-                    />
+                    <div className="relative">
+                      <User className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. Dr. K. Sharma"
+                        value={formData.contactPerson}
+                        onChange={(e) => setFormData({ ...formData, contactPerson: e.target.value })}
+                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs text-[#0B1F33] focus:border-[#138A9E] focus:outline-none"
+                      />
+                    </div>
                   </div>
 
-                  {/* 3. Designation Dropdown */}
+                  {/* Designation (Alphabetical select) */}
                   <div>
-                    <label className="text-[11px] font-bold text-[#0B1F33] mb-1 flex items-center gap-1">
-                      <Briefcase className="w-3 h-3 text-[#138A9E]" />
-                      <span>Designation *</span>
+                    <label className="block text-xs font-semibold text-[#0B1F33] mb-1">
+                      Designation <span className="text-red-500">*</span>
                     </label>
-                    <select
-                      value={formData.designation}
-                      onChange={(e) => setFormData({ ...formData, designation: e.target.value })}
-                      className="w-full bg-[#F4F9FC] border border-[#D7EAF3] rounded-xl px-3 py-2 text-xs text-[#0B1F33] font-medium focus:outline-none focus:ring-2 focus:ring-[#138A9E]/20 focus:border-[#138A9E]"
-                    >
-                      <option value="CLASS TEACHER">CLASS TEACHER</option>
-                      <option value="DEAN">DEAN</option>
-                      <option value="FACULTY CO-ORDINATOR">FACULTY CO-ORDINATOR</option>
-                      <option value="HOD">HOD</option>
-                      <option value="PRINCIPAL">PRINCIPAL</option>
-                      <option value="OTHER">OTHER</option>
-                    </select>
+                    <div className="relative">
+                      <Briefcase className="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" />
+                      <select
+                        value={formData.designation}
+                        onChange={(e) => setFormData({ ...formData, designation: e.target.value })}
+                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs text-[#0B1F33] focus:border-[#138A9E] focus:outline-none bg-white cursor-pointer"
+                      >
+                        <option value="ASSISTANT PROFESSOR">ASSISTANT PROFESSOR</option>
+                        <option value="ASSOCIATE PROFESSOR">ASSOCIATE PROFESSOR</option>
+                        <option value="CLASS TEACHER">CLASS TEACHER</option>
+                        <option value="DEAN / PRINCIPAL">DEAN / PRINCIPAL</option>
+                        <option value="DEPARTMENT HEAD (HOD)">DEPARTMENT HEAD (HOD)</option>
+                        <option value="PLACEMENT OFFICER">PLACEMENT OFFICER</option>
+                        <option value="PROFESSOR">PROFESSOR</option>
+                        <option value="STUDENT BODY LEAD">STUDENT BODY LEAD</option>
+                      </select>
+                    </div>
                   </div>
 
-                  {/* 4. Official Email */}
+                  {/* Official email */}
                   <div>
-                    <label className="text-[11px] font-bold text-[#0B1F33] mb-1 flex items-center gap-1">
-                      <Mail className="w-3 h-3 text-[#138A9E]" />
-                      <span>Official Email *</span>
+                    <label className="block text-xs font-semibold text-[#0B1F33] mb-1">
+                      Official Email <span className="text-red-500">*</span>
                     </label>
-                    <input
-                      type="email"
-                      required
-                      placeholder="dean.academics@college.edu.in"
-                      value={formData.officialEmail}
-                      onChange={(e) => setFormData({ ...formData, officialEmail: e.target.value })}
-                      className="w-full bg-[#F4F9FC] border border-[#D7EAF3] rounded-xl px-3 py-2 text-xs text-[#0B1F33] font-medium focus:outline-none focus:ring-2 focus:ring-[#138A9E]/20 focus:border-[#138A9E]"
-                    />
+                    <div className="relative">
+                      <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                      <input
+                        type="email"
+                        required
+                        placeholder="dean.academics@college.edu.in"
+                        value={formData.officialEmail}
+                        onChange={(e) => setFormData({ ...formData, officialEmail: e.target.value })}
+                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs text-[#0B1F33] focus:border-[#138A9E] focus:outline-none"
+                      />
+                    </div>
                   </div>
 
-                  {/* 5. Phone Number */}
+                  {/* Phone number */}
                   <div>
-                    <label className="text-[11px] font-bold text-[#0B1F33] mb-1 flex items-center gap-1">
-                      <Phone className="w-3 h-3 text-[#138A9E]" />
-                      <span>Phone Number *</span>
+                    <label className="block text-xs font-semibold text-[#0B1F33] mb-1">
+                      Phone / WhatsApp Number <span className="text-red-500">*</span>
                     </label>
-                    <input
-                      type="tel"
-                      required
-                      placeholder="+91 98765 43210"
-                      value={formData.phoneNumber}
-                      onChange={(e) => setFormData({ ...formData, phoneNumber: e.target.value })}
-                      className="w-full bg-[#F4F9FC] border border-[#D7EAF3] rounded-xl px-3 py-2 text-xs text-[#0B1F33] font-medium focus:outline-none focus:ring-2 focus:ring-[#138A9E]/20 focus:border-[#138A9E]"
-                    />
+                    <div className="relative">
+                      <Phone className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                      <input
+                        type="tel"
+                        required
+                        placeholder="+91 98765 43210"
+                        value={formData.phoneNumber}
+                        onChange={(e) => setFormData({ ...formData, phoneNumber: e.target.value })}
+                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs text-[#0B1F33] focus:border-[#138A9E] focus:outline-none"
+                      />
+                    </div>
                   </div>
 
-                  {/* 6. College Location with Live Location or Manual Typing */}
+                  {/* Location with Live GPS Option */}
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="text-[11px] font-bold text-[#0B1F33] flex items-center gap-1">
-                        <MapPin className="w-3 h-3 text-[#138A9E]" />
-                        <span>Location *</span>
+                      <label className="text-xs font-semibold text-[#0B1F33]">
+                        Location <span className="text-red-500">*</span>
                       </label>
                       <button
                         type="button"
                         onClick={handleGetLiveLocation}
                         disabled={isLocating}
-                        className="inline-flex items-center gap-1 text-[10px] font-bold text-[#138A9E] hover:text-[#0E6D82] bg-[#EAF6FA] hover:bg-[#D7EAF3] px-2 py-0.5 rounded-full transition-colors cursor-pointer disabled:opacity-50"
-                        title="Detect live GPS location"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-[#138A9E] hover:text-[#0B1F33] transition-colors cursor-pointer disabled:opacity-50"
                       >
-                        <Navigation className={`w-2.5 h-2.5 ${isLocating ? 'animate-spin' : ''}`} />
-                        <span>{isLocating ? 'Detecting...' : 'Live Location'}</span>
+                        <Navigation className={`w-3 h-3 ${isLocating ? 'animate-spin' : ''}`} />
+                        <span>{isLocating ? 'Locating...' : 'Live Location'}</span>
                       </button>
                     </div>
-                    <input
-                      type="text"
-                      required
-                      placeholder="Type location or use live GPS"
-                      value={formData.collegeLocation}
-                      onChange={(e) => setFormData({ ...formData, collegeLocation: e.target.value })}
-                      className="w-full bg-[#F4F9FC] border border-[#D7EAF3] rounded-xl px-3 py-2 text-xs text-[#0B1F33] font-medium focus:outline-none focus:ring-2 focus:ring-[#138A9E]/20 focus:border-[#138A9E]"
-                    />
+                    <div className="relative">
+                      <MapPin className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                      <input
+                        type="text"
+                        required
+                        placeholder="Type location or use live GPS"
+                        value={formData.collegeLocation}
+                        onChange={(e) => setFormData({ ...formData, collegeLocation: e.target.value })}
+                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs text-[#0B1F33] focus:border-[#138A9E] focus:outline-none"
+                      />
+                    </div>
                     {locationStatus && (
-                      <p className="text-[10px] text-[#138A9E] font-medium mt-1 truncate">{locationStatus}</p>
+                      <p className="text-[10px] text-[#138A9E] mt-1 font-medium">{locationStatus}</p>
                     )}
                   </div>
+                </div>
 
-                  {/* 7. Department - All Engineering Sections */}
-                  <div className="sm:col-span-2 md:col-span-3">
-                    <label className="text-[11px] font-bold text-[#0B1F33] mb-1 flex items-center gap-1">
-                      <GraduationCap className="w-3 h-3 text-[#138A9E]" />
-                      <span>Department (Engineering &amp; Technology Branches) *</span>
-                    </label>
+                {/* Department (Alphabetical default) */}
+                <div>
+                  <label className="block text-xs font-semibold text-[#0B1F33] mb-1">
+                    Department (Engineering &amp; Technology Branches) <span className="text-red-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <GraduationCap className="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" />
                     <select
                       value={formData.department}
                       onChange={(e) => setFormData({ ...formData, department: e.target.value })}
-                      className="w-full bg-[#F4F9FC] border border-[#D7EAF3] rounded-xl px-3 py-2 text-xs text-[#0B1F33] font-medium focus:outline-none focus:ring-2 focus:ring-[#138A9E]/20 focus:border-[#138A9E]"
+                      className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs text-[#0B1F33] focus:border-[#138A9E] focus:outline-none bg-white cursor-pointer"
                     >
                       <option value="Aerospace & Aeronautical Engineering">Aerospace &amp; Aeronautical Engineering</option>
-                      <option value="All Engineering Departments (College-wide)">All Engineering Departments (College-wide)</option>
-                      <option value="Artificial Intelligence & Machine Learning (AI & ML)">Artificial Intelligence &amp; Machine Learning (AI &amp; ML)</option>
+                      <option value="Artificial Intelligence & Data Science (AI & DS)">Artificial Intelligence &amp; Data Science (AI &amp; DS)</option>
                       <option value="Automobile Engineering">Automobile Engineering</option>
-                      <option value="Biotechnology & Biomedical Engineering">Biotechnology &amp; Biomedical Engineering</option>
+                      <option value="Biomedical & Biotechnology Engineering">Biomedical &amp; Biotechnology Engineering</option>
                       <option value="Chemical Engineering">Chemical Engineering</option>
-                      <option value="Civil Engineering (CE)">Civil Engineering (CE)</option>
+                      <option value="Civil & Structural Engineering">Civil &amp; Structural Engineering</option>
                       <option value="Computer Science & Engineering (CSE)">Computer Science &amp; Engineering (CSE)</option>
-                      <option value="Data Science & Engineering">Data Science &amp; Engineering</option>
+                      <option value="Cyber Security & Forensics">Cyber Security &amp; Forensics</option>
                       <option value="Electrical & Electronics Engineering (EEE)">Electrical &amp; Electronics Engineering (EEE)</option>
                       <option value="Electronics & Communication Engineering (ECE)">Electronics &amp; Communication Engineering (ECE)</option>
+                      <option value="Industrial & Production Engineering">Industrial &amp; Production Engineering</option>
                       <option value="Information Technology (IT)">Information Technology (IT)</option>
-                      <option value="Mechanical Engineering (ME)">Mechanical Engineering (ME)</option>
-                      <option value="Mechatronics Engineering">Mechatronics Engineering</option>
-                      <option value="Metallurgical & Materials Engineering">Metallurgical &amp; Materials Engineering</option>
-                      <option value="Robotics & Automation">Robotics &amp; Automation</option>
-                      <option value="Other">Other Engineering / Specialization</option>
+                      <option value="Management & Business Studies (MBA/BBA)">Management &amp; Business Studies (MBA/BBA)</option>
+                      <option value="Mechanical Engineering">Mechanical Engineering</option>
+                      <option value="Mechatronics & Robotics">Mechatronics &amp; Robotics</option>
                     </select>
                   </div>
                 </div>
               </div>
 
-              {/* Group 2: Program & Topic Scope */}
-              <div>
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#138A9E] mb-3 flex items-center gap-1.5">
-                  <GraduationCap className="w-3.5 h-3.5" />
-                  <span>2. Program &amp; Topic Scope</span>
-                </h4>
-                
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {/* Program Type */}
+              {/* SECTION 2: Program & Topic Scope */}
+              <div className="space-y-3.5">
+                <div className="flex items-center gap-2 pb-1 border-b border-[#EAF4F8]">
+                  <GraduationCap className="w-4 h-4 text-[#138A9E]" />
+                  <span className="text-xs font-bold text-[#0B1F33] tracking-wider uppercase">
+                    2. Program &amp; Topic Scope
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  {/* Program type */}
                   <div>
-                    <label className="text-[11px] font-bold text-[#0B1F33] mb-1 block">
-                      Program Type *
+                    <label className="block text-xs font-semibold text-[#0B1F33] mb-1">
+                      Program Type <span className="text-red-500">*</span>
                     </label>
                     <select
                       value={formData.programType}
                       onChange={(e) => setFormData({ ...formData, programType: e.target.value })}
-                      className="w-full bg-[#F4F9FC] border border-[#D7EAF3] rounded-xl px-3 py-2 text-xs text-[#0B1F33] font-medium focus:outline-none focus:ring-2 focus:ring-[#138A9E]/20 focus:border-[#138A9E]"
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-[#0B1F33] focus:border-[#138A9E] focus:outline-none bg-white cursor-pointer"
                     >
-                      <option value="Business Analytics Workshops">Business Analytics &amp; Decision Making</option>
-                      <option value="Career Growth in Data & BI">Career Growth &amp; Placement Mastery</option>
-                      <option value="Corporate Masterclasses">Corporate Masterclasses</option>
-                      <option value="Guest Lectures">Guest Lectures (90-120 min)</option>
-                      <option value="Industry Case Studies">Industry Case Studies</option>
-                      <option value="Industry Mentorship">Industry Mentorship</option>
-                      <option value="Microsoft Excel for Analytics">Microsoft Excel for Analytics</option>
-                      <option value="Power BI & Tableau Dashboarding">Power BI &amp; Tableau Dashboards</option>
-                      <option value="Python & Azure Databricks Bootcamp">Python &amp; Azure Databricks</option>
-                      <option value="SQL & MySQL Hands-on Workshop">SQL &amp; MySQL Hands-on Workshop</option>
-                      <option value="Technical Workshops">Technical Workshops (Full Day)</option>
+                      <option value="Azure Databricks & Cloud Analytics">Azure Databricks &amp; Cloud Analytics</option>
+                      <option value="Business Analytics & Decision Making">Business Analytics &amp; Decision Making</option>
+                      <option value="Career Readiness & Placement Acceleration">Career Readiness &amp; Placement Acceleration</option>
+                      <option value="Hackathon Mentorship & Project Evaluation">Hackathon Mentorship &amp; Project Evaluation</option>
+                      <option value="Hands-on Technical Bootcamp">Hands-on Technical Bootcamp</option>
+                      <option value="Keynote Address & Tech Symposium">Keynote Address &amp; Tech Symposium</option>
+                      <option value="Microsoft Excel & Analytics Mastery">Microsoft Excel &amp; Analytics Mastery</option>
+                      <option value="Power BI & Tableau Dashboard Sprint">Power BI &amp; Tableau Dashboard Sprint</option>
+                      <option value="Python for Modern Data Analytics">Python for Modern Data Analytics</option>
+                      <option value="SQL & MySQL Optimization Workshop">SQL &amp; MySQL Optimization Workshop</option>
                     </select>
                   </div>
 
-                  {/* Preferred Topic */}
+                  {/* Audience size */}
                   <div>
-                    <label className="text-[11px] font-bold text-[#0B1F33] mb-1 block">
-                      Preferred Topic *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. SQL, Business Analytics, Power BI, Azure Databricks, Career Growth"
-                      value={formData.preferredTopic}
-                      onChange={(e) => setFormData({ ...formData, preferredTopic: e.target.value })}
-                      className="w-full bg-[#F4F9FC] border border-[#D7EAF3] rounded-xl px-3 py-2 text-xs text-[#0B1F33] font-medium focus:outline-none focus:ring-2 focus:ring-[#138A9E]/20 focus:border-[#138A9E]"
-                    />
-                  </div>
-
-                  {/* Expected Audience Size */}
-                  <div>
-                    <label className="text-[11px] font-bold text-[#0B1F33] mb-1 block">
-                      Expected Audience Size *
+                    <label className="block text-xs font-semibold text-[#0B1F33] mb-1">
+                      Expected Audience Size <span className="text-red-500">*</span>
                     </label>
                     <select
                       value={formData.participants}
                       onChange={(e) => setFormData({ ...formData, participants: e.target.value })}
-                      className="w-full bg-[#F4F9FC] border border-[#D7EAF3] rounded-xl px-3 py-2 text-xs text-[#0B1F33] font-medium focus:outline-none focus:ring-2 focus:ring-[#138A9E]/20 focus:border-[#138A9E]"
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-[#0B1F33] focus:border-[#138A9E] focus:outline-none bg-white cursor-pointer"
                     >
-                      <option value="40-60">40-60</option>
-                      <option value="60-100">60-100</option>
-                      <option value="100-200">100-200</option>
-                      <option value="200-400">200-400</option>
-                      <option value="More than 400">More than 400</option>
+                      <option value="20-40">20–40 (Focused Batch)</option>
+                      <option value="40-60">40–60 (Standard Class/Hall)</option>
+                      <option value="60-120">60–120 (Combined Department)</option>
+                      <option value="120-250">120–250 (Auditorium Keynote)</option>
+                      <option value="250+">250+ (College-wide Symposium)</option>
                     </select>
                   </div>
                 </div>
+
+                {/* Preferred topic */}
+                <div>
+                  <label className="block text-xs font-semibold text-[#0B1F33] mb-1">
+                    Preferred Topic <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. SQL & MySQL, Business Analytics, Power BI & Tableau, Python..."
+                    value={formData.preferredTopic}
+                    onChange={(e) => setFormData({ ...formData, preferredTopic: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-[#0B1F33] focus:border-[#138A9E] focus:outline-none"
+                  />
+                </div>
               </div>
 
-              {/* Group 3: Schedule, Logistics, Venue & Budget */}
-              <div>
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#138A9E] mb-3 flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5" />
-                  <span>3. Schedule, Logistics, Venue &amp; Budget</span>
-                </h4>
-                
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 mb-3">
+              {/* SECTION 3: Schedule, Delivery & Logistics */}
+              <div className="space-y-3.5">
+                <div className="flex items-center gap-2 pb-1 border-b border-[#EAF4F8]">
+                  <Calendar className="w-4 h-4 text-[#138A9E]" />
+                  <span className="text-xs font-bold text-[#0B1F33] tracking-wider uppercase">
+                    3. Schedule, Logistics, Venue &amp; Budget
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   {/* Preferred Date */}
                   <div>
-                    <label className="text-[11px] font-bold text-[#0B1F33] mb-1 block">
-                      Preferred Date *
+                    <label className="block text-xs font-semibold text-[#0B1F33] mb-1">
+                      Preferred Date <span className="text-red-500">*</span>
                     </label>
-                    <input
-                      type="date"
-                      required
-                      value={formData.preferredDate}
-                      onChange={(e) => setFormData({ ...formData, preferredDate: e.target.value })}
-                      className="w-full bg-[#F4F9FC] border border-[#D7EAF3] rounded-xl px-3 py-2 text-xs text-[#0B1F33] font-medium focus:outline-none focus:ring-2 focus:ring-[#138A9E]/20 focus:border-[#138A9E]"
-                    />
+                    <div className="relative">
+                      <input
+                        type="date"
+                        required
+                        value={formData.preferredDate}
+                        onChange={(e) => setFormData({ ...formData, preferredDate: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-[#0B1F33] focus:border-[#138A9E] focus:outline-none"
+                      />
+                    </div>
                   </div>
 
                   {/* Alternative Date */}
                   <div>
-                    <label className="text-[11px] font-bold text-[#0B1F33] mb-1 block">
+                    <label className="block text-xs font-semibold text-[#0B1F33] mb-1">
                       Alternative Date
                     </label>
                     <input
                       type="date"
                       value={formData.alternativeDate}
                       onChange={(e) => setFormData({ ...formData, alternativeDate: e.target.value })}
-                      className="w-full bg-[#F4F9FC] border border-[#D7EAF3] rounded-xl px-3 py-2 text-xs text-[#0B1F33] font-medium focus:outline-none focus:ring-2 focus:ring-[#138A9E]/20 focus:border-[#138A9E]"
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-[#0B1F33] focus:border-[#138A9E] focus:outline-none"
                     />
                   </div>
 
-                  {/* Delivery Mode */}
+                  {/* Delivery mode */}
                   <div>
-                    <label className="text-[11px] font-bold text-[#0B1F33] mb-1 block">
-                      Delivery Mode *
+                    <label className="block text-xs font-semibold text-[#0B1F33] mb-1">
+                      Delivery Mode <span className="text-red-500">*</span>
                     </label>
                     <select
                       value={formData.deliveryMode}
                       onChange={(e) => setFormData({ ...formData, deliveryMode: e.target.value })}
-                      className="w-full bg-[#F4F9FC] border border-[#D7EAF3] rounded-xl px-3 py-2 text-xs text-[#0B1F33] font-medium focus:outline-none focus:ring-2 focus:ring-[#138A9E]/20 focus:border-[#138A9E]"
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-[#0B1F33] focus:border-[#138A9E] focus:outline-none bg-white cursor-pointer"
                     >
                       <option value="Hybrid (Keynote + Remote Labs)">Hybrid (Keynote + Remote Labs)</option>
-                      <option value="Live Virtual (Online)">Live Virtual (Online)</option>
-                      <option value="On-Campus (Offline)">On-Campus (Offline)</option>
+                      <option value="In-Person Campus Session (On-Site)">In-Person Campus Session (On-Site)</option>
+                      <option value="Virtual / Live Interactive Webinar">Virtual / Live Interactive Webinar</option>
                     </select>
                   </div>
 
-                  {/* Session Duration */}
+                  {/* Duration */}
                   <div>
-                    <label className="text-[11px] font-bold text-[#0B1F33] mb-1 flex items-center gap-1">
-                      <Clock className="w-3 h-3 text-[#138A9E]" />
-                      <span>Duration *</span>
+                    <label className="block text-xs font-semibold text-[#0B1F33] mb-1">
+                      Duration <span className="text-red-500">*</span>
                     </label>
-                    <select
-                      value={formData.sessionDuration}
-                      onChange={(e) => setFormData({ ...formData, sessionDuration: e.target.value })}
-                      className="w-full bg-[#F4F9FC] border border-[#D7EAF3] rounded-xl px-3 py-2 text-xs text-[#0B1F33] font-medium focus:outline-none focus:ring-2 focus:ring-[#138A9E]/20 focus:border-[#138A9E]"
-                    >
-                      <option value="90–120 min">90–120 min</option>
-                      <option value="Half Day (3–4 hrs)">Half Day (3–4 hrs)</option>
-                      <option value="Full Day (6 hrs)">Full Day (6 hrs)</option>
-                      <option value="2-Day Workshop">2-Day Workshop</option>
-                    </select>
+                    <div className="relative">
+                      <Clock className="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" />
+                      <select
+                        value={formData.sessionDuration}
+                        onChange={(e) => setFormData({ ...formData, sessionDuration: e.target.value })}
+                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs text-[#0B1F33] focus:border-[#138A9E] focus:outline-none bg-white cursor-pointer"
+                      >
+                        <option value="60–90 min">60–90 min (Keynote)</option>
+                        <option value="90–120 min">90–120 min (Workshop)</option>
+                        <option value="Half Day (3–4 hrs)">Half Day (3–4 hrs hands-on)</option>
+                        <option value="Full Day Bootcamp (6 hrs)">Full Day Bootcamp (6 hrs)</option>
+                      </select>
+                    </div>
                   </div>
 
-                  {/* Venue in Alphabetical Order */}
+                  {/* Venue */}
                   <div>
-                    <label className="text-[11px] font-bold text-[#0B1F33] mb-1 flex items-center gap-1">
-                      <Building className="w-3 h-3 text-[#138A9E]" />
-                      <span>Venue *</span>
+                    <label className="block text-xs font-semibold text-[#0B1F33] mb-1">
+                      Venue <span className="text-red-500">*</span>
                     </label>
                     <select
                       value={formData.venue}
                       onChange={(e) => setFormData({ ...formData, venue: e.target.value })}
-                      className="w-full bg-[#F4F9FC] border border-[#D7EAF3] rounded-xl px-3 py-2 text-xs text-[#0B1F33] font-medium focus:outline-none focus:ring-2 focus:ring-[#138A9E]/20 focus:border-[#138A9E]"
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-[#0B1F33] focus:border-[#138A9E] focus:outline-none bg-white cursor-pointer"
                     >
                       <option value="Auditorium">Auditorium</option>
-                      <option value="Class Room">Class Room</option>
-                      <option value="Lab">Lab</option>
+                      <option value="Computer Lab">Computer Lab</option>
                       <option value="Seminar Hall">Seminar Hall</option>
-                      <option value="Others">Others</option>
+                      <option value="Virtual Zoom / Teams Room">Virtual Zoom / Teams Room</option>
                     </select>
                   </div>
 
-                  {/* Budget Range */}
+                  {/* Budget Allocation */}
                   <div>
-                    <label className="text-[11px] font-bold text-[#0B1F33] mb-1 flex items-center gap-1">
-                      <DollarSign className="w-3 h-3 text-[#138A9E]" />
-                      <span>Budget Allocation *</span>
+                    <label className="block text-xs font-semibold text-[#0B1F33] mb-1">
+                      Budget Allocation <span className="text-red-500">*</span>
                     </label>
-                    <select
-                      value={formData.budgetRange}
-                      onChange={(e) => setFormData({ ...formData, budgetRange: e.target.value })}
-                      className="w-full bg-[#F4F9FC] border border-[#D7EAF3] rounded-xl px-3 py-2 text-xs text-[#0B1F33] font-medium focus:outline-none focus:ring-2 focus:ring-[#138A9E]/20 focus:border-[#138A9E]"
-                    >
-                      <option value="Institutional Budget Approved">Institutional Budget Approved</option>
-                      <option value="Departmental Fund">Departmental Activity Fund</option>
-                      <option value="Student Society / CSI / IEEE">Student Club / IEEE / CSI</option>
-                      <option value="Corporate / CSR Co-sponsored">Corporate / Alumni Co-sponsored</option>
-                    </select>
+                    <div className="relative">
+                      <DollarSign className="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" />
+                      <select
+                        value={formData.budgetRange}
+                        onChange={(e) => setFormData({ ...formData, budgetRange: e.target.value })}
+                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs text-[#0B1F33] focus:border-[#138A9E] focus:outline-none bg-white cursor-pointer"
+                      >
+                        <option value="Institutional Budget Approved">Institutional Budget Approved</option>
+                        <option value="Sponsored / Industry Grant">Sponsored / Industry Grant</option>
+                        <option value="Student Delegate Registration Model">Student Delegate Registration Model</option>
+                        <option value="Seeking Subsidized Academic Pricing">Seeking Subsidized Academic Pricing</option>
+                      </select>
+                    </div>
                   </div>
                 </div>
 
-                {/* Specific Requirements */}
+                {/* Requirements */}
                 <div>
-                  <label className="text-[11px] font-bold text-[#0B1F33] mb-1 flex items-center gap-1">
-                    <MessageSquare className="w-3 h-3 text-[#138A9E]" />
-                    <span>Specific Syllabus Mapping or Speaker Requirements</span>
+                  <label className="block text-xs font-semibold text-[#0B1F33] mb-1">
+                    Specific Syllabus Mapping or Speaker Requirements
                   </label>
                   <textarea
                     rows={2}
                     placeholder="Mention specific course modules, semester year, projector/lab setup, or speaker background preferences..."
                     value={formData.requirements}
                     onChange={(e) => setFormData({ ...formData, requirements: e.target.value })}
-                    className="w-full bg-[#F4F9FC] border border-[#D7EAF3] rounded-xl px-3.5 py-2 text-xs text-[#0B1F33] font-medium focus:outline-none focus:ring-2 focus:ring-[#138A9E]/20 focus:border-[#138A9E]"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-[#0B1F33] focus:border-[#138A9E] focus:outline-none"
                   />
                 </div>
               </div>
 
-              {/* Bottom Notice matching Slide 12 */}
-              <div className="p-3 rounded-xl bg-[#EAF6FA] border border-[#D7EAF3] text-center">
+              {/* Verified note */}
+              <div className="p-3 rounded-xl bg-[#F0F7FA] border border-[#D7EAF3] flex items-center gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-[#138A9E] shrink-0" />
                 <p className="text-[11px] text-[#244866] font-medium italic">
                   &ldquo;The calendar offers only dates with genuinely configured expert availability.&rdquo;
                 </p>
@@ -534,10 +610,10 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="inline-flex items-center gap-2 bg-[#1769AA] hover:bg-[#0B1F33] text-white text-xs sm:text-sm font-semibold px-6 py-2.5 rounded-xl shadow-md transition-all active:scale-[0.98] cursor-pointer"
+                  className="inline-flex items-center gap-2 bg-[#1769AA] hover:bg-[#0B1F33] text-white text-xs sm:text-sm font-semibold px-6 py-2.5 rounded-xl shadow-md transition-all active:scale-[0.98] cursor-pointer disabled:opacity-60"
                 >
                   {loading ? (
-                    <span>Verifying parameters...</span>
+                    <span>Saving request to database...</span>
                   ) : (
                     <>
                       <span>Submit Campus Booking Request</span>
@@ -556,20 +632,48 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
               <CheckCircle2 className="w-8 h-8" />
             </div>
             <h4 className="text-2xl font-extrabold text-[#0B1F33]">
-              Campus Request Submitted
+              Campus Request Saved
             </h4>
             <p className="text-sm text-[#4A6D88] mt-2 max-w-md mx-auto">
-              Thank you, <span className="font-semibold text-[#0B1F33]">{formData.contactPerson || 'Partner'}</span> ({formData.designation}). Your institutional request for <span className="font-semibold text-[#0B1F33]">{formData.institutionName || 'your institution'}</span> has been routed to our academic liaison desk.
+              Thank you, <span className="font-semibold text-[#0B1F33]">{formData.contactPerson || 'Partner'}</span> ({formData.designation}). Your institutional request for <span className="font-semibold text-[#0B1F33]">{formData.institutionName || 'your institution'}</span> has been recorded in the database.
             </p>
+
+            {/* Reference Badge */}
+            <div className="mt-3 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-mono font-bold">
+              <span>Booking Ref: {referenceId}</span>
+            </div>
+
             <div className="mt-4 p-4 rounded-xl bg-[#F4F9FC] border border-[#D7EAF3] max-w-sm mx-auto text-xs text-slate-600 text-left space-y-1">
               <p>Department: <span className="font-bold text-[#0B1F33]">{formData.department}</span></p>
               <p>Program: <span className="font-bold text-[#0B1F33]">{formData.programType}</span></p>
+              <p>Topic: <span className="font-bold text-[#0B1F33]">{formData.preferredTopic}</span></p>
+              <p>Date: <span className="font-bold text-[#0B1F33]">{formData.preferredDate}</span></p>
               <p>Audience Size: <span className="font-bold text-[#0B1F33]">{formData.participants} Students</span></p>
               <p>Venue: <span className="font-bold text-[#0B1F33]">{formData.venue}</span></p>
-              <p>Location: <span className="font-bold text-[#0B1F33]">{formData.collegeLocation || 'On Campus'}</span></p>
-              <p>Mode: <span className="font-bold text-[#0B1F33]">{formData.deliveryMode}</span></p>
-              <p>Assigned SLA: <span className="font-bold text-[#138A9E]">Within 24 Hours</span></p>
+              <p>Status: <span className="font-bold text-amber-600">Pending Academic Desk Review</span></p>
             </div>
+
+            {/* WhatsApp Notification Actions */}
+            <div className="mt-6 space-y-2 max-w-sm mx-auto">
+              <button
+                type="button"
+                onClick={handleSendUserReceipt}
+                className="w-full inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20ba59] text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition-all"
+              >
+                <MessageSquare className="w-4 h-4" />
+                <span>Receive WhatsApp Acknowledgement</span>
+              </button>
+              
+              <button
+                type="button"
+                onClick={handleAlertAdminDesk}
+                className="w-full inline-flex items-center justify-center gap-2 bg-[#1286A0] hover:bg-[#0B1F33] text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                <span>Send Direct Notice to CDG Desk (+91)</span>
+              </button>
+            </div>
+
             <button
               onClick={handleReset}
               className="mt-6 bg-[#0B1F33] hover:bg-[#1769AA] text-white text-xs font-semibold px-6 py-2.5 rounded-xl shadow-sm transition-all cursor-pointer"

@@ -15,9 +15,17 @@ import {
   Loader2,
   Camera,
   Upload,
-  Trash2
+  Trash2,
+  MessageSquare,
+  Share2
 } from 'lucide-react';
 import { submitSpeakerApplication } from '../services/speakerService';
+import {
+  openWhatsApp,
+  getSpeakerSubmissionUserMessage,
+  getSpeakerSubmissionAdminAlert,
+  CDG_OFFICIAL_WHATSAPP
+} from '../services/whatsappService';
 
 interface SpeakerApplicationModalProps {
   isOpen: boolean;
@@ -508,6 +516,41 @@ export const SpeakerApplicationModal: React.FC<SpeakerApplicationModalProps> = (
             <p className="text-xs text-slate-400 mt-4 max-w-xs mx-auto">
               Upon profile authentication, your public expert card will be displayed in the live catalog for college invitations.
             </p>
+
+            {/* WhatsApp Notification Actions */}
+            <div className="mt-5 space-y-2 max-w-sm mx-auto">
+              <button
+                type="button"
+                onClick={() => {
+                  const msg = getSpeakerSubmissionUserMessage(formData.fullName, registrationId);
+                  openWhatsApp(formData.phone, msg);
+                }}
+                className="w-full inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20ba59] text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition-all"
+              >
+                <MessageSquare className="w-4 h-4" />
+                <span>Receive WhatsApp Acknowledgement</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const msg = getSpeakerSubmissionAdminAlert({
+                    fullName: formData.fullName,
+                    designation: formData.designation,
+                    company: formData.company,
+                    topics: formData.topics,
+                    phone: formData.phone,
+                    refId: registrationId,
+                  });
+                  openWhatsApp(CDG_OFFICIAL_WHATSAPP, msg);
+                }}
+                className="w-full inline-flex items-center justify-center gap-2 bg-[#1286A0] hover:bg-[#0B1F33] text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                <span>Notify CDG Editorial Desk via WhatsApp</span>
+              </button>
+            </div>
+
             <button
               onClick={handleReset}
               className="mt-6 bg-[#0B1F33] hover:bg-[#1769AA] text-white text-xs font-semibold px-6 py-2.5 rounded-xl shadow-sm transition-all"

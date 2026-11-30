@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { EXPERTS_DATA, Expert } from '../data/mockData';
 import { ArrowRight, CheckCircle2, Calendar } from 'lucide-react';
+import { supabase } from '../lib/supabase';
 
 interface ExpertDirectoryProps {
   onSelectExpert: (expert: Expert) => void;
@@ -12,6 +13,45 @@ export const ExpertDirectory: React.FC<ExpertDirectoryProps> = ({
   onOpenSpeakerModal
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [approvedSpeakers, setApprovedSpeakers] = useState<Expert[]>([]);
+
+  useEffect(() => {
+    let isMounted = true;
+    supabase
+      .from('speakers')
+      .select('*')
+      .eq('status', 'approved')
+      .then(({ data }) => {
+        if (!isMounted || !data) return;
+        const mapped: Expert[] = data.map((s) => ({
+          id: s.id,
+          name: s.full_name,
+          role: s.designation,
+          company: s.company,
+          category: (s.topics?.toLowerCase().includes('sql')
+            ? 'sql'
+            : s.topics?.toLowerCase().includes('python')
+            ? 'python'
+            : s.topics?.toLowerCase().includes('bi') || s.topics?.toLowerCase().includes('tableau')
+            ? 'bi'
+            : s.topics?.toLowerCase().includes('career')
+            ? 'career'
+            : 'analytics') as any,
+          categoryLabel: s.topics?.split(',')[0] || 'Analytics & Tech',
+          expertise: s.topics,
+          topics: s.topics?.split(',').map((t: string) => t.trim()) || [],
+          availability: 'Weekends & Evenings',
+          format: s.preferred_mode || 'Both Online & Offline',
+          image: s.photo_url || s.resume_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
+          bio: s.speaking_experience || `${s.designation} at ${s.company}`,
+          experience: 'Verified Industry Leader',
+        }));
+        setApprovedSpeakers(mapped);
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const categories = [
     { id: 'all', label: 'All Resource Persons' },
@@ -22,7 +62,9 @@ export const ExpertDirectory: React.FC<ExpertDirectoryProps> = ({
     { id: 'career', label: 'Excel & Career Growth' },
   ];
 
-  const filteredExperts = EXPERTS_DATA.filter((expert) => {
+  const allExperts = [...approvedSpeakers, ...EXPERTS_DATA];
+
+  const filteredExperts = allExperts.filter((expert) => {
     return selectedCategory === 'all' || expert.category === selectedCategory;
   });
 

@@ -189,6 +189,7 @@ export function App() {
         {/* 16. Moments from Our Campus Events (Gallery) */}
         <Gallery
           onOpenPartnerModal={() => handleOpenPartnerModal()}
+          onOpenSpeakerModal={handleOpenSpeakerModal}
         />
 
         {/* 17. Insights for Colleges and Students */}
