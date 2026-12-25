@@ -47,22 +47,22 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
   };
 
   return (
-    <section id="hackathons" className="py-20 bg-gradient-to-b from-[#0B1F33] via-[#0d233a] to-[#0B1F33] text-white relative overflow-hidden">
+    <section id="hackathons" className="py-20 bg-gradient-to-b from-[#021D41] via-[#021B3B] to-[#021D41] text-white relative overflow-hidden">
       {/* Decorative Background Elements */}
-      <div className="absolute top-0 left-1/4 w-96 h-96 bg-[#1769AA]/15 rounded-full blur-3xl pointer-events-none"></div>
-      <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-[#2BAE66]/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div className="absolute top-0 left-1/4 w-96 h-96 bg-[#0364ED]/15 rounded-full blur-3xl pointer-events-none"></div>
+      <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-[#2E961C]/10 rounded-full blur-3xl pointer-events-none"></div>
       <div className="absolute inset-0 bg-[radial-gradient(#1769AA_1px,transparent_1px)] [background-size:24px_24px] opacity-10 pointer-events-none"></div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-14">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#2BAE66]/20 text-[#6ee7b7] border border-[#2BAE66]/40 uppercase tracking-widest mb-4">
-            <Trophy className="w-3.5 h-3.5 text-[#2BAE66]" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#2E961C]/20 text-[#7CEB70] border border-[#2E961C]/40 uppercase tracking-widest mb-4">
+            <Trophy className="w-3.5 h-3.5 text-[#2E961C]" />
             CDG Hackathon Ecosystem & Sponsorship
           </div>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight leading-tight">
             Powering Next-Gen Hackathons <br className="hidden sm:block" />
-            <span className="text-[#138A9E]">
+            <span className="text-[#027B6F]">
               With Grants, Problem Statements &amp; Sponsors
             </span>
           </h2>
@@ -76,7 +76,7 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
               onClick={() => setActiveTab('colleges')}
               className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer flex items-center gap-2 ${
                 activeTab === 'colleges'
-                  ? 'bg-[#1769AA] text-white shadow-md'
+                  ? 'bg-[#0364ED] text-white shadow-md'
                   : 'text-gray-300 hover:text-white'
               }`}
             >
@@ -87,7 +87,7 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
               onClick={() => setActiveTab('corporates')}
               className={`px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer flex items-center gap-2 ${
                 activeTab === 'corporates'
-                  ? 'bg-[#138A9E] text-white shadow-md'
+                  ? 'bg-[#027B6F] text-white shadow-md'
                   : 'text-gray-300 hover:text-white'
               }`}
             >
@@ -102,8 +102,8 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
           <div className="animate-in fade-in duration-300 space-y-12">
             {/* 4 Core Pillars for Colleges */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              <div className="p-6 rounded-2xl bg-white/5 border border-white/10 hover:border-[#1769AA]/60 hover:bg-white/[0.08] transition-all group">
-                <div className="w-12 h-12 rounded-xl bg-[#1769AA]/20 text-[#60A5FA] flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+              <div className="p-6 rounded-2xl bg-white/5 border border-white/10 hover:border-[#0364ED]/60 hover:bg-white/[0.08] transition-all group">
+                <div className="w-12 h-12 rounded-xl bg-[#0364ED]/20 text-[#6BA8FF] flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                   <DollarSign className="w-6 h-6" />
                 </div>
                 <h3 className="text-lg font-bold text-white mb-2">
@@ -114,8 +114,8 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
                 </p>
               </div>
 
-              <div className="p-6 rounded-2xl bg-white/5 border border-white/10 hover:border-[#2BAE66]/60 hover:bg-white/[0.08] transition-all group">
-                <div className="w-12 h-12 rounded-xl bg-[#2BAE66]/20 text-[#4ADE80] flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+              <div className="p-6 rounded-2xl bg-white/5 border border-white/10 hover:border-[#2E961C]/60 hover:bg-white/[0.08] transition-all group">
+                <div className="w-12 h-12 rounded-xl bg-[#2E961C]/20 text-[#4ADE38] flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                   <Code2 className="w-6 h-6" />
                 </div>
                 <h3 className="text-lg font-bold text-white mb-2">
@@ -126,8 +126,8 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
                 </p>
               </div>
 
-              <div className="p-6 rounded-2xl bg-white/5 border border-white/10 hover:border-[#D6A84F]/60 hover:bg-white/[0.08] transition-all group">
-                <div className="w-12 h-12 rounded-xl bg-[#D6A84F]/20 text-[#F5C26B] flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+              <div className="p-6 rounded-2xl bg-white/5 border border-white/10 hover:border-[#FEC106]/60 hover:bg-white/[0.08] transition-all group">
+                <div className="w-12 h-12 rounded-xl bg-[#FEC106]/20 text-[#FFD040] flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                   <Cpu className="w-6 h-6" />
                 </div>
                 <h3 className="text-lg font-bold text-white mb-2">
@@ -138,8 +138,8 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
                 </p>
               </div>
 
-              <div className="p-6 rounded-2xl bg-white/5 border border-white/10 hover:border-[#138A9E]/60 hover:bg-white/[0.08] transition-all group">
-                <div className="w-12 h-12 rounded-xl bg-[#138A9E]/20 text-[#2DD4BF] flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+              <div className="p-6 rounded-2xl bg-white/5 border border-white/10 hover:border-[#027B6F]/60 hover:bg-white/[0.08] transition-all group">
+                <div className="w-12 h-12 rounded-xl bg-[#027B6F]/20 text-[#14B8A6] flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                   <Users className="w-6 h-6" />
                 </div>
                 <h3 className="text-lg font-bold text-white mb-2">
@@ -152,9 +152,9 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
             </div>
 
             {/* Banner: How CDG Helps College Clubs */}
-            <div className="p-8 rounded-3xl bg-gradient-to-r from-[#1769AA]/30 via-[#0B1F33] to-[#138A9E]/20 border border-[#1769AA]/40 flex flex-col lg:flex-row items-center justify-between gap-6 shadow-2xl">
+            <div className="p-8 rounded-3xl bg-gradient-to-r from-[#0364ED]/30 via-[#021D41] to-[#027B6F]/20 border border-[#0364ED]/40 flex flex-col lg:flex-row items-center justify-between gap-6 shadow-2xl">
               <div className="space-y-2 text-center lg:text-left">
-                <span className="text-xs font-bold text-[#F5C26B] uppercase tracking-wider flex items-center justify-center lg:justify-start">
+                <span className="text-xs font-bold text-[#FFD040] uppercase tracking-wider flex items-center justify-center lg:justify-start">
                   College Hackathon Grants 2026-27
                 </span>
                 <h4 className="text-2xl sm:text-3xl font-extrabold text-white">
@@ -167,7 +167,7 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
               <div className="flex flex-col sm:flex-row gap-3 shrink-0">
                 <button
                   onClick={() => handleOpenInquiry('college')}
-                  className="px-6 py-3.5 rounded-xl bg-[#138A9E] hover:bg-[#0E6D82] text-white font-bold text-sm shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
+                  className="px-6 py-3.5 rounded-xl bg-[#027B6F] hover:bg-[#026258] text-white font-bold text-sm shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
                 >
                   <Rocket className="w-4 h-4" />
                   <span>Apply for Hackathon Co-Sponsorship</span>
@@ -201,15 +201,15 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
                   </p>
                   <div className="mt-5 space-y-2.5 text-xs text-gray-300 border-t border-white/10 pt-4">
                     <div className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#2BAE66] shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-[#2E961C] shrink-0" />
                       <span>Custom problem statement & branding</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#2BAE66] shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-[#2E961C] shrink-0" />
                       <span>Access to top 10 finalist resumes</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#2BAE66] shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-[#2E961C] shrink-0" />
                       <span>Logo on all banners, certificates & website</span>
                     </div>
                   </div>
@@ -223,12 +223,12 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
               </div>
 
               {/* Tier 2 (Highlighted) */}
-              <div className="p-7 rounded-2xl bg-[#0B1F33] border-2 border-[#1769AA] relative flex flex-col justify-between shadow-2xl">
-                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-[#D6A84F] text-[#0B1F33] text-[11px] font-extrabold uppercase tracking-wide shadow-md">
+              <div className="p-7 rounded-2xl bg-[#021D41] border-2 border-[#0364ED] relative flex flex-col justify-between shadow-2xl">
+                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-[#FEC106] text-[#021D41] text-[11px] font-extrabold uppercase tracking-wide shadow-md">
                   Most Popular For Hiring
                 </div>
                 <div>
-                  <div className="text-xs font-bold text-[#60A5FA] uppercase tracking-widest mb-1">
+                  <div className="text-xs font-bold text-[#6BA8FF] uppercase tracking-widest mb-1">
                     Premier Co-Sponsor
                   </div>
                   <h3 className="text-2xl font-black text-white">₹1,50,000</h3>
@@ -237,26 +237,26 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
                   </p>
                   <div className="mt-5 space-y-2.5 text-xs text-gray-200 border-t border-white/20 pt-4">
                     <div className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#4ADE80] shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-[#4ADE38] shrink-0" />
                       <span>Direct hiring rights for top 50 engineering participants</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#4ADE80] shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-[#4ADE38] shrink-0" />
                       <span>Keynote / Tech talk slot before hackathon kickoff</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#4ADE80] shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-[#4ADE38] shrink-0" />
                       <span>Seat on the Grand Finale evaluation jury panel</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#4ADE80] shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-[#4ADE38] shrink-0" />
                       <span>Official brand booth / recruitment lounge at venue</span>
                     </div>
                   </div>
                 </div>
                 <button
                   onClick={() => handleOpenInquiry('sponsor')}
-                  className="mt-6 w-full py-3 rounded-xl bg-[#1286A0] hover:bg-[#0E6D82] text-white text-xs font-extrabold shadow-md transition-all cursor-pointer"
+                  className="mt-6 w-full py-3 rounded-xl bg-[#027B6F] hover:bg-[#026258] text-white text-xs font-extrabold shadow-md transition-all cursor-pointer"
                 >
                   Become Premier Co-Sponsor
                 </button>
@@ -274,15 +274,15 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
                   </p>
                   <div className="mt-5 space-y-2.5 text-xs text-gray-300 border-t border-white/10 pt-4">
                     <div className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#2BAE66] shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-[#2E961C] shrink-0" />
                       <span>Mass adoption: 500+ students integrate your API</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#2BAE66] shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-[#2E961C] shrink-0" />
                       <span>'Best Project built on [Your Tool]' award category</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#2BAE66] shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-[#2E961C] shrink-0" />
                       <span>Live product demo workshop before hacking begins</span>
                     </div>
                   </div>
@@ -297,16 +297,16 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
             </div>
 
             {/* Corporate Value Prop */}
-            <div className="p-6 rounded-2xl bg-[#0d2a45] border border-[#1769AA]/40 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-gray-300">
+            <div className="p-6 rounded-2xl bg-[#042147] border border-[#0364ED]/40 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-gray-300">
               <div className="flex items-center gap-3">
-                <Briefcase className="w-6 h-6 text-[#D6A84F] shrink-0" />
+                <Briefcase className="w-6 h-6 text-[#FEC106] shrink-0" />
                 <span>
                   <strong>Why Brands Sponsor with CDG:</strong> Save 70% in campus recruitment costs by identifying vetted, code-tested engineers through high-stakes hackathons across 50+ universities.
                 </span>
               </div>
               <button
                 onClick={() => handleOpenInquiry('sponsor')}
-                className="shrink-0 px-4 py-2 rounded-lg bg-[#D6A84F] hover:bg-[#b88c3a] text-[#0B1F33] font-bold transition-colors cursor-pointer"
+                className="shrink-0 px-4 py-2 rounded-lg bg-[#FEC106] hover:bg-[#D9A400] text-[#021D41] font-bold transition-colors cursor-pointer"
               >
                 Download Sponsor Deck
               </button>
@@ -331,7 +331,7 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
                 <div className="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full mx-auto flex items-center justify-center">
                   <ShieldCheck className="w-8 h-8" />
                 </div>
-                <h3 className="text-2xl font-bold text-[#0B1F33]">
+                <h3 className="text-2xl font-bold text-[#021D41]">
                   Inquiry Submitted Successfully!
                 </h3>
                 <p className="text-sm text-gray-600 max-w-md mx-auto">
@@ -340,7 +340,7 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
                 <div className="pt-4">
                   <button
                     onClick={() => setInquiryModalOpen(false)}
-                    className="px-6 py-2.5 rounded-xl bg-[#0B1F33] text-white text-xs font-bold hover:bg-[#1769AA] transition-colors"
+                    className="px-6 py-2.5 rounded-xl bg-[#021D41] text-white text-xs font-bold hover:bg-[#0364ED] transition-colors"
                   >
                     Done
                   </button>
@@ -349,10 +349,10 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
             ) : (
               <form onSubmit={handleFormSubmit} className="space-y-4">
                 <div>
-                  <span className="text-xs font-bold text-[#1769AA] uppercase tracking-wider">
+                  <span className="text-xs font-bold text-[#0364ED] uppercase tracking-wider">
                     {inquiryType === 'college' ? 'College Organizer Form' : 'Corporate Brand Sponsorship'}
                   </span>
-                  <h3 className="text-xl sm:text-2xl font-bold text-[#0B1F33] mt-1">
+                  <h3 className="text-xl sm:text-2xl font-bold text-[#021D41] mt-1">
                     {inquiryType === 'college'
                       ? 'Apply for Hackathon Co-Sponsorship & Grants'
                       : 'Partner as a Hackathon Corporate Sponsor'}
@@ -371,7 +371,7 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
                       placeholder="e.g. Dr. Ramesh / Sai Kumar"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs focus:ring-2 focus:ring-[#1769AA] focus:outline-none"
+                      className="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs focus:ring-2 focus:ring-[#0364ED] focus:outline-none"
                     />
                   </div>
                   <div>
@@ -382,7 +382,7 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
                       placeholder="name@domain.edu / com"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs focus:ring-2 focus:ring-[#1769AA] focus:outline-none"
+                      className="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs focus:ring-2 focus:ring-[#0364ED] focus:outline-none"
                     />
                   </div>
                   <div>
@@ -393,7 +393,7 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
                       placeholder="+91 98765 43210"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs focus:ring-2 focus:ring-[#1769AA] focus:outline-none"
+                      className="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs focus:ring-2 focus:ring-[#0364ED] focus:outline-none"
                     />
                   </div>
                   <div>
@@ -406,7 +406,7 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
                       placeholder={inquiryType === 'college' ? 'e.g. VIIT / SRM / GITAM' : 'e.g. Acme AI Corp'}
                       value={formData.organization}
                       onChange={(e) => setFormData({ ...formData, organization: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs focus:ring-2 focus:ring-[#1769AA] focus:outline-none"
+                      className="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs focus:ring-2 focus:ring-[#0364ED] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -421,7 +421,7 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
                       placeholder={inquiryType === 'college' ? 'e.g. HackSprint 2026' : 'Premier / Track / API'}
                       value={formData.hackathonName}
                       onChange={(e) => setFormData({ ...formData, hackathonName: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs focus:ring-2 focus:ring-[#1769AA] focus:outline-none"
+                      className="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs focus:ring-2 focus:ring-[#0364ED] focus:outline-none"
                     />
                   </div>
                   <div>
@@ -431,7 +431,7 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
                     <select
                       value={formData.expectedStudents}
                       onChange={(e) => setFormData({ ...formData, expectedStudents: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs focus:ring-2 focus:ring-[#1769AA] bg-white"
+                      className="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs focus:ring-2 focus:ring-[#0364ED] bg-white"
                     >
                       <option value="100-300">100 - 300 Students</option>
                       <option value="300-500">300 - 500 Students</option>
@@ -450,14 +450,14 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
                     placeholder="Tentative dates, preferred tracks, jury requirements, or sponsorship package inquiries..."
                     value={formData.notes}
                     onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs focus:ring-2 focus:ring-[#1769AA] focus:outline-none resize-none"
+                    className="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs focus:ring-2 focus:ring-[#0364ED] focus:outline-none resize-none"
                   />
                 </div>
 
                 <div className="pt-2">
                   <button
                     type="submit"
-                    className="w-full py-3 rounded-xl bg-[#1286A0] hover:bg-[#0E6D82] text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-3 rounded-xl bg-[#027B6F] hover:bg-[#026258] text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Send className="w-4 h-4" />
                     <span>Send Hackathon Proposal</span>

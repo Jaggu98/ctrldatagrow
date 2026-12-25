@@ -160,28 +160,28 @@ export const Gallery: React.FC<GalleryProps> = ({
   const currentLightboxItem = lightboxIndex !== null ? allItems[lightboxIndex] : null;
 
   return (
-    <section id="gallery" className="py-16 md:py-24 bg-[#F8FAFC] border-b border-[#EAF4F8] relative">
+    <section id="gallery" className="py-16 md:py-24 bg-[#F8FAFC] border-b border-[#E5F2F2] relative">
       <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
         <div className="text-center sm:text-left mb-8">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAF4F8] text-[#1286A0] text-xs font-bold uppercase tracking-widest mb-3 border border-[#D7EDF4]">
-            <Sparkles className="w-3.5 h-3.5 text-[#1286A0]" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5F2F2] text-[#027B6F] text-xs font-bold uppercase tracking-widest mb-3 border border-[#C6E0E2]">
+            <Sparkles className="w-3.5 h-3.5 text-[#027B6F]" />
             <span>COLLEGE VISIT HIGHLIGHTS</span>
           </div>
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
             <div>
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#103957] tracking-tight leading-tight">
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#021D41] tracking-tight leading-tight">
                 Prominent Institutional Milestones
               </h2>
-              <p className="text-sm sm:text-base text-[#244866] mt-2 max-w-2xl font-normal">
+              <p className="text-sm sm:text-base text-[#1E3E66] mt-2 max-w-2xl font-normal">
                 Authentic glimpses of high-energy keynotes, hands-on masterclasses, and corporate leadership felicitation ceremonies across top engineering campuses.
               </p>
             </div>
             
             {/* Impact Metric Badge */}
-            <div className="hidden sm:inline-flex items-center gap-2.5 bg-white px-4 py-2 rounded-full border border-[#C5E2EC] shadow-xs text-xs font-semibold text-[#153F60] shrink-0 self-start lg:self-auto">
-              <Users className="w-4 h-4 text-[#1286A0]" />
+            <div className="hidden sm:inline-flex items-center gap-2.5 bg-white px-4 py-2 rounded-full border border-[#A8D3D4] shadow-xs text-xs font-semibold text-[#0A2C56] shrink-0 self-start lg:self-auto">
+              <Users className="w-4 h-4 text-[#027B6F]" />
               <span>10,000+ Students Impacted</span>
             </div>
           </div>
@@ -193,8 +193,8 @@ export const Gallery: React.FC<GalleryProps> = ({
             onClick={() => { setActiveCategory('All Milestones'); setShowAll(false); }}
             className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-200 cursor-pointer ${
               activeCategory === 'All Milestones'
-                ? 'bg-[#1286A0] text-white shadow-md'
-                : 'bg-white text-[#153F60] hover:bg-[#F3F9FC] border border-[#E2E8F0]'
+                ? 'bg-[#027B6F] text-white shadow-md'
+                : 'bg-white text-[#0A2C56] hover:bg-[#F0F6FA] border border-[#E2E8F0]'
             }`}
           >
             All Milestones ({counts.all})
@@ -204,8 +204,8 @@ export const Gallery: React.FC<GalleryProps> = ({
             onClick={() => setActiveCategory('Keynotes')}
             className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-200 cursor-pointer ${
               activeCategory === 'Keynotes'
-                ? 'bg-[#1286A0] text-white shadow-md'
-                : 'bg-white text-[#153F60] hover:bg-[#F3F9FC] border border-[#E2E8F0]'
+                ? 'bg-[#027B6F] text-white shadow-md'
+                : 'bg-white text-[#0A2C56] hover:bg-[#F0F6FA] border border-[#E2E8F0]'
             }`}
           >
             Keynote Sessions ({counts.keynotes})
@@ -215,8 +215,8 @@ export const Gallery: React.FC<GalleryProps> = ({
             onClick={() => setActiveCategory('Workshops')}
             className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-200 cursor-pointer ${
               activeCategory === 'Workshops'
-                ? 'bg-[#1286A0] text-white shadow-md'
-                : 'bg-white text-[#153F60] hover:bg-[#F3F9FC] border border-[#E2E8F0]'
+                ? 'bg-[#027B6F] text-white shadow-md'
+                : 'bg-white text-[#0A2C56] hover:bg-[#F0F6FA] border border-[#E2E8F0]'
             }`}
           >
             Hands-on Workshops ({counts.workshops})
@@ -226,8 +226,8 @@ export const Gallery: React.FC<GalleryProps> = ({
             onClick={() => setActiveCategory('Guest Lectures')}
             className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-200 cursor-pointer ${
               activeCategory === 'Guest Lectures'
-                ? 'bg-[#1286A0] text-white shadow-md'
-                : 'bg-white text-[#153F60] hover:bg-[#F3F9FC] border border-[#E2E8F0]'
+                ? 'bg-[#027B6F] text-white shadow-md'
+                : 'bg-white text-[#0A2C56] hover:bg-[#F0F6FA] border border-[#E2E8F0]'
             }`}
           >
             Guest Lectures & Panels ({counts.guestLectures})
@@ -237,8 +237,8 @@ export const Gallery: React.FC<GalleryProps> = ({
             onClick={() => setActiveCategory('Institutional')}
             className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-200 cursor-pointer ${
               activeCategory === 'Institutional'
-                ? 'bg-[#1286A0] text-white shadow-md'
-                : 'bg-white text-[#153F60] hover:bg-[#F3F9FC] border border-[#E2E8F0]'
+                ? 'bg-[#027B6F] text-white shadow-md'
+                : 'bg-white text-[#0A2C56] hover:bg-[#F0F6FA] border border-[#E2E8F0]'
             }`}
           >
             MoUs & Institutional ({counts.institutional})
@@ -248,8 +248,8 @@ export const Gallery: React.FC<GalleryProps> = ({
             onClick={() => setActiveCategory('Leadership')}
             className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-200 cursor-pointer ${
               activeCategory === 'Leadership'
-                ? 'bg-[#1286A0] text-white shadow-md'
-                : 'bg-white text-[#153F60] hover:bg-[#F3F9FC] border border-[#E2E8F0]'
+                ? 'bg-[#027B6F] text-white shadow-md'
+                : 'bg-white text-[#0A2C56] hover:bg-[#F0F6FA] border border-[#E2E8F0]'
             }`}
           >
             Leadership Meets ({counts.leadership})
@@ -263,7 +263,7 @@ export const Gallery: React.FC<GalleryProps> = ({
             {/* Left Big Featured Card (Spans 7 cols) */}
             <div
               onClick={() => openLightbox(featuredHero[0])}
-              className="lg:col-span-7 bg-white rounded-3xl overflow-hidden border border-[#C5E2EC] shadow-md hover:shadow-xl transition-all duration-300 relative group cursor-pointer flex flex-col justify-end min-h-[460px] lg:min-h-[520px]"
+              className="lg:col-span-7 bg-white rounded-3xl overflow-hidden border border-[#A8D3D4] shadow-md hover:shadow-xl transition-all duration-300 relative group cursor-pointer flex flex-col justify-end min-h-[460px] lg:min-h-[520px]"
             >
               <img
                 src={featuredHero[0].src}
@@ -275,23 +275,23 @@ export const Gallery: React.FC<GalleryProps> = ({
               
               {/* Top Featured Badge */}
               <div className="absolute top-4 left-4 z-10">
-                <span className="inline-flex items-center gap-1.5 bg-white/90 backdrop-blur-md text-[#1286A0] text-[11px] font-extrabold px-3 py-1.5 rounded-full shadow-sm">
-                  <Star className="w-3.5 h-3.5 fill-[#1286A0]" />
+                <span className="inline-flex items-center gap-1.5 bg-white/90 backdrop-blur-md text-[#027B6F] text-[11px] font-extrabold px-3 py-1.5 rounded-full shadow-sm">
+                  <Star className="w-3.5 h-3.5 fill-[#027B6F]" />
                   <span>Featured Milestone</span>
                 </span>
               </div>
 
               {/* Top-Right Full Screen Action */}
               <div className="absolute top-4 right-4 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
-                <span className="inline-flex items-center gap-1.5 bg-[#103957]/80 backdrop-blur-md text-white text-xs font-semibold px-3 py-1.5 rounded-full shadow-md">
+                <span className="inline-flex items-center gap-1.5 bg-[#021D41]/80 backdrop-blur-md text-white text-xs font-semibold px-3 py-1.5 rounded-full shadow-md">
                   <Maximize2 className="w-3.5 h-3.5" />
                   <span>Full Screen</span>
                 </span>
               </div>
 
               {/* Bottom Gradient Overlay & Metadata */}
-              <div className="relative z-10 bg-gradient-to-t from-[#0D2B45] via-[#103957]/85 to-transparent p-6 sm:p-8 pt-20">
-                <div className="inline-flex items-center gap-2 bg-[#1286A0] text-white text-[10px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider mb-3">
+              <div className="relative z-10 bg-gradient-to-t from-[#042147] via-[#021D41]/85 to-transparent p-6 sm:p-8 pt-20">
+                <div className="inline-flex items-center gap-2 bg-[#027B6F] text-white text-[10px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider mb-3">
                   <span>{featuredHero[0].tag}</span>
                   <span>•</span>
                   <span>{featuredHero[0].attendees}</span>
@@ -304,7 +304,7 @@ export const Gallery: React.FC<GalleryProps> = ({
                 </p>
                 <div className="flex items-center justify-between text-xs text-sky-200 mt-4 pt-3 border-t border-white/15">
                   <div className="flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-[#38BDF8]" />
+                    <MapPin className="w-3.5 h-3.5 text-[#3B8EFF]" />
                     <span>{featuredHero[0].institution}</span>
                   </div>
                   <span className="font-semibold text-white group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
@@ -320,7 +320,7 @@ export const Gallery: React.FC<GalleryProps> = ({
               {/* Secondary Card 1 */}
               <div
                 onClick={() => openLightbox(featuredHero[1])}
-                className="bg-white rounded-3xl overflow-hidden border border-[#C5E2EC] shadow-sm hover:shadow-lg transition-all duration-300 group cursor-pointer flex flex-col justify-end relative h-[250px]"
+                className="bg-white rounded-3xl overflow-hidden border border-[#A8D3D4] shadow-sm hover:shadow-lg transition-all duration-300 group cursor-pointer flex flex-col justify-end relative h-[250px]"
               >
                 <img
                   src={featuredHero[1].src}
@@ -329,8 +329,8 @@ export const Gallery: React.FC<GalleryProps> = ({
                   decoding="async"
                   className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 />
-                <div className="relative z-10 bg-gradient-to-t from-[#0D2B45]/95 via-[#103957]/80 to-transparent p-5 pt-12">
-                  <span className="inline-block bg-[#1286A0] text-white text-[9.5px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-2">
+                <div className="relative z-10 bg-gradient-to-t from-[#042147]/95 via-[#021D41]/80 to-transparent p-5 pt-12">
+                  <span className="inline-block bg-[#027B6F] text-white text-[9.5px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-2">
                     {featuredHero[1].tag}
                   </span>
                   <h4 className="text-base sm:text-lg font-bold text-white leading-snug">
@@ -341,7 +341,7 @@ export const Gallery: React.FC<GalleryProps> = ({
                   </p>
                   <div className="flex items-center justify-between text-[11px] text-sky-200 mt-2.5 pt-2 border-t border-white/10">
                     <span className="flex items-center gap-1">
-                      <MapPin className="w-3 h-3 text-[#38BDF8]" />
+                      <MapPin className="w-3 h-3 text-[#3B8EFF]" />
                       {featuredHero[1].institution}
                     </span>
                     <span className="text-white font-semibold">View</span>
@@ -352,7 +352,7 @@ export const Gallery: React.FC<GalleryProps> = ({
               {/* Secondary Card 2 */}
               <div
                 onClick={() => openLightbox(featuredHero[2])}
-                className="bg-white rounded-3xl overflow-hidden border border-[#C5E2EC] shadow-sm hover:shadow-lg transition-all duration-300 group cursor-pointer flex flex-col justify-end relative h-[250px]"
+                className="bg-white rounded-3xl overflow-hidden border border-[#A8D3D4] shadow-sm hover:shadow-lg transition-all duration-300 group cursor-pointer flex flex-col justify-end relative h-[250px]"
               >
                 <img
                   src={featuredHero[2].src}
@@ -361,8 +361,8 @@ export const Gallery: React.FC<GalleryProps> = ({
                   decoding="async"
                   className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 />
-                <div className="relative z-10 bg-gradient-to-t from-[#0D2B45]/95 via-[#103957]/80 to-transparent p-5 pt-12">
-                  <span className="inline-block bg-[#153F60] text-white text-[9.5px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-2">
+                <div className="relative z-10 bg-gradient-to-t from-[#042147]/95 via-[#021D41]/80 to-transparent p-5 pt-12">
+                  <span className="inline-block bg-[#0A2C56] text-white text-[9.5px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-2">
                     {featuredHero[2].tag}
                   </span>
                   <h4 className="text-base sm:text-lg font-bold text-white leading-snug">
@@ -373,7 +373,7 @@ export const Gallery: React.FC<GalleryProps> = ({
                   </p>
                   <div className="flex items-center justify-between text-[11px] text-sky-200 mt-2.5 pt-2 border-t border-white/10">
                     <span className="flex items-center gap-1">
-                      <MapPin className="w-3 h-3 text-[#38BDF8]" />
+                      <MapPin className="w-3 h-3 text-[#3B8EFF]" />
                       {featuredHero[2].institution}
                     </span>
                     <span className="text-white font-semibold">View</span>
@@ -389,10 +389,10 @@ export const Gallery: React.FC<GalleryProps> = ({
         {/* 2. ENTERPRISE MASONRY / CARD GRID */}
         <div>
           <div className="flex items-center justify-between mb-6">
-            <h3 className="text-xl sm:text-2xl font-extrabold text-[#103957] tracking-tight">
+            <h3 className="text-xl sm:text-2xl font-extrabold text-[#021D41] tracking-tight">
               {activeCategory === 'All Milestones' ? 'Complete Event Chronicles' : `${activeCategory} Collection`}
             </h3>
-            <span className="text-xs font-semibold text-[#244866]">
+            <span className="text-xs font-semibold text-[#1E3E66]">
               Showing {displayedGridItems.length} of {gridItems.length} photos
             </span>
           </div>
@@ -402,7 +402,7 @@ export const Gallery: React.FC<GalleryProps> = ({
               <div
                 key={item.id}
                 onClick={() => openLightbox(item)}
-                className="bg-white rounded-2xl overflow-hidden border border-[#E2E8F0] hover:border-[#1286A0] shadow-xs hover:shadow-lg transition-all duration-300 group cursor-pointer flex flex-col"
+                className="bg-white rounded-2xl overflow-hidden border border-[#E2E8F0] hover:border-[#027B6F] shadow-xs hover:shadow-lg transition-all duration-300 group cursor-pointer flex flex-col"
               >
                 {/* Image Container with Aspect Ratio */}
                 <div className="relative w-full aspect-[4/3] bg-slate-100 overflow-hidden">
@@ -424,7 +424,7 @@ export const Gallery: React.FC<GalleryProps> = ({
                 <div className="p-4 flex flex-col flex-grow justify-between bg-white">
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <span className="text-[9.5px] font-bold uppercase tracking-wider text-[#1286A0] bg-[#EAF4F8] px-2 py-0.5 rounded">
+                      <span className="text-[9.5px] font-bold uppercase tracking-wider text-[#027B6F] bg-[#E5F2F2] px-2 py-0.5 rounded">
                         {item.tag}
                       </span>
                       <span className="text-[10px] text-slate-400 font-medium">
@@ -432,7 +432,7 @@ export const Gallery: React.FC<GalleryProps> = ({
                       </span>
                     </div>
 
-                    <h4 className="text-sm font-bold text-[#103957] group-hover:text-[#1286A0] transition-colors leading-snug line-clamp-1">
+                    <h4 className="text-sm font-bold text-[#021D41] group-hover:text-[#027B6F] transition-colors leading-snug line-clamp-1">
                       {item.title}
                     </h4>
 
@@ -443,10 +443,10 @@ export const Gallery: React.FC<GalleryProps> = ({
 
                   <div className="flex items-center justify-between text-[11px] text-slate-400 mt-3 pt-2.5 border-t border-slate-100">
                     <span className="flex items-center gap-1 truncate max-w-[180px]">
-                      <MapPin className="w-3 h-3 text-[#1286A0] shrink-0" />
+                      <MapPin className="w-3 h-3 text-[#027B6F] shrink-0" />
                       <span className="truncate">{item.institution}</span>
                     </span>
-                    <span className="text-[#1286A0] font-bold opacity-0 group-hover:opacity-100 transition-opacity">
+                    <span className="text-[#027B6F] font-bold opacity-0 group-hover:opacity-100 transition-opacity">
                       Open →
                     </span>
                   </div>
@@ -460,27 +460,27 @@ export const Gallery: React.FC<GalleryProps> = ({
             <div className="mt-10 text-center">
               <button
                 onClick={() => setShowAll(!showAll)}
-                className="inline-flex items-center gap-2 bg-white hover:bg-[#F3F9FC] text-[#153F60] font-bold text-xs sm:text-sm px-6 py-3 rounded-full border border-[#C5E2EC] shadow-sm hover:shadow transition-all duration-200 active:scale-95 cursor-pointer"
+                className="inline-flex items-center gap-2 bg-white hover:bg-[#F0F6FA] text-[#0A2C56] font-bold text-xs sm:text-sm px-6 py-3 rounded-full border border-[#A8D3D4] shadow-sm hover:shadow transition-all duration-200 active:scale-95 cursor-pointer"
               >
                 <span>{showAll ? 'Show Fewer Photos' : `Explore All ${allItems.length} Photos`}</span>
-                <ArrowRight className={`w-4 h-4 text-[#1286A0] transition-transform ${showAll ? '-rotate-90' : 'rotate-90'}`} />
+                <ArrowRight className={`w-4 h-4 text-[#027B6F] transition-transform ${showAll ? '-rotate-90' : 'rotate-90'}`} />
               </button>
             </div>
           )}
         </div>
 
         {/* 3. TESTIMONIAL QUOTE BANNER (Matching Visual Reference) */}
-        <div className="my-16 max-w-4xl mx-auto bg-white rounded-3xl p-8 sm:p-10 border border-[#D7EDF4] shadow-xs text-center relative overflow-hidden">
-          <div className="w-12 h-12 mx-auto rounded-full bg-[#EAF4F8] flex items-center justify-center text-[#1286A0] mb-4">
+        <div className="my-16 max-w-4xl mx-auto bg-white rounded-3xl p-8 sm:p-10 border border-[#C6E0E2] shadow-xs text-center relative overflow-hidden">
+          <div className="w-12 h-12 mx-auto rounded-full bg-[#E5F2F2] flex items-center justify-center text-[#027B6F] mb-4">
             <Quote className="w-6 h-6" />
           </div>
 
-          <p className="text-base sm:text-lg lg:text-xl font-medium text-[#103957] italic leading-relaxed max-w-3xl mx-auto">
+          <p className="text-base sm:text-lg lg:text-xl font-medium text-[#021D41] italic leading-relaxed max-w-3xl mx-auto">
             &ldquo;Ctrl + Data + Grow bridges a vital chasm for our engineering students. Having senior industry practitioners enter our lecture halls transformed how our students prepare for corporate tech interviews and real-world projects.&rdquo;
           </p>
 
           <div className="mt-5">
-            <h5 className="text-sm font-extrabold text-[#1286A0]">
+            <h5 className="text-sm font-extrabold text-[#027B6F]">
               Dean of Computing & Engineering
             </h5>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -495,14 +495,14 @@ export const Gallery: React.FC<GalleryProps> = ({
         </div>
 
         {/* 4. PLAN YOUR NEXT CAMPUS OR CORPORATE SESSION CTA BANNER (Matching Visual Reference) */}
-        <div className="rounded-3xl bg-[#0D2B45] text-white p-8 sm:p-12 relative overflow-hidden shadow-xl border border-[#153F60] text-center">
+        <div className="rounded-3xl bg-[#042147] text-white p-8 sm:p-12 relative overflow-hidden shadow-xl border border-[#0A2C56] text-center">
           {/* Subtle concentric background circle decoration */}
           <div className="absolute -right-20 -bottom-20 w-80 h-80 rounded-full border border-white/5 pointer-events-none" />
           <div className="absolute -left-20 -top-20 w-80 h-80 rounded-full border border-white/5 pointer-events-none" />
 
           <div className="max-w-2xl mx-auto relative z-10">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-sky-200 text-xs font-semibold uppercase tracking-wider mb-4 border border-white/15">
-              <Sparkles className="w-3.5 h-3.5 text-[#38BDF8]" />
+              <Sparkles className="w-3.5 h-3.5 text-[#3B8EFF]" />
               <span>CHOSEN BY INDUSTRY MENTORS</span>
             </div>
 
@@ -517,7 +517,7 @@ export const Gallery: React.FC<GalleryProps> = ({
             <div className="flex flex-wrap items-center justify-center gap-4 mt-8">
               <button
                 onClick={onOpenPartnerModal}
-                className="inline-flex items-center justify-center gap-2 bg-[#1286A0] hover:bg-[#0E6D82] text-white text-xs sm:text-sm font-bold px-6 py-3.5 rounded-full shadow-lg transition-all duration-200 active:scale-95 cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 bg-[#027B6F] hover:bg-[#026258] text-white text-xs sm:text-sm font-bold px-6 py-3.5 rounded-full shadow-lg transition-all duration-200 active:scale-95 cursor-pointer"
               >
                 <span>Book Campus Session</span>
                 <ArrowRight className="w-4 h-4" />
@@ -537,15 +537,15 @@ export const Gallery: React.FC<GalleryProps> = ({
             {/* Benefit Checkmarks */}
             <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-sky-200 mt-8 pt-6 border-t border-white/10">
               <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-[#38BDF8]" />
+                <CheckCircle2 className="w-4 h-4 text-[#3B8EFF]" />
                 <span>Custom Syllabus Alignment</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-[#38BDF8]" />
+                <CheckCircle2 className="w-4 h-4 text-[#3B8EFF]" />
                 <span>Interactive Hands-on Exercises</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-[#38BDF8]" />
+                <CheckCircle2 className="w-4 h-4 text-[#3B8EFF]" />
                 <span>Accredited Award Framework</span>
               </div>
             </div>
@@ -559,7 +559,7 @@ export const Gallery: React.FC<GalleryProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0D2B45]/92 backdrop-blur-md p-2 sm:p-6 select-none"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#042147]/92 backdrop-blur-md p-2 sm:p-6 select-none"
           onClick={closeLightbox}
         >
           {/* Top Bar Controls */}
@@ -647,7 +647,7 @@ export const Gallery: React.FC<GalleryProps> = ({
                 </h4>
                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 text-xs text-sky-200 mt-0.5">
                   <span className="flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-[#38BDF8]" />
+                    <MapPin className="w-3.5 h-3.5 text-[#3B8EFF]" />
                     {currentLightboxItem.institution}
                   </span>
                   <span>•</span>
@@ -657,7 +657,7 @@ export const Gallery: React.FC<GalleryProps> = ({
 
               <button
                 onClick={onOpenPartnerModal}
-                className="shrink-0 bg-[#1286A0] hover:bg-[#0E6D82] text-white text-xs font-bold px-4 py-2 rounded-full shadow transition-colors cursor-pointer self-center sm:self-auto"
+                className="shrink-0 bg-[#027B6F] hover:bg-[#026258] text-white text-xs font-bold px-4 py-2 rounded-full shadow transition-colors cursor-pointer self-center sm:self-auto"
               >
                 Book Session
               </button>

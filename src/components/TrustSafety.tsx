@@ -13,7 +13,7 @@ export const TrustSafety: React.FC = () => {
   const trustPillars = [
     {
       icon: ShieldCheck,
-      color: 'text-[#1769AA]',
+      color: 'text-[#0364ED]',
       bg: 'bg-blue-50',
       border: 'border-blue-100',
       title: 'Campus Verification & Speaker Vetting',
@@ -22,7 +22,7 @@ export const TrustSafety: React.FC = () => {
     },
     {
       icon: Lock,
-      color: 'text-[#2BAE66]',
+      color: 'text-[#2E961C]',
       bg: 'bg-emerald-50',
       border: 'border-emerald-100',
       title: 'Data Privacy & Student Security',
@@ -31,7 +31,7 @@ export const TrustSafety: React.FC = () => {
     },
     {
       icon: FileCheck2,
-      color: 'text-[#D6A84F]',
+      color: 'text-[#D9A100]',
       bg: 'bg-amber-50',
       border: 'border-amber-100',
       title: 'Strict Academic Integrity Code',
@@ -40,7 +40,7 @@ export const TrustSafety: React.FC = () => {
     },
     {
       icon: Headphones,
-      color: 'text-[#138A9E]',
+      color: 'text-[#027B6F]',
       bg: 'bg-teal-50',
       border: 'border-teal-100',
       title: '24/7 Academic Support & Backup SLA',
@@ -54,10 +54,10 @@ export const TrustSafety: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-14">
-          <div className="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#1769AA]/10 text-[#1769AA] border border-[#1769AA]/20 uppercase tracking-widest mb-3">
+          <div className="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#0364ED]/10 text-[#0364ED] border border-[#0364ED]/20 uppercase tracking-widest mb-3">
             Brand Integrity Charter
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0B1F33] tracking-tight">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#021D41] tracking-tight">
             Institutional Trust & Safety at Every Step
           </h2>
           <p className="mt-3 text-base sm:text-lg text-gray-600 leading-relaxed">
@@ -78,7 +78,7 @@ export const TrustSafety: React.FC = () => {
                   <div className={`w-12 h-12 rounded-xl ${pillar.bg} ${pillar.color} flex items-center justify-center mb-5`}>
                     <Icon className="w-6 h-6" />
                   </div>
-                  <h3 className="text-base font-bold text-[#0B1F33] mb-2 leading-snug">
+                  <h3 className="text-base font-bold text-[#021D41] mb-2 leading-snug">
                     {pillar.title}
                   </h3>
                   <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
@@ -101,7 +101,7 @@ export const TrustSafety: React.FC = () => {
               <Award className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="text-sm font-bold text-[#0B1F33]">
+              <h4 className="text-sm font-bold text-[#021D41]">
                 Official Corporate Entity & LinkedIn Verification
               </h4>
               <p className="text-xs text-gray-500">

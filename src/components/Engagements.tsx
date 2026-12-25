@@ -16,20 +16,20 @@ export const Engagements: React.FC<EngagementsProps> = ({ onSelectEngagement }) 
         {/* Header Row */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
           <div>
-            <span className="text-xs font-bold tracking-widest text-[#1286A0] uppercase">
+            <span className="text-xs font-bold tracking-widest text-[#027B6F] uppercase">
               Formats & Engagements
             </span>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-[#103957] tracking-tight mt-1">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-[#021D41] tracking-tight mt-1">
               A wide range of campus engagements
             </h2>
-            <p className="text-sm sm:text-base text-[#244866] mt-2 max-w-xl">
+            <p className="text-sm sm:text-base text-[#1E3E66] mt-2 max-w-xl">
               Choose from diverse, flexible delivery models designed around your college's academic calendar, symposiums, and student requirements.
             </p>
           </div>
 
           <a
             href="#plan"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#1286A0] hover:text-[#0E6D82] transition-colors self-start md:self-auto"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#027B6F] hover:text-[#026258] transition-colors self-start md:self-auto"
           >
             <span>View all formats</span>
             <ArrowRight className="w-4 h-4" />
@@ -60,8 +60,8 @@ export const Engagements: React.FC<EngagementsProps> = ({ onSelectEngagement }) 
                 <div
                   className={`absolute inset-0 transition-opacity duration-300 ${
                     isActive
-                      ? 'bg-gradient-to-t from-[#0D2B45] via-[#103957]/80 to-black/30'
-                      : 'bg-gradient-to-b from-[#153F60]/90 to-[#103957]/95 hover:from-[#1286A0]/80'
+                      ? 'bg-gradient-to-t from-[#042147] via-[#021D41]/80 to-black/30'
+                      : 'bg-gradient-to-b from-[#0A2C56]/90 to-[#021D41]/95 hover:from-[#027B6F]/80'
                   }`}
                 />
 
@@ -86,7 +86,7 @@ export const Engagements: React.FC<EngagementsProps> = ({ onSelectEngagement }) 
                 {/* Active Expanded State */}
                 {isActive && (
                   <div className="absolute inset-0 p-8 flex flex-col justify-end text-white z-10 animate-in fade-in duration-300">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1286A0]/90 text-white text-xs font-bold tracking-wider uppercase mb-3 w-fit">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#027B6F]/90 text-white text-xs font-bold tracking-wider uppercase mb-3 w-fit">
                       <span>{item.subtitle}</span>
                     </div>
 
@@ -100,11 +100,11 @@ export const Engagements: React.FC<EngagementsProps> = ({ onSelectEngagement }) 
 
                     <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-sky-200 mb-6">
                       <div className="flex items-center gap-1.5 bg-black/30 backdrop-blur-sm px-3 py-1 rounded-full">
-                        <Clock className="w-3.5 h-3.5 text-[#38BDF8]" />
+                        <Clock className="w-3.5 h-3.5 text-[#3B8EFF]" />
                         <span>{item.duration}</span>
                       </div>
                       <div className="flex items-center gap-1.5 bg-black/30 backdrop-blur-sm px-3 py-1 rounded-full">
-                        <Users className="w-3.5 h-3.5 text-[#38BDF8]" />
+                        <Users className="w-3.5 h-3.5 text-[#3B8EFF]" />
                         <span>{item.audience}</span>
                       </div>
                     </div>
@@ -115,7 +115,7 @@ export const Engagements: React.FC<EngagementsProps> = ({ onSelectEngagement }) 
                           e.stopPropagation();
                           onSelectEngagement(item);
                         }}
-                        className="inline-flex items-center gap-2 bg-[#1286A0] hover:bg-[#0E6D82] text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl shadow transition-colors"
+                        className="inline-flex items-center gap-2 bg-[#027B6F] hover:bg-[#026258] text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl shadow transition-colors"
                       >
                         <span>Schedule this format</span>
                         <ArrowRight className="w-4 h-4" />
@@ -140,10 +140,10 @@ export const Engagements: React.FC<EngagementsProps> = ({ onSelectEngagement }) 
                 alt={item.title}
                 className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#103957] via-[#103957]/70 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#021D41] via-[#021D41]/70 to-transparent" />
               
               <div className="relative z-10">
-                <span className="text-[10px] font-bold tracking-wider uppercase text-[#38BDF8] bg-black/40 px-2.5 py-0.5 rounded-full inline-block mb-2">
+                <span className="text-[10px] font-bold tracking-wider uppercase text-[#3B8EFF] bg-black/40 px-2.5 py-0.5 rounded-full inline-block mb-2">
                   {item.subtitle}
                 </span>
                 <h3 className="text-xl font-bold mb-1.5">{item.title}</h3>
@@ -154,7 +154,7 @@ export const Engagements: React.FC<EngagementsProps> = ({ onSelectEngagement }) 
                   <span className="text-xs text-sky-200">{item.duration}</span>
                   <button
                     onClick={() => onSelectEngagement(item)}
-                    className="text-xs font-bold text-[#38BDF8] flex items-center gap-1"
+                    className="text-xs font-bold text-[#3B8EFF] flex items-center gap-1"
                   >
                     <span>Details</span>
                     <ArrowRight className="w-3.5 h-3.5" />

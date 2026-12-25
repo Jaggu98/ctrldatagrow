@@ -393,18 +393,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="bg-[#0B1F33] text-white rounded-2xl w-full max-w-6xl max-h-[94vh] shadow-2xl border border-[#1769AA]/40 flex flex-col overflow-hidden">
+      <div className="bg-[#021D41] text-white rounded-2xl w-full max-w-6xl max-h-[94vh] shadow-2xl border border-[#0364ED]/40 flex flex-col overflow-hidden">
         
         {/* Top Header Bar */}
-        <div className="px-5 py-4 bg-[#071524] border-b border-[#1769AA]/30 flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div className="px-5 py-4 bg-[#011229] border-b border-[#0364ED]/30 flex flex-wrap items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#138A9E]/20 text-[#138A9E] flex items-center justify-center border border-[#138A9E]/30">
+            <div className="w-9 h-9 rounded-xl bg-[#027B6F]/20 text-[#027B6F] flex items-center justify-center border border-[#027B6F]/30">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
               <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
                 <span>Ctrl + Data + Grow</span>
-                <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-[#1769AA]/30 text-[#8ED0EA] border border-[#1769AA]/40">
+                <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-[#0364ED]/30 text-[#7FD1C8] border border-[#0364ED]/40">
                   Admin Portal
                 </span>
               </h2>
@@ -441,13 +441,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
         {/* Auth Barrier if not logged in */}
         {!isAuthenticated ? (
           <div className="p-8 sm:p-12 flex-1 flex items-center justify-center overflow-y-auto">
-            <div className="max-w-md w-full bg-[#102A45] rounded-2xl p-6 sm:p-8 border border-[#1769AA]/30 shadow-2xl">
-              <div className="w-12 h-12 rounded-xl bg-[#138A9E]/20 text-[#138A9E] flex items-center justify-center mx-auto mb-4 border border-[#138A9E]/30">
+            <div className="max-w-md w-full bg-[#06264E] rounded-2xl p-6 sm:p-8 border border-[#0364ED]/30 shadow-2xl">
+              <div className="w-12 h-12 rounded-xl bg-[#027B6F]/20 text-[#027B6F] flex items-center justify-center mx-auto mb-4 border border-[#027B6F]/30">
                 <Lock className="w-6 h-6" />
               </div>
               <h3 className="text-xl font-bold text-center text-white">Administrator Access</h3>
               <p className="text-xs text-center text-slate-300 mt-1 mb-6">
-                Sign in with authorized administrator credentials (<code className="text-[#8ED0EA]">admin@ctrldatagrow.com</code>)
+                Sign in with authorized administrator credentials (<code className="text-[#7FD1C8]">admin@ctrldatagrow.com</code>)
               </p>
 
               {loginError && (
@@ -468,7 +468,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                     value={loginEmail}
                     onChange={(e) => setLoginEmail(e.target.value)}
                     placeholder="admin@ctrldatagrow.com"
-                    className="w-full bg-[#071524] border border-[#1769AA]/40 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-[#138A9E]"
+                    className="w-full bg-[#011229] border border-[#0364ED]/40 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-[#027B6F]"
                   />
                 </div>
 
@@ -482,14 +482,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                     value={loginPassword}
                     onChange={(e) => setLoginPassword(e.target.value)}
                     placeholder="••••••••••••"
-                    className="w-full bg-[#071524] border border-[#1769AA]/40 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-[#138A9E]"
+                    className="w-full bg-[#011229] border border-[#0364ED]/40 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-[#027B6F]"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={loginLoading}
-                  className="w-full bg-[#138A9E] hover:bg-[#0E6D82] text-white font-bold text-xs py-3 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70"
+                  className="w-full bg-[#027B6F] hover:bg-[#026258] text-white font-bold text-xs py-3 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70"
                 >
                   {loginLoading ? (
                     <>
@@ -508,16 +508,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
           <div className="flex-1 flex flex-col overflow-hidden">
             
             {/* Control Strip: 4 Tabs, Search, Actions */}
-            <div className="p-4 bg-[#0B1F33] border-b border-[#1769AA]/20 space-y-3 shrink-0">
+            <div className="p-4 bg-[#021D41] border-b border-[#0364ED]/20 space-y-3 shrink-0">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 
                 {/* 4 Navigation Tabs */}
-                <div className="flex flex-wrap items-center gap-1.5 bg-[#071524] p-1 rounded-xl border border-[#1769AA]/30">
+                <div className="flex flex-wrap items-center gap-1.5 bg-[#011229] p-1 rounded-xl border border-[#0364ED]/30">
                   <button
                     onClick={() => setActiveTab('speakers')}
                     className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
                       activeTab === 'speakers'
-                        ? 'bg-[#138A9E] text-white shadow-sm'
+                        ? 'bg-[#027B6F] text-white shadow-sm'
                         : 'text-slate-400 hover:text-white'
                     }`}
                   >
@@ -532,7 +532,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                     onClick={() => setActiveTab('bookings')}
                     className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
                       activeTab === 'bookings'
-                        ? 'bg-[#138A9E] text-white shadow-sm'
+                        ? 'bg-[#027B6F] text-white shadow-sm'
                         : 'text-slate-400 hover:text-white'
                     }`}
                   >
@@ -547,7 +547,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                     onClick={() => setActiveTab('resources')}
                     className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
                       activeTab === 'resources'
-                        ? 'bg-[#138A9E] text-white shadow-sm'
+                        ? 'bg-[#027B6F] text-white shadow-sm'
                         : 'text-slate-400 hover:text-white'
                     }`}
                   >
@@ -562,7 +562,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                     onClick={() => setActiveTab('ambassadors')}
                     className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
                       activeTab === 'ambassadors'
-                        ? 'bg-[#138A9E] text-white shadow-sm'
+                        ? 'bg-[#027B6F] text-white shadow-sm'
                         : 'text-slate-400 hover:text-white'
                     }`}
                   >
@@ -592,13 +592,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                     className="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white transition-colors cursor-pointer"
                     title="Refresh Data"
                   >
-                    <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-[#138A9E]' : ''}`} />
+                    <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-[#027B6F]' : ''}`} />
                   </button>
 
                   {activeTab !== 'resources' && (
                     <button
                       onClick={handleExportCsv}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1769AA]/30 hover:bg-[#1769AA]/50 border border-[#1769AA]/40 text-xs font-bold text-[#8ED0EA] transition-all cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0364ED]/30 hover:bg-[#0364ED]/50 border border-[#0364ED]/40 text-xs font-bold text-[#7FD1C8] transition-all cursor-pointer"
                     >
                       <Download className="w-3.5 h-3.5" />
                       <span>Export CSV</span>
@@ -617,7 +617,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder={`Search ${activeTab}...`}
-                      className="w-full bg-[#071524] border border-[#1769AA]/30 rounded-xl pl-9 pr-3.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#138A9E]"
+                      className="w-full bg-[#011229] border border-[#0364ED]/30 rounded-xl pl-9 pr-3.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#027B6F]"
                     />
                   </div>
 
@@ -649,9 +649,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                     No speaker registrations found matching current filter.
                   </div>
                 ) : (
-                  <div className="overflow-x-auto rounded-xl border border-[#1769AA]/20 bg-[#071524]">
+                  <div className="overflow-x-auto rounded-xl border border-[#0364ED]/20 bg-[#011229]">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-[#102A45] text-slate-300 font-semibold border-b border-[#1769AA]/30">
+                      <thead className="bg-[#06264E] text-slate-300 font-semibold border-b border-[#0364ED]/30">
                         <tr>
                           <th className="p-3">Ref ID</th>
                           <th className="p-3">Speaker Name</th>
@@ -662,10 +662,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                           <th className="p-3 text-right">Actions</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#1769AA]/20 text-slate-200">
+                      <tbody className="divide-y divide-[#0364ED]/20 text-slate-200">
                         {speakers.map((s) => (
                           <tr key={s.id} className="hover:bg-white/5 transition-colors">
-                            <td className="p-3 font-mono text-[11px] text-[#8ED0EA]">
+                            <td className="p-3 font-mono text-[11px] text-[#7FD1C8]">
                               {s.registration_id}
                             </td>
                             <td className="p-3 font-bold text-white flex items-center gap-2">
@@ -673,7 +673,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                                 <img
                                   src={s.photo_url}
                                   alt={s.full_name}
-                                  className="w-7 h-7 rounded-full object-cover border border-[#138A9E]"
+                                  className="w-7 h-7 rounded-full object-cover border border-[#027B6F]"
                                 />
                               )}
                               <span>{s.full_name}</span>
@@ -729,9 +729,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                     No campus bookings found matching current filter.
                   </div>
                 ) : (
-                  <div className="overflow-x-auto rounded-xl border border-[#1769AA]/20 bg-[#071524]">
+                  <div className="overflow-x-auto rounded-xl border border-[#0364ED]/20 bg-[#011229]">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-[#102A45] text-slate-300 font-semibold border-b border-[#1769AA]/30">
+                      <thead className="bg-[#06264E] text-slate-300 font-semibold border-b border-[#0364ED]/30">
                         <tr>
                           <th className="p-3">Booking ID</th>
                           <th className="p-3">Institution Name</th>
@@ -743,10 +743,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                           <th className="p-3 text-right">Actions</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#1769AA]/20 text-slate-200">
+                      <tbody className="divide-y divide-[#0364ED]/20 text-slate-200">
                         {bookings.map((b) => (
                           <tr key={b.id} className="hover:bg-white/5 transition-colors">
-                            <td className="p-3 font-mono text-[11px] text-[#8ED0EA]">
+                            <td className="p-3 font-mono text-[11px] text-[#7FD1C8]">
                               {b.booking_id}
                             </td>
                             <td className="p-3 font-bold text-white">
@@ -804,7 +804,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                   {resources.map((item) => (
                     <div
                       key={item.id}
-                      className="bg-[#071524] rounded-xl p-4 border border-[#1769AA]/30 flex flex-col justify-between"
+                      className="bg-[#011229] rounded-xl p-4 border border-[#0364ED]/30 flex flex-col justify-between"
                     >
                       <div>
                         {item.cover_image_url && (
@@ -817,7 +817,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                           </div>
                         )}
                         <div className="flex items-center justify-between mb-2">
-                          <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#138A9E]/20 text-[#8ED0EA] border border-[#138A9E]/30">
+                          <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#027B6F]/20 text-[#7FD1C8] border border-[#027B6F]/30">
                             {item.type === 'book' ? '📖 Book' : item.type}
                           </span>
                           <span className="text-[10px] font-bold text-emerald-400">
@@ -868,9 +868,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                     No ambassador applications found matching current filter.
                   </div>
                 ) : (
-                  <div className="overflow-x-auto rounded-xl border border-[#1769AA]/20 bg-[#071524]">
+                  <div className="overflow-x-auto rounded-xl border border-[#0364ED]/20 bg-[#011229]">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-[#102A45] text-slate-300 font-semibold border-b border-[#1769AA]/30">
+                      <thead className="bg-[#06264E] text-slate-300 font-semibold border-b border-[#0364ED]/30">
                         <tr>
                           <th className="p-3">App ID</th>
                           <th className="p-3">Applicant Name</th>
@@ -881,10 +881,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                           <th className="p-3 text-right">Actions</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#1769AA]/20 text-slate-200">
+                      <tbody className="divide-y divide-[#0364ED]/20 text-slate-200">
                         {ambassadors.map((a) => (
                           <tr key={a.id} className="hover:bg-white/5 transition-colors">
-                            <td className="p-3 font-mono text-[11px] text-[#8ED0EA]">{a.application_id}</td>
+                            <td className="p-3 font-mono text-[11px] text-[#7FD1C8]">{a.application_id}</td>
                             <td className="p-3 font-bold text-white">{a.full_name}</td>
                             <td className="p-3">{a.college_name} - {a.branch}</td>
                             <td className="p-3 font-mono">{a.phone}</td>
@@ -924,7 +924,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
         {/* Modal: View Speaker Details */}
         {selectedSpeaker && (
           <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
-            <div className="bg-[#102A45] rounded-2xl max-w-lg w-full p-6 border border-[#1769AA]/40 text-white relative max-h-[85vh] overflow-y-auto">
+            <div className="bg-[#06264E] rounded-2xl max-w-lg w-full p-6 border border-[#0364ED]/40 text-white relative max-h-[85vh] overflow-y-auto">
               <button
                 onClick={() => setSelectedSpeaker(null)}
                 className="absolute top-4 right-4 p-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white"
@@ -933,10 +933,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
               </button>
 
               <h3 className="text-lg font-bold text-white mb-1">{selectedSpeaker.full_name}</h3>
-              <p className="text-xs text-[#8ED0EA]">{selectedSpeaker.designation} at {selectedSpeaker.company}</p>
+              <p className="text-xs text-[#7FD1C8]">{selectedSpeaker.designation} at {selectedSpeaker.company}</p>
 
-              <div className="my-4 space-y-2 text-xs text-slate-300 bg-[#071524] p-3.5 rounded-xl border border-white/5">
-                <p>Registration ID: <strong className="font-mono text-[#8ED0EA]">{selectedSpeaker.registration_id}</strong></p>
+              <div className="my-4 space-y-2 text-xs text-slate-300 bg-[#011229] p-3.5 rounded-xl border border-white/5">
+                <p>Registration ID: <strong className="font-mono text-[#7FD1C8]">{selectedSpeaker.registration_id}</strong></p>
                 <p>Email: <strong>{selectedSpeaker.email}</strong></p>
                 <p>Phone: <strong>{selectedSpeaker.phone}</strong></p>
                 <p>LinkedIn: <a href={selectedSpeaker.linkedin_url} target="_blank" rel="noreferrer" className="text-sky-400 underline">{selectedSpeaker.linkedin_url}</a></p>
@@ -976,7 +976,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
         {/* Modal: View Campus Booking Details */}
         {selectedBooking && (
           <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
-            <div className="bg-[#102A45] rounded-2xl max-w-lg w-full p-6 border border-[#1769AA]/40 text-white relative max-h-[85vh] overflow-y-auto">
+            <div className="bg-[#06264E] rounded-2xl max-w-lg w-full p-6 border border-[#0364ED]/40 text-white relative max-h-[85vh] overflow-y-auto">
               <button
                 onClick={() => setSelectedBooking(null)}
                 className="absolute top-4 right-4 p-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white"
@@ -985,10 +985,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
               </button>
 
               <h3 className="text-lg font-bold text-white mb-1">{selectedBooking.institution_name}</h3>
-              <p className="text-xs text-[#8ED0EA]">{selectedBooking.department}</p>
+              <p className="text-xs text-[#7FD1C8]">{selectedBooking.department}</p>
 
-              <div className="my-4 space-y-2 text-xs text-slate-300 bg-[#071524] p-3.5 rounded-xl border border-white/5">
-                <p>Booking ID: <strong className="font-mono text-[#8ED0EA]">{selectedBooking.booking_id}</strong></p>
+              <div className="my-4 space-y-2 text-xs text-slate-300 bg-[#011229] p-3.5 rounded-xl border border-white/5">
+                <p>Booking ID: <strong className="font-mono text-[#7FD1C8]">{selectedBooking.booking_id}</strong></p>
                 <p>Contact: <strong>{selectedBooking.contact_person}</strong> ({selectedBooking.designation})</p>
                 <p>Email: <strong>{selectedBooking.official_email}</strong></p>
                 <p>Phone: <strong>{selectedBooking.phone_number}</strong></p>
@@ -1034,7 +1034,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
         {/* Modal: Add / Edit Book & Resource CMS */}
         {isResourceModalOpen && (
           <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs">
-            <div className="bg-[#102A45] rounded-2xl max-w-lg w-full p-6 border border-[#1769AA]/40 text-white relative max-h-[88vh] overflow-y-auto">
+            <div className="bg-[#06264E] rounded-2xl max-w-lg w-full p-6 border border-[#0364ED]/40 text-white relative max-h-[88vh] overflow-y-auto">
               <button
                 onClick={() => setIsResourceModalOpen(false)}
                 className="absolute top-4 right-4 p-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white"
@@ -1055,7 +1055,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                     placeholder="e.g. SQL & MySQL Master Handbook"
                     value={resourceFormData.title}
                     onChange={(e) => setResourceFormData({ ...resourceFormData, title: e.target.value })}
-                    className="w-full bg-[#071524] border border-[#1769AA]/40 rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-[#138A9E]"
+                    className="w-full bg-[#011229] border border-[#0364ED]/40 rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-[#027B6F]"
                   />
                 </div>
 
@@ -1065,7 +1065,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                     <select
                       value={resourceFormData.type}
                       onChange={(e) => setResourceFormData({ ...resourceFormData, type: e.target.value as ResourceType })}
-                      className="w-full bg-[#071524] border border-[#1769AA]/40 rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-[#138A9E]"
+                      className="w-full bg-[#011229] border border-[#0364ED]/40 rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-[#027B6F]"
                     >
                       <option value="book">📖 Book / Handbook</option>
                       <option value="guide">📑 Guide</option>
@@ -1080,7 +1080,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                     <select
                       value={resourceFormData.category}
                       onChange={(e) => setResourceFormData({ ...resourceFormData, category: e.target.value as ResourceCategory })}
-                      className="w-full bg-[#071524] border border-[#1769AA]/40 rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-[#138A9E]"
+                      className="w-full bg-[#011229] border border-[#0364ED]/40 rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-[#027B6F]"
                     >
                       <option value="sql">SQL &amp; MySQL</option>
                       <option value="analytics">Business Analytics</option>
@@ -1100,7 +1100,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                       placeholder="e.g. Vikram Malhotra & CDG Experts"
                       value={resourceFormData.author || ''}
                       onChange={(e) => setResourceFormData({ ...resourceFormData, author: e.target.value })}
-                      className="w-full bg-[#071524] border border-[#1769AA]/40 rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-[#138A9E]"
+                      className="w-full bg-[#011229] border border-[#0364ED]/40 rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-[#027B6F]"
                     />
                   </div>
 
@@ -1111,7 +1111,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                       min="0"
                       value={resourceFormData.price}
                       onChange={(e) => setResourceFormData({ ...resourceFormData, price: Number(e.target.value) })}
-                      className="w-full bg-[#071524] border border-[#1769AA]/40 rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-[#138A9E]"
+                      className="w-full bg-[#011229] border border-[#0364ED]/40 rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-[#027B6F]"
                     />
                   </div>
                 </div>
@@ -1123,7 +1123,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                     placeholder="https://images.unsplash.com/..."
                     value={resourceFormData.cover_image_url || ''}
                     onChange={(e) => setResourceFormData({ ...resourceFormData, cover_image_url: e.target.value })}
-                    className="w-full bg-[#071524] border border-[#1769AA]/40 rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-[#138A9E]"
+                    className="w-full bg-[#011229] border border-[#0364ED]/40 rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-[#027B6F]"
                   />
                 </div>
 
@@ -1134,7 +1134,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                     placeholder="https://drive.google.com/... or download URL"
                     value={resourceFormData.link_url || ''}
                     onChange={(e) => setResourceFormData({ ...resourceFormData, link_url: e.target.value })}
-                    className="w-full bg-[#071524] border border-[#1769AA]/40 rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-[#138A9E]"
+                    className="w-full bg-[#011229] border border-[#0364ED]/40 rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-[#027B6F]"
                   />
                 </div>
 
@@ -1146,7 +1146,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                     placeholder="Brief overview of what students will learn..."
                     value={resourceFormData.description}
                     onChange={(e) => setResourceFormData({ ...resourceFormData, description: e.target.value })}
-                    className="w-full bg-[#071524] border border-[#1769AA]/40 rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-[#138A9E]"
+                    className="w-full bg-[#011229] border border-[#0364ED]/40 rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-[#027B6F]"
                   />
                 </div>
 
@@ -1157,7 +1157,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                     placeholder="Detailed bullet points or module breakdown..."
                     value={resourceFormData.content_preview || ''}
                     onChange={(e) => setResourceFormData({ ...resourceFormData, content_preview: e.target.value })}
-                    className="w-full bg-[#071524] border border-[#1769AA]/40 rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-[#138A9E]"
+                    className="w-full bg-[#011229] border border-[#0364ED]/40 rounded-xl px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-[#027B6F]"
                   />
                 </div>
 
@@ -1167,7 +1167,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                     id="is_published"
                     checked={resourceFormData.is_published}
                     onChange={(e) => setResourceFormData({ ...resourceFormData, is_published: e.target.checked })}
-                    className="rounded text-[#138A9E] focus:ring-0"
+                    className="rounded text-[#027B6F] focus:ring-0"
                   />
                   <label htmlFor="is_published" className="text-slate-300 font-semibold cursor-pointer">
                     Publish immediately (Visible in Public Student Hub)
@@ -1184,7 +1184,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2 rounded-xl bg-[#138A9E] hover:bg-[#0E6D82] text-white text-xs font-bold shadow-md"
+                    className="px-5 py-2 rounded-xl bg-[#027B6F] hover:bg-[#026258] text-white text-xs font-bold shadow-md"
                   >
                     {editingResource ? 'Update Resource' : 'Save & Publish'}
                   </button>

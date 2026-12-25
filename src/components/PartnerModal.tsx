@@ -171,7 +171,7 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white rounded-3xl max-w-3xl w-full p-5 sm:p-8 shadow-2xl border border-[#D7EAF3] max-h-[92vh] overflow-y-auto relative">
+      <div className="bg-white rounded-3xl max-w-3xl w-full p-5 sm:p-8 shadow-2xl border border-[#C6E0E2] max-h-[92vh] overflow-y-auto relative">
         
         {/* Close button */}
         <button
@@ -186,13 +186,13 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
           <div>
             {/* Header matching Slide 12 */}
             <div className="mb-6">
-              <div className="inline-flex items-center px-3 py-1 rounded-full bg-[#EAF6FA] border border-[#D7EAF3] text-[#138A9E] text-[11px] font-bold tracking-widest uppercase mb-2">
+              <div className="inline-flex items-center px-3 py-1 rounded-full bg-[#E5F2F2] border border-[#C6E0E2] text-[#027B6F] text-[11px] font-bold tracking-widest uppercase mb-2">
                 <span>Campus Booking Form</span>
               </div>
-              <h3 className="text-2xl sm:text-3xl font-extrabold text-[#0B1F33] tracking-tight">
-                Let&apos;s plan something <span className="text-[#138A9E]">valuable for your campus</span>
+              <h3 className="text-2xl sm:text-3xl font-extrabold text-[#021D41] tracking-tight">
+                Let&apos;s plan something <span className="text-[#027B6F]">valuable for your campus</span>
               </h3>
-              <p className="text-xs sm:text-sm text-[#4A6D88] mt-1.5 font-normal">
+              <p className="text-xs sm:text-sm text-[#3D5B7E] mt-1.5 font-normal">
                 {preselectedExpert
                   ? `Configuring requested session with ${preselectedExpert.name}`
                   : 'Submit your institutional parameters below. Our academic liaison desk will verify schedule availability.'}
@@ -200,16 +200,16 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
             </div>
 
             {preselectedExpert && (
-              <div className="mb-5 p-3.5 rounded-2xl bg-[#F0F7FA] border border-[#D7EAF3] flex items-center gap-3.5">
+              <div className="mb-5 p-3.5 rounded-2xl bg-[#ECF5F7] border border-[#C6E0E2] flex items-center gap-3.5">
                 <img
                   src={preselectedExpert.image}
                   alt={preselectedExpert.name}
-                  className="w-12 h-12 rounded-xl object-cover border border-[#138A9E]"
+                  className="w-12 h-12 rounded-xl object-cover border border-[#027B6F]"
                 />
                 <div>
-                  <h4 className="text-sm font-bold text-[#0B1F33]">{preselectedExpert.name}</h4>
-                  <p className="text-xs text-[#138A9E] font-medium">{preselectedExpert.role}</p>
-                  <p className="text-[11px] text-[#4A6D88] mt-0.5">Specialization: {preselectedExpert.expertise}</p>
+                  <h4 className="text-sm font-bold text-[#021D41]">{preselectedExpert.name}</h4>
+                  <p className="text-xs text-[#027B6F] font-medium">{preselectedExpert.role}</p>
+                  <p className="text-[11px] text-[#3D5B7E] mt-0.5">Specialization: {preselectedExpert.expertise}</p>
                 </div>
               </div>
             )}
@@ -225,9 +225,9 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
 
               {/* SECTION 1: Institutional & Contact Details */}
               <div className="space-y-3.5">
-                <div className="flex items-center gap-2 pb-1 border-b border-[#EAF4F8]">
-                  <Building className="w-4 h-4 text-[#138A9E]" />
-                  <span className="text-xs font-bold text-[#0B1F33] tracking-wider uppercase">
+                <div className="flex items-center gap-2 pb-1 border-b border-[#E5F2F2]">
+                  <Building className="w-4 h-4 text-[#027B6F]" />
+                  <span className="text-xs font-bold text-[#021D41] tracking-wider uppercase">
                     1. Institutional &amp; Contact Details
                   </span>
                 </div>
@@ -235,7 +235,7 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   {/* Institution name */}
                   <div>
-                    <label className="block text-xs font-semibold text-[#0B1F33] mb-1">
+                    <label className="block text-xs font-semibold text-[#021D41] mb-1">
                       Institution Name <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
@@ -246,14 +246,14 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
                         placeholder="e.g. SRM / GITAM / IIT"
                         value={formData.institutionName}
                         onChange={(e) => setFormData({ ...formData, institutionName: e.target.value })}
-                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs text-[#0B1F33] focus:border-[#138A9E] focus:outline-none"
+                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs text-[#021D41] focus:border-[#027B6F] focus:outline-none"
                       />
                     </div>
                   </div>
 
                   {/* Contact person */}
                   <div>
-                    <label className="block text-xs font-semibold text-[#0B1F33] mb-1">
+                    <label className="block text-xs font-semibold text-[#021D41] mb-1">
                       Contact Person <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
@@ -264,14 +264,14 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
                         placeholder="e.g. Dr. K. Sharma"
                         value={formData.contactPerson}
                         onChange={(e) => setFormData({ ...formData, contactPerson: e.target.value })}
-                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs text-[#0B1F33] focus:border-[#138A9E] focus:outline-none"
+                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs text-[#021D41] focus:border-[#027B6F] focus:outline-none"
                       />
                     </div>
                   </div>
 
                   {/* Designation (Alphabetical select) */}
                   <div>
-                    <label className="block text-xs font-semibold text-[#0B1F33] mb-1">
+                    <label className="block text-xs font-semibold text-[#021D41] mb-1">
                       Designation <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
@@ -279,7 +279,7 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
                       <select
                         value={formData.designation}
                         onChange={(e) => setFormData({ ...formData, designation: e.target.value })}
-                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs text-[#0B1F33] focus:border-[#138A9E] focus:outline-none bg-white cursor-pointer"
+                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs text-[#021D41] focus:border-[#027B6F] focus:outline-none bg-white cursor-pointer"
                       >
                         <option value="ASSISTANT PROFESSOR">ASSISTANT PROFESSOR</option>
                         <option value="ASSOCIATE PROFESSOR">ASSOCIATE PROFESSOR</option>
@@ -295,7 +295,7 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
 
                   {/* Official email */}
                   <div>
-                    <label className="block text-xs font-semibold text-[#0B1F33] mb-1">
+                    <label className="block text-xs font-semibold text-[#021D41] mb-1">
                       Official Email <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
@@ -306,14 +306,14 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
                         placeholder="dean.academics@college.edu.in"
                         value={formData.officialEmail}
                         onChange={(e) => setFormData({ ...formData, officialEmail: e.target.value })}
-                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs text-[#0B1F33] focus:border-[#138A9E] focus:outline-none"
+                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs text-[#021D41] focus:border-[#027B6F] focus:outline-none"
                       />
                     </div>
                   </div>
 
                   {/* Phone number */}
                   <div>
-                    <label className="block text-xs font-semibold text-[#0B1F33] mb-1">
+                    <label className="block text-xs font-semibold text-[#021D41] mb-1">
                       Phone / WhatsApp Number <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
@@ -324,7 +324,7 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
                         placeholder="+91 98765 43210"
                         value={formData.phoneNumber}
                         onChange={(e) => setFormData({ ...formData, phoneNumber: e.target.value })}
-                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs text-[#0B1F33] focus:border-[#138A9E] focus:outline-none"
+                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs text-[#021D41] focus:border-[#027B6F] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -332,14 +332,14 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
                   {/* Location with Live GPS Option */}
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="text-xs font-semibold text-[#0B1F33]">
+                      <label className="text-xs font-semibold text-[#021D41]">
                         Location <span className="text-red-500">*</span>
                       </label>
                       <button
                         type="button"
                         onClick={handleGetLiveLocation}
                         disabled={isLocating}
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-[#138A9E] hover:text-[#0B1F33] transition-colors cursor-pointer disabled:opacity-50"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-[#027B6F] hover:text-[#021D41] transition-colors cursor-pointer disabled:opacity-50"
                       >
                         <Navigation className={`w-3 h-3 ${isLocating ? 'animate-spin' : ''}`} />
                         <span>{isLocating ? 'Locating...' : 'Live Location'}</span>
@@ -353,18 +353,18 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
                         placeholder="Type location or use live GPS"
                         value={formData.collegeLocation}
                         onChange={(e) => setFormData({ ...formData, collegeLocation: e.target.value })}
-                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs text-[#0B1F33] focus:border-[#138A9E] focus:outline-none"
+                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs text-[#021D41] focus:border-[#027B6F] focus:outline-none"
                       />
                     </div>
                     {locationStatus && (
-                      <p className="text-[10px] text-[#138A9E] mt-1 font-medium">{locationStatus}</p>
+                      <p className="text-[10px] text-[#027B6F] mt-1 font-medium">{locationStatus}</p>
                     )}
                   </div>
                 </div>
 
                 {/* Department (Alphabetical default) */}
                 <div>
-                  <label className="block text-xs font-semibold text-[#0B1F33] mb-1">
+                  <label className="block text-xs font-semibold text-[#021D41] mb-1">
                     Department (Engineering &amp; Technology Branches) <span className="text-red-500">*</span>
                   </label>
                   <div className="relative">
@@ -372,7 +372,7 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
                     <select
                       value={formData.department}
                       onChange={(e) => setFormData({ ...formData, department: e.target.value })}
-                      className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs text-[#0B1F33] focus:border-[#138A9E] focus:outline-none bg-white cursor-pointer"
+                      className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs text-[#021D41] focus:border-[#027B6F] focus:outline-none bg-white cursor-pointer"
                     >
                       <option value="Aerospace & Aeronautical Engineering">Aerospace &amp; Aeronautical Engineering</option>
                       <option value="Artificial Intelligence & Data Science (AI & DS)">Artificial Intelligence &amp; Data Science (AI &amp; DS)</option>
@@ -396,9 +396,9 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
 
               {/* SECTION 2: Program & Topic Scope */}
               <div className="space-y-3.5">
-                <div className="flex items-center gap-2 pb-1 border-b border-[#EAF4F8]">
-                  <GraduationCap className="w-4 h-4 text-[#138A9E]" />
-                  <span className="text-xs font-bold text-[#0B1F33] tracking-wider uppercase">
+                <div className="flex items-center gap-2 pb-1 border-b border-[#E5F2F2]">
+                  <GraduationCap className="w-4 h-4 text-[#027B6F]" />
+                  <span className="text-xs font-bold text-[#021D41] tracking-wider uppercase">
                     2. Program &amp; Topic Scope
                   </span>
                 </div>
@@ -406,13 +406,13 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   {/* Program type */}
                   <div>
-                    <label className="block text-xs font-semibold text-[#0B1F33] mb-1">
+                    <label className="block text-xs font-semibold text-[#021D41] mb-1">
                       Program Type <span className="text-red-500">*</span>
                     </label>
                     <select
                       value={formData.programType}
                       onChange={(e) => setFormData({ ...formData, programType: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-[#0B1F33] focus:border-[#138A9E] focus:outline-none bg-white cursor-pointer"
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-[#021D41] focus:border-[#027B6F] focus:outline-none bg-white cursor-pointer"
                     >
                       <option value="Azure Databricks & Cloud Analytics">Azure Databricks &amp; Cloud Analytics</option>
                       <option value="Business Analytics & Decision Making">Business Analytics &amp; Decision Making</option>
@@ -429,13 +429,13 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
 
                   {/* Audience size */}
                   <div>
-                    <label className="block text-xs font-semibold text-[#0B1F33] mb-1">
+                    <label className="block text-xs font-semibold text-[#021D41] mb-1">
                       Expected Audience Size <span className="text-red-500">*</span>
                     </label>
                     <select
                       value={formData.participants}
                       onChange={(e) => setFormData({ ...formData, participants: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-[#0B1F33] focus:border-[#138A9E] focus:outline-none bg-white cursor-pointer"
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-[#021D41] focus:border-[#027B6F] focus:outline-none bg-white cursor-pointer"
                     >
                       <option value="20-40">20–40 (Focused Batch)</option>
                       <option value="40-60">40–60 (Standard Class/Hall)</option>
@@ -448,7 +448,7 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
 
                 {/* Preferred topic */}
                 <div>
-                  <label className="block text-xs font-semibold text-[#0B1F33] mb-1">
+                  <label className="block text-xs font-semibold text-[#021D41] mb-1">
                     Preferred Topic <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -457,16 +457,16 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
                     placeholder="e.g. SQL & MySQL, Business Analytics, Power BI & Tableau, Python..."
                     value={formData.preferredTopic}
                     onChange={(e) => setFormData({ ...formData, preferredTopic: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-[#0B1F33] focus:border-[#138A9E] focus:outline-none"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-[#021D41] focus:border-[#027B6F] focus:outline-none"
                   />
                 </div>
               </div>
 
               {/* SECTION 3: Schedule, Delivery & Logistics */}
               <div className="space-y-3.5">
-                <div className="flex items-center gap-2 pb-1 border-b border-[#EAF4F8]">
-                  <Calendar className="w-4 h-4 text-[#138A9E]" />
-                  <span className="text-xs font-bold text-[#0B1F33] tracking-wider uppercase">
+                <div className="flex items-center gap-2 pb-1 border-b border-[#E5F2F2]">
+                  <Calendar className="w-4 h-4 text-[#027B6F]" />
+                  <span className="text-xs font-bold text-[#021D41] tracking-wider uppercase">
                     3. Schedule, Logistics, Venue &amp; Budget
                   </span>
                 </div>
@@ -474,7 +474,7 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   {/* Preferred Date */}
                   <div>
-                    <label className="block text-xs font-semibold text-[#0B1F33] mb-1">
+                    <label className="block text-xs font-semibold text-[#021D41] mb-1">
                       Preferred Date <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
@@ -483,33 +483,33 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
                         required
                         value={formData.preferredDate}
                         onChange={(e) => setFormData({ ...formData, preferredDate: e.target.value })}
-                        className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-[#0B1F33] focus:border-[#138A9E] focus:outline-none"
+                        className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-[#021D41] focus:border-[#027B6F] focus:outline-none"
                       />
                     </div>
                   </div>
 
                   {/* Alternative Date */}
                   <div>
-                    <label className="block text-xs font-semibold text-[#0B1F33] mb-1">
+                    <label className="block text-xs font-semibold text-[#021D41] mb-1">
                       Alternative Date
                     </label>
                     <input
                       type="date"
                       value={formData.alternativeDate}
                       onChange={(e) => setFormData({ ...formData, alternativeDate: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-[#0B1F33] focus:border-[#138A9E] focus:outline-none"
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-[#021D41] focus:border-[#027B6F] focus:outline-none"
                     />
                   </div>
 
                   {/* Delivery mode */}
                   <div>
-                    <label className="block text-xs font-semibold text-[#0B1F33] mb-1">
+                    <label className="block text-xs font-semibold text-[#021D41] mb-1">
                       Delivery Mode <span className="text-red-500">*</span>
                     </label>
                     <select
                       value={formData.deliveryMode}
                       onChange={(e) => setFormData({ ...formData, deliveryMode: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-[#0B1F33] focus:border-[#138A9E] focus:outline-none bg-white cursor-pointer"
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-[#021D41] focus:border-[#027B6F] focus:outline-none bg-white cursor-pointer"
                     >
                       <option value="Hybrid (Keynote + Remote Labs)">Hybrid (Keynote + Remote Labs)</option>
                       <option value="In-Person Campus Session (On-Site)">In-Person Campus Session (On-Site)</option>
@@ -519,7 +519,7 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
 
                   {/* Duration */}
                   <div>
-                    <label className="block text-xs font-semibold text-[#0B1F33] mb-1">
+                    <label className="block text-xs font-semibold text-[#021D41] mb-1">
                       Duration <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
@@ -527,7 +527,7 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
                       <select
                         value={formData.sessionDuration}
                         onChange={(e) => setFormData({ ...formData, sessionDuration: e.target.value })}
-                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs text-[#0B1F33] focus:border-[#138A9E] focus:outline-none bg-white cursor-pointer"
+                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs text-[#021D41] focus:border-[#027B6F] focus:outline-none bg-white cursor-pointer"
                       >
                         <option value="60–90 min">60–90 min (Keynote)</option>
                         <option value="90–120 min">90–120 min (Workshop)</option>
@@ -539,13 +539,13 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
 
                   {/* Venue */}
                   <div>
-                    <label className="block text-xs font-semibold text-[#0B1F33] mb-1">
+                    <label className="block text-xs font-semibold text-[#021D41] mb-1">
                       Venue <span className="text-red-500">*</span>
                     </label>
                     <select
                       value={formData.venue}
                       onChange={(e) => setFormData({ ...formData, venue: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-[#0B1F33] focus:border-[#138A9E] focus:outline-none bg-white cursor-pointer"
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-[#021D41] focus:border-[#027B6F] focus:outline-none bg-white cursor-pointer"
                     >
                       <option value="Auditorium">Auditorium</option>
                       <option value="Computer Lab">Computer Lab</option>
@@ -556,7 +556,7 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
 
                   {/* Budget Allocation */}
                   <div>
-                    <label className="block text-xs font-semibold text-[#0B1F33] mb-1">
+                    <label className="block text-xs font-semibold text-[#021D41] mb-1">
                       Budget Allocation <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
@@ -564,7 +564,7 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
                       <select
                         value={formData.budgetRange}
                         onChange={(e) => setFormData({ ...formData, budgetRange: e.target.value })}
-                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs text-[#0B1F33] focus:border-[#138A9E] focus:outline-none bg-white cursor-pointer"
+                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs text-[#021D41] focus:border-[#027B6F] focus:outline-none bg-white cursor-pointer"
                       >
                         <option value="Institutional Budget Approved">Institutional Budget Approved</option>
                         <option value="Sponsored / Industry Grant">Sponsored / Industry Grant</option>
@@ -577,7 +577,7 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
 
                 {/* Requirements */}
                 <div>
-                  <label className="block text-xs font-semibold text-[#0B1F33] mb-1">
+                  <label className="block text-xs font-semibold text-[#021D41] mb-1">
                     Specific Syllabus Mapping or Speaker Requirements
                   </label>
                   <textarea
@@ -585,15 +585,15 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
                     placeholder="Mention specific course modules, semester year, projector/lab setup, or speaker background preferences..."
                     value={formData.requirements}
                     onChange={(e) => setFormData({ ...formData, requirements: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-[#0B1F33] focus:border-[#138A9E] focus:outline-none"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-[#021D41] focus:border-[#027B6F] focus:outline-none"
                   />
                 </div>
               </div>
 
               {/* Verified note */}
-              <div className="p-3 rounded-xl bg-[#F0F7FA] border border-[#D7EAF3] flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-[#138A9E] shrink-0" />
-                <p className="text-[11px] text-[#244866] font-medium italic">
+              <div className="p-3 rounded-xl bg-[#ECF5F7] border border-[#C6E0E2] flex items-center gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-[#027B6F] shrink-0" />
+                <p className="text-[11px] text-[#1E3E66] font-medium italic">
                   &ldquo;The calendar offers only dates with genuinely configured expert availability.&rdquo;
                 </p>
               </div>
@@ -610,7 +610,7 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="inline-flex items-center gap-2 bg-[#1769AA] hover:bg-[#0B1F33] text-white text-xs sm:text-sm font-semibold px-6 py-2.5 rounded-xl shadow-md transition-all active:scale-[0.98] cursor-pointer disabled:opacity-60"
+                  className="inline-flex items-center gap-2 bg-[#0364ED] hover:bg-[#021D41] text-white text-xs sm:text-sm font-semibold px-6 py-2.5 rounded-xl shadow-md transition-all active:scale-[0.98] cursor-pointer disabled:opacity-60"
                 >
                   {loading ? (
                     <span>Saving request to database...</span>
@@ -628,14 +628,14 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
         ) : (
           /* Submission Confirmation */
           <div className="text-center py-8 sm:py-10">
-            <div className="w-16 h-16 bg-[#2BAE66]/15 text-[#2BAE66] rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-[#2E961C]/15 text-[#2E961C] rounded-full flex items-center justify-center mx-auto mb-4">
               <CheckCircle2 className="w-8 h-8" />
             </div>
-            <h4 className="text-2xl font-extrabold text-[#0B1F33]">
+            <h4 className="text-2xl font-extrabold text-[#021D41]">
               Campus Request Saved
             </h4>
-            <p className="text-sm text-[#4A6D88] mt-2 max-w-md mx-auto">
-              Thank you, <span className="font-semibold text-[#0B1F33]">{formData.contactPerson || 'Partner'}</span> ({formData.designation}). Your institutional request for <span className="font-semibold text-[#0B1F33]">{formData.institutionName || 'your institution'}</span> has been recorded in the database.
+            <p className="text-sm text-[#3D5B7E] mt-2 max-w-md mx-auto">
+              Thank you, <span className="font-semibold text-[#021D41]">{formData.contactPerson || 'Partner'}</span> ({formData.designation}). Your institutional request for <span className="font-semibold text-[#021D41]">{formData.institutionName || 'your institution'}</span> has been recorded in the database.
             </p>
 
             {/* Reference Badge */}
@@ -643,13 +643,13 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
               <span>Booking Ref: {referenceId}</span>
             </div>
 
-            <div className="mt-4 p-4 rounded-xl bg-[#F4F9FC] border border-[#D7EAF3] max-w-sm mx-auto text-xs text-slate-600 text-left space-y-1">
-              <p>Department: <span className="font-bold text-[#0B1F33]">{formData.department}</span></p>
-              <p>Program: <span className="font-bold text-[#0B1F33]">{formData.programType}</span></p>
-              <p>Topic: <span className="font-bold text-[#0B1F33]">{formData.preferredTopic}</span></p>
-              <p>Date: <span className="font-bold text-[#0B1F33]">{formData.preferredDate}</span></p>
-              <p>Audience Size: <span className="font-bold text-[#0B1F33]">{formData.participants} Students</span></p>
-              <p>Venue: <span className="font-bold text-[#0B1F33]">{formData.venue}</span></p>
+            <div className="mt-4 p-4 rounded-xl bg-[#F0F6FA] border border-[#C6E0E2] max-w-sm mx-auto text-xs text-slate-600 text-left space-y-1">
+              <p>Department: <span className="font-bold text-[#021D41]">{formData.department}</span></p>
+              <p>Program: <span className="font-bold text-[#021D41]">{formData.programType}</span></p>
+              <p>Topic: <span className="font-bold text-[#021D41]">{formData.preferredTopic}</span></p>
+              <p>Date: <span className="font-bold text-[#021D41]">{formData.preferredDate}</span></p>
+              <p>Audience Size: <span className="font-bold text-[#021D41]">{formData.participants} Students</span></p>
+              <p>Venue: <span className="font-bold text-[#021D41]">{formData.venue}</span></p>
               <p>Status: <span className="font-bold text-amber-600">Pending Academic Desk Review</span></p>
             </div>
 
@@ -667,7 +667,7 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
               <button
                 type="button"
                 onClick={handleAlertAdminDesk}
-                className="w-full inline-flex items-center justify-center gap-2 bg-[#1286A0] hover:bg-[#0B1F33] text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all"
+                className="w-full inline-flex items-center justify-center gap-2 bg-[#027B6F] hover:bg-[#021D41] text-white text-xs font-semibold px-4 py-2 rounded-xl transition-all"
               >
                 <Share2 className="w-3.5 h-3.5" />
                 <span>Send Direct Notice to CDG Desk (+91)</span>
@@ -676,7 +676,7 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
 
             <button
               onClick={handleReset}
-              className="mt-6 bg-[#0B1F33] hover:bg-[#1769AA] text-white text-xs font-semibold px-6 py-2.5 rounded-xl shadow-sm transition-all cursor-pointer"
+              className="mt-6 bg-[#021D41] hover:bg-[#0364ED] text-white text-xs font-semibold px-6 py-2.5 rounded-xl shadow-sm transition-all cursor-pointer"
             >
               Close Window
             </button>

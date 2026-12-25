@@ -25,7 +25,7 @@ export const TwelveWays: React.FC<TwelveWaysProps> = ({ onSelectFormat }) => {
       id: 'guest-lectures',
       name: 'Guest Lectures',
       icon: Mic,
-      color: '#1769AA', // Corporate blue
+      color: '#0364ED', // Corporate blue
       meta: 'Audience · format · duration',
       audience: '100–300+ Students',
       format: 'Interactive Keynote',
@@ -36,7 +36,7 @@ export const TwelveWays: React.FC<TwelveWaysProps> = ({ onSelectFormat }) => {
       id: 'technical-workshops',
       name: 'Technical Workshops',
       icon: Wrench,
-      color: '#138A9E', // Teal
+      color: '#027B6F', // Teal
       meta: 'Audience · format · duration',
       audience: '40–80 Students',
       format: 'Hands-on Coding Lab',
@@ -47,7 +47,7 @@ export const TwelveWays: React.FC<TwelveWaysProps> = ({ onSelectFormat }) => {
       id: 'corporate-masterclasses',
       name: 'Corporate Masterclasses',
       icon: Award,
-      color: '#2BAE66', // Growth green
+      color: '#2E961C', // Growth green
       meta: 'Audience · format · duration',
       audience: 'Final Year & Postgrad',
       format: 'Executive Masterclass',
@@ -58,7 +58,7 @@ export const TwelveWays: React.FC<TwelveWaysProps> = ({ onSelectFormat }) => {
       id: 'business-analytics-workshops',
       name: 'Business Analytics Workshops',
       icon: BarChart3,
-      color: '#1769AA',
+      color: '#0364ED',
       meta: 'Audience · format · duration',
       audience: 'Management & B.Tech',
       format: 'Case Study Lab',
@@ -69,7 +69,7 @@ export const TwelveWays: React.FC<TwelveWaysProps> = ({ onSelectFormat }) => {
       id: 'data-science-ai-sessions',
       name: 'Data Science & BI Sessions',
       icon: Cpu,
-      color: '#138A9E',
+      color: '#027B6F',
       meta: 'Audience · format · duration',
       audience: 'CS, IT & AI Departments',
       format: 'Architecture Deep-Dive',
@@ -80,7 +80,7 @@ export const TwelveWays: React.FC<TwelveWaysProps> = ({ onSelectFormat }) => {
       id: 'industry-case-studies',
       name: 'Industry Case Studies',
       icon: BookOpen,
-      color: '#2BAE66',
+      color: '#2E961C',
       meta: 'Audience · format · duration',
       audience: 'Engineering & MBA',
       format: 'Real Incident Analysis',
@@ -91,7 +91,7 @@ export const TwelveWays: React.FC<TwelveWaysProps> = ({ onSelectFormat }) => {
       id: 'career-guidance-sessions',
       name: 'Career Guidance Sessions',
       icon: Compass,
-      color: '#1769AA',
+      color: '#0364ED',
       meta: 'Audience · format · duration',
       audience: '2nd & 3rd Year Students',
       format: 'Strategic Roadmap',
@@ -102,7 +102,7 @@ export const TwelveWays: React.FC<TwelveWaysProps> = ({ onSelectFormat }) => {
       id: 'resume-interview-workshops',
       name: 'Resume & Interview Workshops',
       icon: FileText,
-      color: '#138A9E',
+      color: '#027B6F',
       meta: 'Audience · format · duration',
       audience: 'Placement Batch',
       format: 'Live Critiques & Mocks',
@@ -113,7 +113,7 @@ export const TwelveWays: React.FC<TwelveWaysProps> = ({ onSelectFormat }) => {
       id: 'industry-mentorship',
       name: 'Industry Mentorship',
       icon: Users,
-      color: '#2BAE66',
+      color: '#2E961C',
       meta: 'Audience · format · duration',
       audience: 'Select Student Cohorts',
       format: '1-on-1 & Small Group',
@@ -124,7 +124,7 @@ export const TwelveWays: React.FC<TwelveWaysProps> = ({ onSelectFormat }) => {
       id: 'leadership-talks',
       name: 'Leadership Talks',
       icon: Flag,
-      color: '#1769AA',
+      color: '#0364ED',
       meta: 'Audience · format · duration',
       audience: 'Campus-wide / All Years',
       format: 'Inspirational Keynote',
@@ -135,7 +135,7 @@ export const TwelveWays: React.FC<TwelveWaysProps> = ({ onSelectFormat }) => {
       id: 'panel-discussions',
       name: 'Panel Discussions',
       icon: MessageSquare,
-      color: '#138A9E',
+      color: '#027B6F',
       meta: 'Audience · format · duration',
       audience: 'Faculty & Students',
       format: 'Multi-expert Debate',
@@ -146,7 +146,7 @@ export const TwelveWays: React.FC<TwelveWaysProps> = ({ onSelectFormat }) => {
       id: 'hackathons-innovation-events',
       name: 'Hackathons & Innovation Events',
       icon: Zap,
-      color: '#2BAE66',
+      color: '#2E961C',
       meta: 'Audience · format · duration',
       audience: 'Competitive Teams',
       format: '24–48hr Hackathon',
@@ -156,19 +156,19 @@ export const TwelveWays: React.FC<TwelveWaysProps> = ({ onSelectFormat }) => {
   ];
 
   return (
-    <section id="courses" className="py-20 md:py-28 bg-white border-b border-[#D7EAF3] relative">
+    <section id="courses" className="py-20 md:py-28 bg-white border-b border-[#C6E0E2] relative">
       <div id="programs" className="absolute -top-24 pointer-events-none" />
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Heading */}
         <div className="text-left mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#EAF6FA] border border-[#D7EAF3] text-[#138A9E] text-xs font-bold tracking-widest uppercase mb-3">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E5F2F2] border border-[#C6E0E2] text-[#027B6F] text-xs font-bold tracking-widest uppercase mb-3">
             <span>Engagement Catalog</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#0B1F33] tracking-tight">
-            Twelve ways to bring <span className="text-[#138A9E]">industry to campus</span>
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#021D41] tracking-tight">
+            Twelve ways to bring <span className="text-[#027B6F]">industry to campus</span>
           </h2>
-          <p className="text-sm sm:text-base text-[#4A6D88] mt-3 max-w-2xl font-normal">
+          <p className="text-sm sm:text-base text-[#3D5B7E] mt-3 max-w-2xl font-normal">
             Tailored, structured engagement formats designed for every semester, academic level, and department goal.
           </p>
         </div>
@@ -181,7 +181,7 @@ export const TwelveWays: React.FC<TwelveWaysProps> = ({ onSelectFormat }) => {
               <div
                 key={item.id}
                 onClick={() => onSelectFormat && onSelectFormat(item.name)}
-                className="group relative bg-[#F0F7FA] hover:bg-white rounded-2xl p-5 border border-[#D7EAF3] hover:border-[#138A9E] hover:shadow-lg transition-all duration-300 flex flex-col justify-between cursor-pointer"
+                className="group relative bg-[#ECF5F7] hover:bg-white rounded-2xl p-5 border border-[#C6E0E2] hover:border-[#027B6F] hover:shadow-lg transition-all duration-300 flex flex-col justify-between cursor-pointer"
               >
                 <div>
                   {/* Icon & Title Header */}
@@ -192,7 +192,7 @@ export const TwelveWays: React.FC<TwelveWaysProps> = ({ onSelectFormat }) => {
                     >
                       <Icon className="w-5 h-5" />
                     </div>
-                    <h3 className="text-sm sm:text-[15px] font-bold text-[#0B1F33] group-hover:text-[#138A9E] transition-colors leading-snug">
+                    <h3 className="text-sm sm:text-[15px] font-bold text-[#021D41] group-hover:text-[#027B6F] transition-colors leading-snug">
                       {item.name}
                     </h3>
                   </div>
@@ -202,18 +202,18 @@ export const TwelveWays: React.FC<TwelveWaysProps> = ({ onSelectFormat }) => {
                     <span className="text-[11px] font-semibold tracking-wide text-slate-400 uppercase block">
                       {item.meta}
                     </span>
-                    <span className="text-xs text-[#244866] font-medium block mt-0.5">
+                    <span className="text-xs text-[#1E3E66] font-medium block mt-0.5">
                       {item.audience} • {item.duration}
                     </span>
                   </div>
 
-                  <p className="text-xs text-[#527793] leading-relaxed mt-2 font-normal">
+                  <p className="text-xs text-[#4C6B8D] leading-relaxed mt-2 font-normal">
                     {item.description}
                   </p>
                 </div>
 
                 {/* Subtle Action Link */}
-                <div className="mt-4 pt-3 border-t border-[#D7EAF3]/70 flex items-center justify-between text-xs font-semibold text-[#138A9E] group-hover:text-[#0E6D82]">
+                <div className="mt-4 pt-3 border-t border-[#C6E0E2]/70 flex items-center justify-between text-xs font-semibold text-[#027B6F] group-hover:text-[#026258]">
                   <span>Book this format</span>
                   <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
                 </div>

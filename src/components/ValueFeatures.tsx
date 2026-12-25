@@ -36,18 +36,18 @@ export const ValueFeatures: React.FC = () => {
   ];
 
   return (
-    <section id="features" className="bg-[#F3F9FC] py-16 md:py-24 border-b border-[#D7EDF4]">
+    <section id="features" className="bg-[#F0F6FA] py-16 md:py-24 border-b border-[#C6E0E2]">
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Heading */}
         <div className="text-center max-w-2xl mx-auto mb-12">
-          <span className="text-xs font-bold tracking-widest text-[#1286A0] uppercase">
+          <span className="text-xs font-bold tracking-widest text-[#027B6F] uppercase">
             Campus Advantages
           </span>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-[#103957] tracking-tight mt-1">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-[#021D41] tracking-tight mt-1">
             Creating meaningful campus experiences
           </h2>
-          <p className="text-sm sm:text-base text-[#244866] mt-2">
+          <p className="text-sm sm:text-base text-[#1E3E66] mt-2">
             Built from the ground up to empower universities, department heads, and training & placement officers with frictionless industry connectivity.
           </p>
         </div>
@@ -59,23 +59,23 @@ export const ValueFeatures: React.FC = () => {
             return (
               <div
                 key={idx}
-                className="bg-white rounded-2xl p-6 sm:p-7 border border-[#C5E2EC] shadow-sm hover:shadow-md hover:border-[#1286A0] transition-all duration-200 flex flex-col justify-between"
+                className="bg-white rounded-2xl p-6 sm:p-7 border border-[#A8D3D4] shadow-sm hover:shadow-md hover:border-[#027B6F] transition-all duration-200 flex flex-col justify-between"
               >
                 <div>
-                  <div className="w-10 h-10 rounded-xl bg-[#EAF4F8] text-[#1286A0] flex items-center justify-center mb-4">
+                  <div className="w-10 h-10 rounded-xl bg-[#E5F2F2] text-[#027B6F] flex items-center justify-center mb-4">
                     <Icon className="w-5 h-5" />
                   </div>
 
-                  <h3 className="text-base sm:text-lg font-bold text-[#103957] mb-2 leading-snug">
+                  <h3 className="text-base sm:text-lg font-bold text-[#021D41] mb-2 leading-snug">
                     {item.title}
                   </h3>
 
-                  <p className="text-xs sm:text-sm text-[#244866] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#1E3E66] leading-relaxed">
                     {item.desc}
                   </p>
                 </div>
 
-                <div className="mt-5 pt-3 border-t border-[#EAF4F8] text-[11px] font-semibold text-[#1286A0] uppercase tracking-wider">
+                <div className="mt-5 pt-3 border-t border-[#E5F2F2] text-[11px] font-semibold text-[#027B6F] uppercase tracking-wider">
                   Guaranteed Quality
                 </div>
               </div>

@@ -76,7 +76,7 @@ export const CampusAmbassadorModal: React.FC<CampusAmbassadorModalProps> = ({ is
     <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-200">
       <div className="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-gray-100 max-h-[92vh] flex flex-col overflow-hidden">
         {/* Compact Header */}
-        <div className="bg-[#0B1F33] border-b border-[#1769AA]/30 text-white px-5 py-4 shrink-0 relative">
+        <div className="bg-[#021D41] border-b border-[#0364ED]/30 text-white px-5 py-4 shrink-0 relative">
           <button
             onClick={onClose}
             className="absolute top-4 right-4 p-1.5 rounded-full bg-white/10 hover:bg-white/20 transition-colors text-white cursor-pointer"
@@ -86,7 +86,7 @@ export const CampusAmbassadorModal: React.FC<CampusAmbassadorModalProps> = ({ is
           </button>
 
           <div className="flex items-center gap-2 mb-1">
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#D6A84F]/20 text-[#F5C26B] border border-[#D6A84F]/40 uppercase tracking-wider">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FEC106]/20 text-[#FFD040] border border-[#FEC106]/40 uppercase tracking-wider">
               Ambassador Cohort 2026-27
             </span>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/20 text-emerald-300 font-medium">
@@ -104,9 +104,9 @@ export const CampusAmbassadorModal: React.FC<CampusAmbassadorModalProps> = ({ is
         </div>
 
         {/* Compact Mission & Perks Strip */}
-        <div className="bg-[#EAF6FA] border-b border-[#B8E2F2] px-5 py-2.5 shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-          <div className="flex items-center gap-2 text-[#0B1F33]">
-            <Award className="w-4 h-4 text-[#1769AA] shrink-0" />
+        <div className="bg-[#E5F2F2] border-b border-[#A8D3D4] px-5 py-2.5 shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-2 text-[#021D41]">
+            <Award className="w-4 h-4 text-[#0364ED] shrink-0" />
             <span className="font-semibold text-[11px] sm:text-xs">
               Primary Role: Official campus liaison for guest lectures & workshops
             </span>
@@ -116,10 +116,10 @@ export const CampusAmbassadorModal: React.FC<CampusAmbassadorModalProps> = ({ is
               <Zap className="w-3 h-3 text-emerald-600" /> Free VIP Pass
             </span>
             <span className="flex items-center gap-1 text-blue-700">
-              <Gift className="w-3 h-3 text-[#1769AA]" /> Honorarium
+              <Gift className="w-3 h-3 text-[#0364ED]" /> Honorarium
             </span>
             <span className="flex items-center gap-1 text-amber-700">
-              <Users className="w-3 h-3 text-[#D6A84F]" /> Mentorship
+              <Users className="w-3 h-3 text-[#FEC106]" /> Mentorship
             </span>
           </div>
         </div>
@@ -131,16 +131,16 @@ export const CampusAmbassadorModal: React.FC<CampusAmbassadorModalProps> = ({ is
               <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center shadow-inner">
                 <CheckCircle className="w-7 h-7" />
               </div>
-              <h3 className="text-xl font-bold text-[#0B1F33]">
+              <h3 className="text-xl font-bold text-[#021D41]">
                 Application Received, {formData.fullName || 'Future Leader'}!
               </h3>
               <p className="text-xs text-gray-600 max-w-md mx-auto leading-relaxed">
-                Thank you for applying to represent Ctrl + Data + Grow at <strong className="text-[#0B1F33]">{formData.collegeName || 'your college'}</strong>.
+                Thank you for applying to represent Ctrl + Data + Grow at <strong className="text-[#021D41]">{formData.collegeName || 'your college'}</strong>.
               </p>
               <div className="bg-gray-50 border border-gray-200 rounded-xl p-3.5 max-w-md mx-auto text-left text-xs space-y-1.5 text-gray-700">
                 <div className="font-semibold text-gray-900 border-b pb-1 text-[11px] flex items-center justify-between">
                   <span>Application Reference:</span>
-                  {applicationId && <strong className="text-[#1769AA] font-mono">{applicationId}</strong>}
+                  {applicationId && <strong className="text-[#0364ED] font-mono">{applicationId}</strong>}
                 </div>
                 <div>1. Our Community Lead reviews your application within <strong>48 hours</strong>.</div>
                 <div>2. We will WhatsApp you at <strong>{formData.phone || 'your phone number'}</strong> for a short 10-minute briefing.</div>
@@ -160,7 +160,7 @@ export const CampusAmbassadorModal: React.FC<CampusAmbassadorModalProps> = ({ is
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="px-4 py-2 rounded-xl bg-[#0B1F33] text-white text-xs font-semibold hover:bg-[#1769AA] transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-[#021D41] text-white text-xs font-semibold hover:bg-[#0364ED] transition-colors cursor-pointer"
                 >
                   Close
                 </button>
@@ -191,7 +191,7 @@ export const CampusAmbassadorModal: React.FC<CampusAmbassadorModalProps> = ({ is
                     placeholder="Sai Teja Sharma"
                     value={formData.fullName}
                     onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                    className="w-full px-3 py-1.5 rounded-lg border border-gray-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#1769AA] focus:border-transparent"
+                    className="w-full px-3 py-1.5 rounded-lg border border-gray-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0364ED] focus:border-transparent"
                   />
                 </div>
 
@@ -206,7 +206,7 @@ export const CampusAmbassadorModal: React.FC<CampusAmbassadorModalProps> = ({ is
                       placeholder="student@college.edu or gmail.com"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-gray-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#1769AA] focus:border-transparent"
+                      className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-gray-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0364ED] focus:border-transparent"
                     />
                     <Mail className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-2.5" />
                   </div>
@@ -226,7 +226,7 @@ export const CampusAmbassadorModal: React.FC<CampusAmbassadorModalProps> = ({ is
                       placeholder="+91 98765 43210"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-gray-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#1769AA] focus:border-transparent"
+                      className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-gray-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0364ED] focus:border-transparent"
                     />
                     <Phone className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-2.5" />
                   </div>
@@ -243,7 +243,7 @@ export const CampusAmbassadorModal: React.FC<CampusAmbassadorModalProps> = ({ is
                       placeholder="SRM / GITAM / VIIT / BITS"
                       value={formData.collegeName}
                       onChange={(e) => setFormData({ ...formData, collegeName: e.target.value })}
-                      className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-gray-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#1769AA] focus:border-transparent"
+                      className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-gray-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0364ED] focus:border-transparent"
                     />
                     <Building className="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-2.5" />
                   </div>
@@ -262,7 +262,7 @@ export const CampusAmbassadorModal: React.FC<CampusAmbassadorModalProps> = ({ is
                     placeholder="Visakhapatnam, AP"
                     value={formData.cityState}
                     onChange={(e) => setFormData({ ...formData, cityState: e.target.value })}
-                    className="w-full px-3 py-1.5 rounded-lg border border-gray-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#1769AA] focus:border-transparent"
+                    className="w-full px-3 py-1.5 rounded-lg border border-gray-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0364ED] focus:border-transparent"
                   />
                 </div>
 
@@ -276,7 +276,7 @@ export const CampusAmbassadorModal: React.FC<CampusAmbassadorModalProps> = ({ is
                     placeholder="CSE / AI / ECE"
                     value={formData.branch}
                     onChange={(e) => setFormData({ ...formData, branch: e.target.value })}
-                    className="w-full px-3 py-1.5 rounded-lg border border-gray-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#1769AA] focus:border-transparent"
+                    className="w-full px-3 py-1.5 rounded-lg border border-gray-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0364ED] focus:border-transparent"
                   />
                 </div>
 
@@ -287,7 +287,7 @@ export const CampusAmbassadorModal: React.FC<CampusAmbassadorModalProps> = ({ is
                   <select
                     value={formData.yearOfStudy}
                     onChange={(e) => setFormData({ ...formData, yearOfStudy: e.target.value })}
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#1769AA] bg-white"
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0364ED] bg-white"
                   >
                     <option value="1st Year">1st Year</option>
                     <option value="2nd Year">2nd Year</option>
@@ -315,7 +315,7 @@ export const CampusAmbassadorModal: React.FC<CampusAmbassadorModalProps> = ({ is
                     placeholder="https://linkedin.com/in/your-profile"
                     value={formData.linkedinUrl}
                     onChange={(e) => setFormData({ ...formData, linkedinUrl: e.target.value })}
-                    className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-gray-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#1769AA] focus:border-transparent"
+                    className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-gray-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0364ED] focus:border-transparent"
                   />
                   <Linkedin className="w-3.5 h-3.5 text-blue-600 absolute left-2.5 top-2.5" />
                 </div>
@@ -332,7 +332,7 @@ export const CampusAmbassadorModal: React.FC<CampusAmbassadorModalProps> = ({ is
                     placeholder="IEEE / GDSC / Coding Club / CR"
                     value={formData.clubInvolvement}
                     onChange={(e) => setFormData({ ...formData, clubInvolvement: e.target.value })}
-                    className="w-full px-3 py-1.5 rounded-lg border border-gray-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#1769AA] focus:border-transparent"
+                    className="w-full px-3 py-1.5 rounded-lg border border-gray-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0364ED] focus:border-transparent"
                   />
                 </div>
 
@@ -346,7 +346,7 @@ export const CampusAmbassadorModal: React.FC<CampusAmbassadorModalProps> = ({ is
                     placeholder="Briefly: How you plan to introduce CDG workshops/hackathons to HODs or club heads..."
                     value={formData.outreachPlan}
                     onChange={(e) => setFormData({ ...formData, outreachPlan: e.target.value })}
-                    className="w-full px-3 py-1.5 rounded-lg border border-gray-300 text-xs focus:outline-none focus:ring-2 focus:ring-[#1769AA] focus:border-transparent resize-none"
+                    className="w-full px-3 py-1.5 rounded-lg border border-gray-300 text-xs focus:outline-none focus:ring-2 focus:ring-[#0364ED] focus:border-transparent resize-none"
                   />
                 </div>
               </div>
@@ -364,7 +364,7 @@ export const CampusAmbassadorModal: React.FC<CampusAmbassadorModalProps> = ({ is
               type="submit"
               form="ambassador-form"
               disabled={isSubmitting}
-              className="w-full sm:w-auto py-2.5 px-6 rounded-xl bg-[#1286A0] hover:bg-[#0E6D82] text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-70"
+              className="w-full sm:w-auto py-2.5 px-6 rounded-xl bg-[#027B6F] hover:bg-[#026258] text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-70"
             >
               {isSubmitting ? (
                 <>

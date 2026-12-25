@@ -111,21 +111,21 @@ export const DualTestimonials: React.FC = () => {
   const currentItem = currentList[currentIndex];
 
   return (
-    <section id="testimonials" className="bg-[#0B1F33] text-white py-20 relative overflow-hidden border-b border-[#1769AA]/20">
+    <section id="testimonials" className="bg-[#021D41] text-white py-20 relative overflow-hidden border-b border-[#0364ED]/20">
       {/* Background glow */}
-      <div className="absolute top-1/2 left-0 w-80 h-80 bg-[#1769AA]/10 rounded-full blur-3xl pointer-events-none"></div>
-      <div className="absolute bottom-0 right-0 w-96 h-96 bg-[#138A9E]/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div className="absolute top-1/2 left-0 w-80 h-80 bg-[#0364ED]/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div className="absolute bottom-0 right-0 w-96 h-96 bg-[#027B6F]/10 rounded-full blur-3xl pointer-events-none"></div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
           <div>
-            <div className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[#1769AA]/20 text-[#60A5FA] border border-[#1769AA]/40 uppercase tracking-widest mb-3">
+            <div className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-[#0364ED]/20 text-[#6BA8FF] border border-[#0364ED]/40 uppercase tracking-widest mb-3">
               Verified Impact & Stories
             </div>
             <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
               Trusted by College Leadership. <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#60A5FA] via-[#2DD4BF] to-[#4ADE80]">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#6BA8FF] via-[#14B8A6] to-[#4ADE38]">
                 Celebrated by 10,000+ Students.
               </span>
             </h2>
@@ -137,7 +137,7 @@ export const DualTestimonials: React.FC = () => {
               onClick={() => setActiveTab('management')}
               className={`px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer flex items-center gap-2 ${
                 activeTab === 'management'
-                  ? 'bg-gradient-to-r from-[#1769AA] to-[#138A9E] text-white shadow-md'
+                  ? 'bg-gradient-to-r from-[#0364ED] to-[#027B6F] text-white shadow-md'
                   : 'text-gray-300 hover:text-white'
               }`}
             >
@@ -148,7 +148,7 @@ export const DualTestimonials: React.FC = () => {
               onClick={() => setActiveTab('students')}
               className={`px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer flex items-center gap-2 ${
                 activeTab === 'students'
-                  ? 'bg-gradient-to-r from-[#2BAE66] to-[#138A9E] text-white shadow-md'
+                  ? 'bg-gradient-to-r from-[#2E961C] to-[#027B6F] text-white shadow-md'
                   : 'text-gray-300 hover:text-white'
               }`}
             >
@@ -178,8 +178,8 @@ export const DualTestimonials: React.FC = () => {
                   className={`p-4 sm:p-5 rounded-2xl cursor-pointer transition-all duration-200 flex items-center justify-between border ${
                     isSelected
                       ? activeTab === 'management'
-                        ? 'bg-[#1769AA]/40 border-[#60A5FA] shadow-xl text-white translate-x-1'
-                        : 'bg-[#2BAE66]/20 border-[#4ADE80] shadow-xl text-white translate-x-1'
+                        ? 'bg-[#0364ED]/40 border-[#6BA8FF] shadow-xl text-white translate-x-1'
+                        : 'bg-[#2E961C]/20 border-[#4ADE38] shadow-xl text-white translate-x-1'
                       : 'bg-white/5 border-white/10 hover:bg-white/10 text-gray-300'
                   }`}
                 >
@@ -194,7 +194,7 @@ export const DualTestimonials: React.FC = () => {
                         <h4 className="text-sm font-bold text-white truncate">
                           {item.name}
                         </h4>
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#4ADE80] shrink-0" />
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#4ADE38] shrink-0" />
                       </div>
                       <p className="text-xs text-gray-300 truncate mt-0.5">
                         {item.role}
@@ -216,12 +216,12 @@ export const DualTestimonials: React.FC = () => {
             {/* Quick Stat Footer Pill */}
             <div className="p-4 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between text-xs text-gray-300">
               <span className="flex items-center gap-2">
-                <Users className="w-4 h-4 text-[#60A5FA]" />
+                <Users className="w-4 h-4 text-[#6BA8FF]" />
                 {activeTab === 'management'
                   ? '50+ Verified Colleges Partnered'
                   : '10,000+ Students Impacted in 2025-26'}
               </span>
-              <span className="text-[#4ADE80] font-semibold">100% Verified</span>
+              <span className="text-[#4ADE38] font-semibold">100% Verified</span>
             </div>
           </div>
 
@@ -237,7 +237,7 @@ export const DualTestimonials: React.FC = () => {
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
                   <div className="flex items-center gap-1">
                     {[...Array(currentItem.rating)].map((_, i) => (
-                      <Star key={i} className="w-5 h-5 fill-[#F5C26B] text-[#F5C26B]" />
+                      <Star key={i} className="w-5 h-5 fill-[#FFD040] text-[#FFD040]" />
                     ))}
                     <span className="text-xs font-bold text-white ml-2">5.0 / 5.0</span>
                   </div>
@@ -252,8 +252,8 @@ export const DualTestimonials: React.FC = () => {
                 </p>
 
                 {/* Highlight Metric Pill */}
-                <div className="mt-6 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 border border-white/15 text-xs sm:text-sm font-semibold text-[#60A5FA]">
-                  <Award className="w-4 h-4 text-[#F5C26B]" />
+                <div className="mt-6 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 border border-white/15 text-xs sm:text-sm font-semibold text-[#6BA8FF]">
+                  <Award className="w-4 h-4 text-[#FFD040]" />
                   <span>Key Result: {currentItem.highlightMetric}</span>
                 </div>
               </div>
@@ -268,12 +268,12 @@ export const DualTestimonials: React.FC = () => {
                 <div>
                   <h3 className="text-lg font-bold text-white flex items-center gap-2">
                     <span>{currentItem.name}</span>
-                    <CheckCircle2 className="w-4 h-4 text-[#4ADE80]" />
+                    <CheckCircle2 className="w-4 h-4 text-[#4ADE38]" />
                   </h3>
                   <p className="text-xs sm:text-sm text-gray-300">
                     {currentItem.role}
                   </p>
-                  <p className="text-xs text-[#2DD4BF] font-semibold mt-0.5">
+                  <p className="text-xs text-[#14B8A6] font-semibold mt-0.5">
                     {currentItem.institution}
                   </p>
                 </div>
