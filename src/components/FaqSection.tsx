@@ -14,34 +14,34 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ onContactClick }) => {
   };
 
   return (
-    <section id="faq" className="py-16 md:py-24 bg-white border-b border-[#EAF4F8]">
+    <section id="faq" className="py-16 md:py-24 bg-white border-b border-[#E5F2F2]">
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
         
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           
           {/* Left Column */}
           <div className="lg:col-span-5">
-            <span className="text-xs font-bold tracking-widest text-[#1286A0] uppercase block mb-1">
+            <span className="text-xs font-bold tracking-widest text-[#027B6F] uppercase block mb-1">
               Frequently Asked Questions
             </span>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-[#103957] tracking-tight leading-tight mb-4">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-[#021D41] tracking-tight leading-tight mb-4">
               Got questions? We've got answers.
             </h2>
-            <p className="text-sm sm:text-base text-[#244866] leading-relaxed mb-6">
+            <p className="text-sm sm:text-base text-[#1E3E66] leading-relaxed mb-6">
               Everything you need to know about booking industry guest lectures, hands-on workshops, speaker vetting, and campus coordination.
             </p>
 
-            <div className="p-5 rounded-2xl bg-[#F3F9FC] border border-[#C5E2EC] space-y-3">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#153F60]">
-                <HelpCircle className="w-4 h-4 text-[#1286A0]" />
+            <div className="p-5 rounded-2xl bg-[#F0F6FA] border border-[#A8D3D4] space-y-3">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#0A2C56]">
+                <HelpCircle className="w-4 h-4 text-[#027B6F]" />
                 <span>Have a custom event or symposium query?</span>
               </div>
-              <p className="text-xs text-[#244866]">
+              <p className="text-xs text-[#1E3E66]">
                 Our academic partnerships desk works directly with university committees, HoDs, and IEEE chapters.
               </p>
               <button
                 onClick={onContactClick}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1286A0] hover:text-[#0E6D82] transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#027B6F] hover:text-[#026258] transition-colors"
               >
                 <span>Talk to our campus team</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -50,7 +50,7 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ onContactClick }) => {
           </div>
 
           {/* Right Column: Accordion */}
-          <div className="lg:col-span-7 divide-y divide-[#EAF4F8] border-t border-b border-[#EAF4F8]">
+          <div className="lg:col-span-7 divide-y divide-[#E5F2F2] border-t border-b border-[#E5F2F2]">
             {FAQ_DATA.map((item) => {
               const isOpen = openId === item.id;
               return (
@@ -59,16 +59,16 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ onContactClick }) => {
                     onClick={() => toggleAccordion(item.id)}
                     className="w-full flex items-center justify-between text-left gap-4 group focus:outline-none"
                   >
-                    <span className="text-base sm:text-lg font-bold text-[#103957] group-hover:text-[#1286A0] transition-colors">
+                    <span className="text-base sm:text-lg font-bold text-[#021D41] group-hover:text-[#027B6F] transition-colors">
                       {item.question}
                     </span>
-                    <div className="w-7 h-7 rounded-full bg-[#F3F9FC] border border-[#C5E2EC] flex items-center justify-center flex-shrink-0 text-[#1286A0] group-hover:border-[#1286A0] transition-colors">
+                    <div className="w-7 h-7 rounded-full bg-[#F0F6FA] border border-[#A8D3D4] flex items-center justify-center flex-shrink-0 text-[#027B6F] group-hover:border-[#027B6F] transition-colors">
                       {isOpen ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                     </div>
                   </button>
 
                   {isOpen && (
-                    <div className="mt-3 pr-8 text-xs sm:text-sm text-[#244866] leading-relaxed animate-in fade-in duration-200">
+                    <div className="mt-3 pr-8 text-xs sm:text-sm text-[#1E3E66] leading-relaxed animate-in fade-in duration-200">
                       {item.answer}
                     </div>
                   )}

@@ -1,26 +1,24 @@
 import React from 'react';
 import { Logo } from './Logo';
-import { Mail, MapPin, Linkedin, Youtube, ArrowUp, ExternalLink, Award, UserCheck, Calendar, ShieldCheck } from 'lucide-react';
+import { Mail, MapPin, Linkedin, Youtube, ArrowUp, ExternalLink, Award, UserCheck, Calendar } from 'lucide-react';
 
 interface FooterProps {
   onOpenPartnerModal?: () => void;
   onOpenSpeakerModal?: () => void;
   onOpenAmbassadorModal?: () => void;
-  onOpenAdmin?: () => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
   onOpenPartnerModal,
   onOpenSpeakerModal,
-  onOpenAmbassadorModal,
-  onOpenAdmin
+  onOpenAmbassadorModal
 }) => {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
-    <footer id="contact" className="bg-[#0B1F33] text-white pt-16 pb-12 border-t border-[#1769AA]/20">
+    <footer id="contact" className="bg-[#021D41] text-white pt-16 pb-12 border-t border-[#0364ED]/20">
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Top Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
@@ -34,13 +32,13 @@ export const Footer: React.FC<FooterProps> = ({
 
             <div className="pt-2 text-xs text-sky-200/70 space-y-2">
               <div className="flex items-center gap-2">
-                <Mail className="w-4 h-4 text-[#38BDF8]" />
-                <a href="mailto:partnerships@ctrl-data-grow.com" className="hover:text-white transition-colors">
-                  partnerships@ctrl-data-grow.com
+                <Mail className="w-4 h-4 text-[#3B8EFF]" />
+                <a href="mailto:connect@ctrldatagrow.in" className="hover:text-white transition-colors">
+                  connect@ctrldatagrow.in
                 </a>
               </div>
               <div className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-[#38BDF8]" />
+                <MapPin className="w-4 h-4 text-[#3B8EFF]" />
                 <span>Visakhapatnam, Hyderabad & Bengaluru, India</span>
               </div>
               <div className="flex items-center gap-2">
@@ -49,7 +47,7 @@ export const Footer: React.FC<FooterProps> = ({
                   href="https://www.linkedin.com/company/ctrl-data-grow/home/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[#60A5FA] hover:text-white font-medium inline-flex items-center gap-1 transition-colors"
+                  className="text-[#6BA8FF] hover:text-white font-medium inline-flex items-center gap-1 transition-colors"
                 >
                   linkedin.com/company/ctrl-data-grow
                   <ExternalLink className="w-3 h-3" />
@@ -61,7 +59,7 @@ export const Footer: React.FC<FooterProps> = ({
                   href="https://www.youtube.com/@CtrlDataJourney/videos"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[#60A5FA] hover:text-white font-medium inline-flex items-center gap-1 transition-colors"
+                  className="text-[#6BA8FF] hover:text-white font-medium inline-flex items-center gap-1 transition-colors"
                 >
                   youtube.com/@CtrlDataJourney
                   <ExternalLink className="w-3 h-3" />
@@ -88,7 +86,7 @@ export const Footer: React.FC<FooterProps> = ({
               <div className="pt-2">
                 <button
                   onClick={onOpenPartnerModal}
-                  className="text-left text-xs font-semibold text-[#60A5FA] hover:text-white transition-colors flex items-center gap-1 cursor-pointer"
+                  className="text-left text-xs font-semibold text-[#6BA8FF] hover:text-white transition-colors flex items-center gap-1 cursor-pointer"
                 >
                   <Calendar className="w-3.5 h-3.5" />
                   <span>Book Campus Session (15 Fields) →</span>
@@ -100,7 +98,7 @@ export const Footer: React.FC<FooterProps> = ({
           {/* Column 2: Student & Ambassador Community */}
           <div className="lg:col-span-3 space-y-3">
             <h4 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
-              <Award className="w-3.5 h-3.5 text-[#D6A84F]" />
+              <Award className="w-3.5 h-3.5 text-[#FEC106]" />
               Student Community
             </h4>
             <ul className="space-y-2 text-xs text-sky-200/80">
@@ -113,7 +111,7 @@ export const Footer: React.FC<FooterProps> = ({
                 {onOpenAmbassadorModal ? (
                   <button
                     onClick={onOpenAmbassadorModal}
-                    className="text-left hover:text-[#4ADE80] text-emerald-300 font-semibold transition-colors cursor-pointer"
+                    className="text-left hover:text-[#4ADE38] text-emerald-300 font-semibold transition-colors cursor-pointer"
                   >
                     Apply as Campus Ambassador →
                   </button>
@@ -142,7 +140,7 @@ export const Footer: React.FC<FooterProps> = ({
           {/* Column 3: Industry Resource Persons */}
           <div className="lg:col-span-3 space-y-3">
             <h4 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
-              <UserCheck className="w-3.5 h-3.5 text-[#60A5FA]" />
+              <UserCheck className="w-3.5 h-3.5 text-[#6BA8FF]" />
               Industry Resource Persons
             </h4>
             <p className="text-xs text-sky-200/80 leading-relaxed">
@@ -156,7 +154,7 @@ export const Footer: React.FC<FooterProps> = ({
                     e.preventDefault();
                     onOpenSpeakerModal();
                   }}
-                  className="w-full text-xs font-bold py-2.5 px-3 rounded-lg bg-[#1286A0] hover:bg-[#0E6D82] text-white transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-md"
+                  className="w-full text-xs font-bold py-2.5 px-3 rounded-lg bg-[#027B6F] hover:bg-[#026258] text-white transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-md"
                 >
                   <UserCheck className="w-4 h-4" />
                   <span>Join as Resource Person</span>
@@ -192,10 +190,10 @@ export const Footer: React.FC<FooterProps> = ({
                 href="https://topmate.io/pondara_jagadeesh"
                 target="_blank"
                 rel="noreferrer"
-                className="h-9 px-3 rounded-lg bg-[#D6A84F] hover:bg-[#C2943D] text-[#0B1F33] flex items-center gap-1.5 text-xs font-bold transition-all shadow-sm"
+                className="h-9 px-3 rounded-lg bg-[#FEC106] hover:bg-[#E5AD00] text-[#021D41] flex items-center gap-1.5 text-xs font-bold transition-all shadow-sm"
                 title="Founder Mentorship on Topmate"
               >
-                <Award className="w-4 h-4 text-[#0B1F33]" />
+                <Award className="w-4 h-4 text-[#021D41]" />
                 <span>Topmate</span>
               </a>
               <a
@@ -205,7 +203,7 @@ export const Footer: React.FC<FooterProps> = ({
                 className="h-9 px-3 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 flex items-center gap-1.5 text-white text-xs font-semibold transition-all shadow-sm"
                 title="Founder & CEO LinkedIn Profile"
               >
-                <Linkedin className="w-3.5 h-3.5 text-[#38bdf8]" />
+                <Linkedin className="w-3.5 h-3.5 text-[#3B8EFF]" />
                 <span>Founder</span>
               </a>
             </div>
@@ -220,7 +218,7 @@ export const Footer: React.FC<FooterProps> = ({
               href="https://www.linkedin.com/in/pondara-jagadeesh/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#60A5FA] hover:text-white font-medium underline underline-offset-2 transition-colors"
+              className="text-[#6BA8FF] hover:text-white font-medium underline underline-offset-2 transition-colors"
             >
               Jagadeesh Pondara
             </a>
@@ -229,7 +227,7 @@ export const Footer: React.FC<FooterProps> = ({
               href="https://topmate.io/pondara_jagadeesh"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#D6A84F] hover:text-[#F2D082] transition-colors"
+              className="text-[#FEC106] hover:text-[#FFE07D] transition-colors"
             >
               Topmate ↗
             </a>
@@ -239,16 +237,6 @@ export const Footer: React.FC<FooterProps> = ({
           <div className="flex items-center gap-6">
             <a href="#trust-safety" className="hover:text-white transition-colors">Trust & Safety Charter</a>
             <a href="#privacy" className="hover:text-white transition-colors">Academic Privacy</a>
-            {onOpenAdmin && (
-              <button
-                onClick={onOpenAdmin}
-                className="hover:text-[#138A9E] text-slate-400 text-xs transition-colors inline-flex items-center gap-1 cursor-pointer"
-                title="Open Supabase Admin Portal"
-              >
-                <ShieldCheck className="w-3.5 h-3.5 text-[#138A9E]" />
-                <span>Admin Desk</span>
-              </button>
-            )}
             <button
               onClick={scrollToTop}
               className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center text-white transition-colors cursor-pointer"

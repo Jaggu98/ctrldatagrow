@@ -7,13 +7,13 @@ export const Testimonials: React.FC = () => {
   const activeTestimonial = TESTIMONIALS_DATA[activeIndex];
 
   return (
-    <section id="testimonials" className="bg-[#103957] text-white py-16 md:py-24 border-b border-[#0D2B45]">
+    <section id="testimonials" className="bg-[#021D41] text-white py-16 md:py-24 border-b border-[#042147]">
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
           <div>
-            <span className="text-xs font-bold tracking-widest text-[#38BDF8] uppercase">
+            <span className="text-xs font-bold tracking-widest text-[#3B8EFF] uppercase">
               Testimonials
             </span>
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white tracking-tight mt-1">
@@ -21,7 +21,7 @@ export const Testimonials: React.FC = () => {
             </h2>
           </div>
           <div className="flex items-center gap-2 text-xs font-medium text-sky-200">
-            <GraduationCap className="w-4 h-4 text-[#38BDF8]" />
+            <GraduationCap className="w-4 h-4 text-[#3B8EFF]" />
             <span>Over 50+ Partner Institutions Across India</span>
           </div>
         </div>
@@ -39,7 +39,7 @@ export const Testimonials: React.FC = () => {
                   onClick={() => setActiveIndex(idx)}
                   className={`p-4 sm:p-5 rounded-2xl cursor-pointer transition-all duration-200 flex items-center justify-between border ${
                     isSelected
-                      ? 'bg-[#1286A0] border-[#38BDF8] shadow-lg text-white'
+                      ? 'bg-[#027B6F] border-[#3B8EFF] shadow-lg text-white'
                       : 'bg-white/5 border-white/10 hover:bg-white/10 text-sky-100'
                   }`}
                 >
@@ -71,7 +71,7 @@ export const Testimonials: React.FC = () => {
 
           {/* Right Column: Active Quote Card */}
           <div className="lg:col-span-7 bg-white/5 rounded-3xl p-6 sm:p-8 md:p-10 border border-white/15 relative">
-            <Quote className="w-12 h-12 text-[#38BDF8]/40 mb-4" />
+            <Quote className="w-12 h-12 text-[#3B8EFF]/40 mb-4" />
 
             <div className="flex items-center gap-1 mb-4 text-amber-400">
               {[...Array(5)].map((_, i) => (
@@ -94,8 +94,8 @@ export const Testimonials: React.FC = () => {
                 </p>
               </div>
 
-              <div className="inline-flex items-center gap-2 bg-[#1286A0]/40 border border-[#38BDF8]/40 px-3 py-1.5 rounded-full text-xs font-semibold text-sky-100">
-                <CheckCircle className="w-3.5 h-3.5 text-[#38BDF8]" />
+              <div className="inline-flex items-center gap-2 bg-[#027B6F]/40 border border-[#3B8EFF]/40 px-3 py-1.5 rounded-full text-xs font-semibold text-sky-100">
+                <CheckCircle className="w-3.5 h-3.5 text-[#3B8EFF]" />
                 <span>{activeTestimonial.sessionType}</span>
               </div>
             </div>

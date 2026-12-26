@@ -98,10 +98,6 @@ export function App() {
     setIsAmbassadorModalOpen(true);
   };
 
-  const handleOpenAdminModal = () => {
-    setIsAdminModalOpen(true);
-  };
-
   const handleSelectFormat = (formatName: string) => {
     setSelectedFormat(formatName);
     setSelectedExpert(null);
@@ -116,7 +112,7 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-white text-[#0B1F33] font-sans antialiased selection:bg-[#138A9E] selection:text-white">
+    <div className="min-h-screen bg-white text-[#021D41] font-sans antialiased selection:bg-[#027B6F] selection:text-white">
       {/* 1. Header and Navigation with Multi-Action Access */}
       <Navbar
         onOpenPartnerModal={() => handleOpenPartnerModal()}
@@ -211,7 +207,6 @@ export function App() {
         onOpenPartnerModal={() => handleOpenPartnerModal()}
         onOpenSpeakerModal={handleOpenSpeakerModal}
         onOpenAmbassadorModal={handleOpenAmbassadorModal}
-        onOpenAdmin={handleOpenAdminModal}
       />
 
       {/* Global Interactive Partner Modal (Brand Slide 12: Campus Booking Form · 15 Fields) */}

@@ -7,7 +7,7 @@ interface FinalCtaProps {
 
 export const FinalCta: React.FC<FinalCtaProps> = ({ onOpenPartnerModal }) => {
   return (
-    <section className="relative bg-[#1286A0] text-white py-16 md:py-24 overflow-hidden">
+    <section className="relative bg-[#027B6F] text-white py-16 md:py-24 overflow-hidden">
       {/* Subtle concentric ripple curves background (static SVG) */}
       <div className="absolute inset-0 pointer-events-none opacity-20">
         <svg className="w-full h-full" viewBox="0 0 1200 400" fill="none" preserveAspectRatio="none">
@@ -42,10 +42,10 @@ export const FinalCta: React.FC<FinalCtaProps> = ({ onOpenPartnerModal }) => {
             <div className="bg-white/10 p-2 rounded-2xl backdrop-blur-sm border border-white/20">
               <button
                 onClick={onOpenPartnerModal}
-                className="inline-flex items-center justify-center gap-3 bg-white text-[#1286A0] hover:bg-[#F3F9FC] font-bold text-sm sm:text-base px-8 py-4 rounded-xl shadow-xl transition-all duration-200 active:scale-95 group"
+                className="inline-flex items-center justify-center gap-3 bg-white text-[#027B6F] hover:bg-[#F0F6FA] font-bold text-sm sm:text-base px-8 py-4 rounded-xl shadow-xl transition-all duration-200 active:scale-95 group cursor-pointer"
               >
-                <span>Partner with us</span>
-                <ArrowRight className="w-4 h-4 text-[#1286A0] group-hover:translate-x-1 transition-transform" />
+                <span>Book Campus Session</span>
+                <ArrowRight className="w-4 h-4 text-[#027B6F] group-hover:translate-x-1 transition-transform" />
               </button>
             </div>
           </div>
