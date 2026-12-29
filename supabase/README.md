@@ -1,5 +1,7 @@
 # Ctrl + Data + Grow (CDG) • Supabase PostgreSQL Backend Guide
 
+> **Current reference:** [docs/architecture/database.md](../docs/architecture/database.md) and [development setup](../docs/guides/development-setup.md). This older guide covers only the first migration. It omits `campus_bookings`, `resources` and `photo_url`, and the "Admin Desk" footer link it mentions no longer exists; use `/#admin`.
+
 This document outlines the complete backend architecture, database schema, Row Level Security (RLS) policies, and administrative setup for **Speaker Registrations** and **Campus Ambassador Applications**.
 
 ---
