@@ -2,7 +2,7 @@
 
 | Service | Purpose | Credentials | If unavailable |
 | --- | --- | --- | --- |
-| Supabase | Database, auth, storage | Anon key; service-role key for server tools | Speaker and ambassador forms show an error; bookings falsely succeed; resources show samples |
+| Supabase | Database, auth, storage | Anon key; service-role key for server tools | Forms show an error; resources show samples |
 | WhatsApp (`wa.me`) | Draft messages | None | The link fails to open |
 | OpenStreetMap Nominatim | Place name from coordinates | None | Coordinates are used instead |
 | Google Fonts | Inter typeface | None | System font |
@@ -22,15 +22,16 @@ This is not the WhatsApp Business API. [`whatsappService.ts`](../../src/services
 | Template | Opened by | Recipient |
 | --- | --- | --- |
 | `getSpeakerSubmissionUserMessage` | Applicant, after submitting | The applicant's own number |
-| `getSpeakerSubmissionAdminAlert` | Applicant, after submitting | CDG desk |
+| `getSpeakerSubmissionAdminAlert` | Applicant, after submitting | CDG desk, if its number is set |
 | `getCampusBookingUserMessage` | College, after submitting | The college's own number |
-| `getCampusBookingAdminAlert` | College, after submitting | CDG desk |
+| `getCampusBookingAdminAlert` | College, after submitting | CDG desk, if its number is set |
 | `getSpeakerApprovedConfirmationMessage` | Admin | Speaker |
 | `getCampusBookingApprovedConfirmationMessage` | Admin | College |
+| `getStatusUpdateMessage` | Admin, for any other status | Applicant or college |
 
-The "Receive WhatsApp Acknowledgement" button opens a chat from the visitor to themselves. CDG does not send anything.
+"Keep a copy on WhatsApp" opens a chat from the visitor to themselves. CDG does not send anything.
 
-Fix before relying on this: the desk number is a placeholder ([KI-04](../handoff/status-and-roadmap.md#ki-04)), and the templates link to `ctrldatagrow.com`, which does not resolve ([KI-07](../handoff/status-and-roadmap.md#ki-07)).
+Set the desk number in `VITE_CDG_WHATSAPP_NUMBER` ([KI-04](../handoff/status-and-roadmap.md#ki-04)).
 
 ## OpenStreetMap Nominatim
 

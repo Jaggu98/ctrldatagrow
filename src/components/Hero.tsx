@@ -4,13 +4,11 @@ import { INSTITUTIONS } from '../data/mockData';
 
 interface HeroProps {
   onOpenPartnerModal: () => void;
-  onExploreExperts?: () => void;
   onOpenSpeakerModal?: () => void;
 }
 
 export const Hero: React.FC<HeroProps> = ({
   onOpenPartnerModal,
-  onExploreExperts,
   onOpenSpeakerModal,
 }) => {
   // Duplicate institution list for seamless marquee loop
@@ -51,11 +49,7 @@ export const Hero: React.FC<HeroProps> = ({
                 href="/register"
                 onClick={(e) => {
                   e.preventDefault();
-                  if (onOpenSpeakerModal) {
-                    onOpenSpeakerModal();
-                  } else if (onExploreExperts) {
-                    onExploreExperts();
-                  }
+                  onOpenSpeakerModal?.();
                 }}
                 className="inline-flex items-center justify-center gap-2 bg-white hover:bg-[#F0F6FA] text-[#0A2C56] hover:text-[#027B6F] font-semibold text-sm sm:text-base px-6 py-3 rounded-xl border border-[#A8D3D4] shadow-sm hover:shadow-md transition-all duration-200 w-full sm:w-auto cursor-pointer"
               >
@@ -84,7 +78,9 @@ export const Hero: React.FC<HeroProps> = ({
           {/* Right Column (Hero Graphic - Expanded Size Without Fixed Container) */}
           <div className="lg:col-span-6 flex items-center justify-center lg:justify-end">
             <img
-              src="/images/hero-auditorium.png"
+              src="/images/hero-auditorium.webp"
+              width={1536}
+              height={1024}
               alt="From Campus to Real-World Impact - Industry-led learning sessions"
               className="w-full max-w-lg lg:max-w-2xl xl:max-w-3xl h-auto object-contain select-none transition-transform duration-300 hover:scale-[1.02] drop-shadow-xl"
             />

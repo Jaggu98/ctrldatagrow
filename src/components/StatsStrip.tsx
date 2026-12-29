@@ -17,6 +17,10 @@ const RollingNumber: React.FC<RollingNumberProps> = ({
 
   useEffect(() => {
     if (!startTrigger) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setCount(end);
+      return;
+    }
 
     let startTime: number | null = null;
     let animationFrameId: number;

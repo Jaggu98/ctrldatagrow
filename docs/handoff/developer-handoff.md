@@ -6,9 +6,9 @@ For the team receiving this project. Read the [project overview](../overview/pro
 
 - React single page on Vercel, talking directly to Supabase. No application server is in use.
 - Database policies are the security model. Read [row-level security](../architecture/database.md#row-level-security) before changing any data code.
-- The main form does not save its data ([KI-01](status-and-roadmap.md#ki-01)).
-- An admin password is public ([KI-02](status-and-roadmap.md#ki-02)).
-- There are no tests, so the build passing proves little.
+- Bookings were being lost until the fixes of 29 December 2026 ([KI-01](status-and-roadmap.md#ki-01)). They need [a migration and a deployment](status-and-roadmap.md#before-you-deploy) to take effect.
+- An admin password was published in Git history ([KI-02](status-and-roadmap.md#ki-02)).
+- `npm test` checks the database rules and the services. See [Testing](../guides/testing.md).
 
 ## Access to transfer
 
@@ -51,8 +51,8 @@ SELECT count(*), min(created_at), max(created_at) FROM public.campus_bookings;
 | --- | --- |
 | 1 | Receive access. Change the admin password. Follow [Development setup](../guides/development-setup.md) |
 | 2 | Run the queries above. Read [Data flows](../architecture/data-flows.md) and [Security](../architecture/security.md) |
-| 3 | Fix KI-01 against a development project and confirm the stored row |
-| 4 | Ship KI-01, KI-04 and KI-06. Test the live forms |
+| 3 | Run the new migration on a development project and submit every form |
+| 4 | Follow [Before you deploy](status-and-roadmap.md#before-you-deploy) and test the live forms |
 | 5 | Agree on the [roadmap](status-and-roadmap.md#roadmap) with the owner |
 
 ## Where to change things
@@ -67,14 +67,12 @@ SELECT count(*), min(created_at), max(created_at) FROM public.campus_bookings;
 
 ## Traps
 
-1. A confirmation screen does not mean the data was saved.
-2. `mockData.ts` is live content.
-3. Overlays keep their state when closed.
-4. A zero-row update is reported as success.
-5. `resume_url` contains a photo.
-6. Two scripts describe the schema, and they differ.
-7. `npm run server` does not read `.env`.
-8. `public/GALLAERY/` is misspelled, unused and still published.
+1. `mockData.ts` is live content.
+2. Overlays keep their state when closed.
+3. An update that changes no row is not an error; check for it.
+4. Older speaker rows may keep the photo in `resume_url`.
+5. Every schema change goes in two places: a migration and `full_schema.sql`.
+6. `public/GALLAERY/` is misspelled, unused and still published.
 
 ## Handoff checklist
 

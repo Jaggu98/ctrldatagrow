@@ -291,7 +291,7 @@ export const FounderVision: React.FC<FounderVisionProps> = () => {
             <div className="w-full max-w-[390px] rounded-2xl overflow-hidden shadow-2xl border border-white/15 bg-[#082246]">
               <div className="bg-[#E6F0FF] overflow-hidden">
                 <img
-                  src="/images/founder-jagadeesh-clean.png"
+                  src="/images/founder-jagadeesh-clean.webp"
                   alt="Jagadeesh Pondara - Founder & CEO of Ctrl + Data + Grow"
                   className="w-full aspect-[4/3.85] object-cover object-top block"
                 />

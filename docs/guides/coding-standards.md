@@ -26,13 +26,13 @@ There is no linter or formatter, so consistency depends on review. The first par
 
 ## For new code
 
-1. **Never report success for a failed write.** See [KI-01](../handoff/status-and-roadmap.md#ki-01).
+1. **Never report success for a failed write.** Save public forms with `insertSubmission`; see [KI-01](../handoff/status-and-roadmap.md#ki-01).
 2. **Do not chain `.select()` to an anonymous insert.** See [Database](../architecture/database.md#row-level-security).
-3. **Check that an admin update changed a row.** Add `.select('id')` and treat an empty result as a failure. Admins may read rows, so this is safe there.
-4. **Do not copy props into `useState` in an always-mounted overlay.** Mount it only when open, give it a `key`, or update it in an effect.
+3. **Check that an admin update changed a row.** Use `reviewRecord` or `confirmChanged` from `src/lib/adminRecords.ts`.
+4. **Do not copy props into `useState` in an overlay that stays mounted.** Apply them when it opens, as `PartnerModal` does.
 5. **Use colour tokens** (`bg-cdg-teal`) rather than a new hex value.
 6. **Avoid `any`.** Use `unknown` and narrow it.
-7. **Make overlays accessible:** `role="dialog"`, `aria-modal`, a label, Escape to close, and focus kept inside. The gallery lightbox has the first two and Escape.
+7. **Use `useDialog` for overlays and `pressable` for clickable cards.**
 8. **Connect labels to inputs** with `htmlFor` and `id`.
 9. **Publish only true content.** Statistics, quotes, partner names and captions need a source.
 10. **Keep files focused.** Split `AdminDashboard.tsx` by tab before adding to it.
@@ -43,8 +43,8 @@ History uses short messages, some with `feat:` or `style:` prefixes. Suggested p
 
 - Branch from `main`, for example `fix/booking-insert`, and open a pull request.
 - Use `feat:`, `fix:`, `docs:`, `chore:` with a specific summary.
-- Run `npm run build` and the relevant [manual checks](testing.md#manual-checks) first.
-- Do not commit `.env`, browser profiles, exports with personal data, or a manifest whose only change is the timestamp.
+- Run `npm test`, `npm run build` and the relevant [manual checks](testing.md#manual-checks) first.
+- Do not commit `.env`, browser profiles, or exports with personal data.
 
 `origin/dev` is behind `main` and has no commits of its own. Agree on whether it is still needed.
 

@@ -92,6 +92,27 @@ export type CampusBookingInsert = Omit<CampusBooking, 'id' | 'booking_id' | 'sta
   status?: ApplicationStatus;
 };
 
+export type HackathonInquiryType = 'college' | 'sponsor';
+
+export interface HackathonInquiry {
+  id: string;
+  inquiry_id: string;
+  inquiry_type: HackathonInquiryType;
+  contact_name: string;
+  email: string;
+  phone: string;
+  organization: string;
+  event_or_tier?: string | null;
+  expected_scale?: string | null;
+  notes?: string | null;
+  status: ApplicationStatus;
+  internal_notes?: string | null;
+  reviewed_by?: string | null;
+  reviewed_at?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 export type ResourceType = 'book' | 'guide' | 'toolkit' | 'blueprint' | 'cheatsheet';
 export type ResourceCategory = 'analytics' | 'sql' | 'bi' | 'python' | 'career' | 'general';
 export type ResourceBadgeType = 'free' | 'premium' | 'official' | 'doc';

@@ -10,12 +10,30 @@ import {
   CheckCircle2,
   Send,
   ShieldCheck,
-  Briefcase
+  Briefcase,
+  AlertCircle
 } from 'lucide-react';
+import { submitHackathonInquiry } from '../services/hackathonService';
+import { useDialog } from '../lib/useDialog';
 
 interface HackathonSponsorshipProps {
   onRequestSponsorship?: () => void;
 }
+
+const initialInquiry = {
+  name: '',
+  email: '',
+  phone: '',
+  organization: '',
+  hackathonName: '',
+  expectedScale: '',
+  notes: '',
+};
+
+const SCALE_OPTIONS = {
+  college: ['100 - 300 Students', '300 - 500 Students', '500 - 1,000 Students', '1,000+ Students (State / National Level)'],
+  sponsor: ['1 - 5 hires', '6 - 20 hires', '21 - 50 hires', '50+ hires', 'Not hiring, brand sponsorship only'],
+};
 
 export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
   onRequestSponsorship
@@ -24,26 +42,43 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
   const [inquiryModalOpen, setInquiryModalOpen] = useState(false);
   const [inquiryType, setInquiryType] = useState<'college' | 'sponsor'>('college');
   const [formSubmitted, setFormSubmitted] = useState(false);
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    organization: '',
-    hackathonName: '',
-    expectedStudents: '300-500',
-    budgetRange: '₹50,000 - ₹1,00,000',
-    notes: ''
-  });
+  const [formData, setFormData] = useState(initialInquiry);
+  const [sending, setSending] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [referenceId, setReferenceId] = useState('');
+
+  const dialog = useDialog(inquiryModalOpen, () => setInquiryModalOpen(false), 'Hackathon and sponsorship inquiry');
 
   const handleOpenInquiry = (type: 'college' | 'sponsor') => {
+    if (formSubmitted) setFormData(initialInquiry);
+    else if (type !== inquiryType) setFormData((prev) => ({ ...prev, expectedScale: '' }));
     setInquiryType(type);
     setFormSubmitted(false);
+    setErrorMsg(null);
     setInquiryModalOpen(true);
   };
 
-  const handleFormSubmit = (e: React.FormEvent) => {
+  const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setFormSubmitted(true);
+    setErrorMsg(null);
+    setSending(true);
+    const result = await submitHackathonInquiry({
+      type: inquiryType,
+      name: formData.name,
+      email: formData.email,
+      phone: formData.phone,
+      organization: formData.organization,
+      eventOrTier: formData.hackathonName,
+      expectedScale: formData.expectedScale,
+      notes: formData.notes,
+    });
+    setSending(false);
+    if (result.success) {
+      setReferenceId(result.referenceId || '');
+      setFormSubmitted(true);
+    } else {
+      setErrorMsg(result.error || 'We could not send your inquiry. Please try again.');
+    }
   };
 
   return (
@@ -308,7 +343,7 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
                 onClick={() => handleOpenInquiry('sponsor')}
                 className="shrink-0 px-4 py-2 rounded-lg bg-[#FEC106] hover:bg-[#D9A400] text-[#021D41] font-bold transition-colors cursor-pointer"
               >
-                Download Sponsor Deck
+                Request Sponsor Deck
               </button>
             </div>
           </div>
@@ -317,11 +352,12 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
 
       {/* Inquiry Modal */}
       {inquiryModalOpen && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="relative w-full max-w-xl bg-white text-gray-900 rounded-2xl shadow-2xl p-6 sm:p-8 animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div {...dialog} className="relative w-full max-w-xl max-h-[92vh] overflow-y-auto outline-none bg-white text-gray-900 rounded-2xl shadow-2xl p-6 sm:p-8 animate-in fade-in zoom-in-95 duration-200">
             <button
               onClick={() => setInquiryModalOpen(false)}
               className="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-700 rounded-full"
+              aria-label="Close inquiry form"
             >
               ✕
             </button>
@@ -337,6 +373,11 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
                 <p className="text-sm text-gray-600 max-w-md mx-auto">
                   Thank you, <strong>{formData.name}</strong>. Our Hackathon & Partnerships desk will review your {inquiryType === 'college' ? 'college hackathon proposal' : 'sponsorship request'} and contact you within 24 hours.
                 </p>
+                {referenceId && (
+                  <p className="text-xs text-gray-600">
+                    Reference: <strong className="font-mono text-[#021D41]">{referenceId}</strong>
+                  </p>
+                )}
                 <div className="pt-4">
                   <button
                     onClick={() => setInquiryModalOpen(false)}
@@ -364,8 +405,8 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1">Your Name *</label>
-                    <input
+                    <label htmlFor="inquiry-name" className="block text-xs font-bold text-gray-700 mb-1">Your Name *</label>
+                    <input id="inquiry-name"
                       type="text"
                       required
                       placeholder="e.g. Dr. Ramesh / Sai Kumar"
@@ -375,8 +416,8 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1">Work / College Email *</label>
-                    <input
+                    <label htmlFor="inquiry-email" className="block text-xs font-bold text-gray-700 mb-1">Work / College Email *</label>
+                    <input id="inquiry-email"
                       type="email"
                       required
                       placeholder="name@domain.edu / com"
@@ -386,8 +427,8 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1">Phone / WhatsApp *</label>
-                    <input
+                    <label htmlFor="inquiry-phone" className="block text-xs font-bold text-gray-700 mb-1">Phone / WhatsApp *</label>
+                    <input id="inquiry-phone"
                       type="tel"
                       required
                       placeholder="+91 98765 43210"
@@ -397,10 +438,10 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1">
+                    <label htmlFor="inquiry-organization" className="block text-xs font-bold text-gray-700 mb-1">
                       {inquiryType === 'college' ? 'College / University' : 'Company / Brand Name'} *
                     </label>
-                    <input
+                    <input id="inquiry-organization"
                       type="text"
                       required
                       placeholder={inquiryType === 'college' ? 'e.g. VIIT / SRM / GITAM' : 'e.g. Acme AI Corp'}
@@ -413,10 +454,10 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1">
+                    <label htmlFor="inquiry-hackathonName" className="block text-xs font-bold text-gray-700 mb-1">
                       {inquiryType === 'college' ? 'Hackathon Title / Edition' : 'Target Sponsorship Tier'}
                     </label>
-                    <input
+                    <input id="inquiry-hackathonName"
                       type="text"
                       placeholder={inquiryType === 'college' ? 'e.g. HackSprint 2026' : 'Premier / Track / API'}
                       value={formData.hackathonName}
@@ -425,27 +466,27 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1">
+                    <label htmlFor="inquiry-expectedScale" className="block text-xs font-bold text-gray-700 mb-1">
                       {inquiryType === 'college' ? 'Expected Student Participation' : 'Target Hiring Volume'}
                     </label>
-                    <select
-                      value={formData.expectedStudents}
-                      onChange={(e) => setFormData({ ...formData, expectedStudents: e.target.value })}
+                    <select id="inquiry-expectedScale"
+                      value={formData.expectedScale}
+                      onChange={(e) => setFormData({ ...formData, expectedScale: e.target.value })}
                       className="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs focus:ring-2 focus:ring-[#0364ED] bg-white"
                     >
-                      <option value="100-300">100 - 300 Students</option>
-                      <option value="300-500">300 - 500 Students</option>
-                      <option value="500-1000">500 - 1,000 Students</option>
-                      <option value="1000+">1,000+ Students (State / National Level)</option>
+                      <option value="">Not decided yet</option>
+                      {SCALE_OPTIONS[inquiryType].map((option) => (
+                        <option key={option} value={option}>{option}</option>
+                      ))}
                     </select>
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">
+                  <label htmlFor="inquiry-notes" className="block text-xs font-bold text-gray-700 mb-1">
                     Additional Details / Specific Requirements
                   </label>
-                  <textarea
+                  <textarea id="inquiry-notes"
                     rows={2}
                     placeholder="Tentative dates, preferred tracks, jury requirements, or sponsorship package inquiries..."
                     value={formData.notes}
@@ -454,13 +495,23 @@ export const HackathonSponsorship: React.FC<HackathonSponsorshipProps> = ({
                   />
                 </div>
 
+                {errorMsg && (
+                  <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
+                    <span>{errorMsg}</span>
+                  </div>
+                )}
+
                 <div className="pt-2">
                   <button
                     type="submit"
-                    className="w-full py-3 rounded-xl bg-[#027B6F] hover:bg-[#026258] text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
+                    disabled={sending}
+                    className="disabled:opacity-60 w-full py-3 rounded-xl bg-[#027B6F] hover:bg-[#026258] text-white font-bold text-xs uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Send className="w-4 h-4" />
-                    <span>Send Hackathon Proposal</span>
+                    <span>
+                      {sending ? 'Sending...' : inquiryType === 'college' ? 'Send Hackathon Proposal' : 'Send Sponsorship Inquiry'}
+                    </span>
                   </button>
                 </div>
               </form>

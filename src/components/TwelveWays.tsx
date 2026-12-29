@@ -15,6 +15,8 @@ import {
   ArrowRight
 } from 'lucide-react';
 
+import { pressable } from '../lib/pressable';
+
 interface TwelveWaysProps {
   onSelectFormat?: (formatName: string) => void;
 }
@@ -180,7 +182,7 @@ export const TwelveWays: React.FC<TwelveWaysProps> = ({ onSelectFormat }) => {
             return (
               <div
                 key={item.id}
-                onClick={() => onSelectFormat && onSelectFormat(item.name)}
+                {...pressable(() => onSelectFormat?.(item.name), `Book ${item.name}`)}
                 className="group relative bg-[#ECF5F7] hover:bg-white rounded-2xl p-5 border border-[#C6E0E2] hover:border-[#027B6F] hover:shadow-lg transition-all duration-300 flex flex-col justify-between cursor-pointer"
               >
                 <div>

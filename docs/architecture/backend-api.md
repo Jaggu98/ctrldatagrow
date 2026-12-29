@@ -8,62 +8,57 @@ There are two ways to reach the database. **The website uses only the first.**
 | Runs in | Browser | Node process |
 | Key | Anon key or admin session | Service-role key |
 | Authorization | Row-level security | `requireAdmin` middleware |
-| Covers | Speakers, ambassadors, bookings, resources | Speakers and ambassadors only |
+| Covers | Speakers, ambassadors, bookings, hackathon inquiries, resources | Speakers and ambassadors only |
 | Status | In use | Not called by any code in this repository |
 
 ## Service layer
 
 ### Results
 
-Submissions return `SubmissionResponse<T>` from [`src/types/database.ts`](../../src/types/database.ts): `{ success, data?, referenceId?, error? }`. Admin reads return the rows, a count and an optional `error`. Functions do not throw for expected failures.
+Submissions return `SubmissionResponse<T>` from [`src/types/database.ts`](../../src/types/database.ts): `{ success, data?, referenceId?, error? }`. Admin reads return the rows, a count and an optional `error`; admin changes return `{ success, error? }`. Functions do not throw for expected failures.
+
+Shared behaviour lives in two files: [`submission.ts`](../../src/lib/submission.ts) saves public forms, and [`adminRecords.ts`](../../src/lib/adminRecords.ts) lists and reviews records. `reviewRecord` treats a change that touched no row as a failure and records the reviewer and time.
 
 ### [`speakerService.ts`](../../src/services/speakerService.ts)
 
 | Function | Purpose |
 | --- | --- |
-| `validateSpeakerInput` | Required fields; email shape; at least 8 phone characters; LinkedIn URL contains `linkedin.com` |
+| `validateSpeakerInput` | Required fields, email and phone shape, a real `linkedin.com` address, a photo |
 | `submitSpeakerApplication` | Validate, attach photo, insert, retry |
-| `uploadSpeakerPhoto` | Upload to bucket `speaker-resumes` under `speakers/`; returns `null` on failure |
+| `uploadSpeakerPhoto` | Upload to bucket `speaker-photos`; returns `null` on failure |
 | `compressImageToDataUrl` | Resize to a JPEG data URL, used when the upload fails |
-| `fetchSpeakers`, `updateSpeakerStatus` | Admin list and status |
+| `fetchSpeakers`, `updateSpeaker` | Admin list; status and notes |
 | `exportSpeakersToCsv` | Returns a CSV string |
 
-The photo URL is written to both `photo_url` and `resume_url`. If the database lacks `photo_url`, the insert is repeated without it.
+The photo address goes in `photo_url`. If the database lacks that column, `resume_url` is used instead.
 
 ### [`ambassadorService.ts`](../../src/services/ambassadorService.ts)
 
-`validateAmbassadorInput`, `submitCampusAmbassador`, `fetchCampusAmbassadors`, `updateAmbassadorStatus`, `exportAmbassadorsToCsv`. Same shape as speakers, without files. The outreach plan needs at least 10 characters.
+`validateAmbassadorInput`, `submitCampusAmbassador`, `fetchCampusAmbassadors`, `updateAmbassador`, `exportAmbassadorsToCsv`. Same shape as speakers, without files. The outreach plan needs at least 10 characters.
 
-### [`campusBookingService.ts`](../../src/services/campusBookingService.ts)
+### [`campusBookingService.ts`](../../src/services/campusBookingService.ts) and [`hackathonService.ts`](../../src/services/hackathonService.ts)
 
-`submitCampusBooking`, `fetchCampusBookings`, `updateBookingStatus`, `exportBookingsToCsv`. It differs from the other two:
-
-- It reports **success even when the insert fails** ([KI-01](../handoff/status-and-roadmap.md#ki-01)).
-- It does not retry or check that Supabase is configured.
-- Reads are limited to 50 rows by default, and the portal has no paging.
-- The CSV function downloads the file itself instead of returning text.
+`submitCampusBooking`, `fetchCampusBookings`, `updateBooking`, `exportBookingsToCsv`, and the matching four for hackathon inquiries. Same shape as ambassadors.
 
 ### [`resourceService.ts`](../../src/services/resourceService.ts)
 
-`fetchPublicResources`, `fetchAdminResources`, `createResource`, `updateResource`, `deleteResource`. Public reads fall back to five built-in `DEFAULT_RESOURCES` on error or an empty table. Admin reads also fall back on error, so the CMS can show samples whose IDs do not exist in the database.
+`fetchPublicResources`, `fetchAdminResources`, `createResource`, `updateResource`, `deleteResource`. Public reads fall back to five built-in `DEFAULT_RESOURCES` on error or an empty table; admin reads report the error. `getResourceLink` returns a link only for a free resource with a real address.
 
 ### [`whatsappService.ts`](../../src/services/whatsappService.ts)
 
-Six message templates, number formatting (ten digits gain the prefix `91`) and `openWhatsApp`. It makes no network request; see [Integrations](integrations.md#whatsapp).
+Message templates, number formatting (ten digits gain the prefix `91`) and `openWhatsApp`. It makes no network request; see [Integrations](integrations.md#whatsapp).
 
-### Retry
+### Saving and retrying
 
-Speaker and ambassador inserts try three times, waiting 400 ms then 800 ms. Every error is retried, including permission errors that cannot succeed. The reference ID stays the same across attempts, so the unique constraint prevents duplicates; if a first attempt was saved but its response was lost, the retry reports a duplicate-key error.
+`insertSubmission` inserts without asking for the row back, which visitors may not do. It tries up to three times, but only after a network or server error; a refusal is reported at once. The reference ID stays the same across attempts, so a retry cannot create a second record.
 
 ## Express server
 
-Start it with the environment loaded. The server does not read `.env` by itself:
-
 ```bash
-node --env-file=.env server/index.mjs
+npm run server
 ```
 
-`npm run server` works only if the variables are already in the shell. Without them, the registration endpoints return **201 with simulated data and save nothing** ([KI-15](../handoff/status-and-roadmap.md#ki-15)).
+This loads `.env` when it exists. Without the URL and service-role key, every endpoint except health answers **503**.
 
 | Method and path | Auth | Purpose |
 | --- | --- | --- |
@@ -84,7 +79,7 @@ JSON body, camelCase. A successful call returns `201 { success, referenceId, dat
 | Speakers | `fullName`, `email`, `phone`, `designation`, `company`, `topics`, `linkedinUrl` | `preferredMode`, `portfolioUrl`, `speakingExperience`, `feeRange`, `agreeVerify`, `resumeUrl` |
 | Ambassadors | `fullName`, `email`, `phone`, `collegeName`, `cityState`, `branch`, `linkedinUrl`, `outreachPlan` | `yearOfStudy`, `clubInvolvement`, `resumeUrl` |
 
-Validation errors return `400 { error }`; database errors return `500 { success: false, error }` with the database's own message. There is no `photoUrl` support.
+Validation errors return `400 { error }`; database errors return `500` with a general message, and the detail is logged on the server. There is no `photoUrl` support.
 
 ### Admin endpoints
 
@@ -119,6 +114,8 @@ sequenceDiagram
 
 ### Before using it in production
 
-CORS accepts every origin; there is no rate limiting; search text is placed in a PostgREST filter without escaping, so commas and parentheses break it. If it runs with the anon key instead of the service-role key, its `insert().select()` calls fail for the same reason as KI-01.
+- The submission limit (10 an hour per address) is kept in memory: it resets on restart and is per process.
+- Behind a proxy, set Express `trust proxy` so the limit sees the visitor's address.
+- Bookings, hackathon inquiries and resources are missing.
 
-The default export and the `NODE_ENV=test` check let a test import the app without opening a port. No such tests exist yet.
+The default export and the `NODE_ENV=test` check let a test import the app without opening a port.

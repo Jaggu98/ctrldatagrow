@@ -20,27 +20,26 @@ No decision records existed. The entries below are **inferred from the code and 
 
 - **Evidence:** `App.tsx` reads `window.location` itself.
 - **Likely reason:** a scrolling marketing page needs only two extra URLs.
-- **Cost:** edge cases in back and close behaviour; the admin portal is an overlay on the marketing page and ships to everyone.
+- **Cost:** edge cases in back and close behaviour; the admin portal is an overlay on the marketing page, though its code loads only when opened.
 - **Revisit when:** a third real page is needed.
 
 ## 4. Reference IDs are created in the browser
 
-- **Evidence:** `generateSpeakerReferenceId` and its siblings. The database triggers can also create IDs.
-- **Reason:** an anonymous visitor cannot read the inserted row, so the browser must already know the ID. The booking service breaks this rule and fails ([KI-01](../handoff/status-and-roadmap.md#ki-01)).
-- **Cost:** `Math.random()` gives about two billion combinations a day; the unique constraint catches collisions.
+- **Evidence:** `createReferenceId` in `src/lib/submission.ts`. The database triggers can also create IDs.
+- **Reason:** an anonymous visitor cannot read the inserted row, so the browser must already know the ID.
+- **Cost:** two visitors could draw the same ID; the unique constraint refuses the second, who can submit again.
 
 ## 5. Submissions fail softly
 
-- **Evidence:** photo upload falls back to a data URL; resources fall back to samples; bookings fall back to success.
+- **Evidence:** photo upload falls back to a data URL; resources fall back to samples. Bookings once fell back to success, which lost leads ([KI-01](../handoff/status-and-roadmap.md#ki-01)).
 - **Likely reason:** never lose a lead, and keep the site presentable before the database exists.
-- **Cost:** failures are invisible. For bookings the fallback loses the lead it was meant to protect.
-- **Recommendation:** keep fallbacks for reading; report failures when writing.
+- **Rule since 29 December 2026:** fall back when reading; report failures when writing.
 
 ## 6. The gallery manifest is generated and committed
 
 - **Evidence:** `generate-gallery.mjs`, `galleryManifest.json`.
 - **Likely reason:** add a photo by dropping in a file.
-- **Cost:** a new timestamp appears on every run, so the file always shows as changed; captions are assigned by position ([KI-12](../handoff/status-and-roadmap.md#ki-12)).
+- **Cost:** captions must be written separately in `gallery-meta.json`.
 
 ## 7. WhatsApp links instead of a messaging API
 

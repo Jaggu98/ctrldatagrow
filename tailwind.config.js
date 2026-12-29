@@ -6,6 +6,9 @@ export default {
   ],
   theme: {
     extend: {
+      boxShadow: { xs: '0 1px 2px 0 rgb(2 29 65 / 0.06)' },
+      backdropBlur: { xs: '4px' },
+      scale: { 108: '1.08' },
       colors: {
         cdg: {
           navy: '#0A2C56',

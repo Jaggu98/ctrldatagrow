@@ -56,7 +56,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         </nav>
 
         {/* Action Buttons Group */}
-        <div className="hidden md:flex items-center gap-2.5">
+        <div className="hidden md:flex items-center gap-2.5 ml-auto mr-2 xl:mx-0">
           {/* Join as Resource Person */}
           {onOpenSpeakerModal && (
             <a
@@ -94,10 +94,10 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Mobile menu button */}
-        <div className="md:hidden flex items-center gap-2">
+        <div className="xl:hidden flex items-center gap-2">
           <button
             onClick={onOpenPartnerModal}
-            className="text-xs font-bold bg-[#027B6F] hover:bg-[#026258] text-white px-3 py-1.5 rounded-full shadow-xs transition-colors"
+            className="md:hidden text-xs font-bold bg-[#027B6F] hover:bg-[#026258] text-white px-3 py-1.5 rounded-full shadow-xs transition-colors"
           >
             Book
           </button>
@@ -105,6 +105,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="p-1.5 text-[#0A2C56] hover:text-[#027B6F] hover:bg-[#F0F6FA] rounded-lg transition-colors"
             aria-label="Toggle navigation menu"
+            aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -113,7 +114,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-white border-b border-[#C6E0E2] px-4 pt-3 pb-6 shadow-xl animate-in slide-in-from-top duration-200">
+        <div className="xl:hidden bg-white border-b border-[#C6E0E2] px-4 pt-3 pb-6 shadow-xl animate-in slide-in-from-top duration-200">
           <div className="flex flex-col space-y-3">
             {/* Prominent Join as Resource Person Card in Mobile Menu */}
             {onOpenSpeakerModal && (

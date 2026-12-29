@@ -5,12 +5,48 @@ import { createClient } from '@supabase/supabase-js';
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-app.use(cors());
-app.use(express.json());
+// Browsers may call this API only from the listed origins.
+const allowedOrigins = (process.env.ALLOWED_ORIGINS || 'http://localhost:3000,https://ctrldatagrow.in,https://www.ctrldatagrow.in')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
-// Initialize server-side Supabase client with privileged SERVICE_ROLE key or ANON key
+app.use(cors({ origin: allowedOrigins }));
+app.use(express.json({ limit: '100kb' }));
+
+// Small per-address limit for public forms. Held in memory, so it applies per process.
+const WINDOW_MS = 60 * 60 * 1000;
+const MAX_PER_WINDOW = 10;
+const hits = new Map();
+const limitSubmissions = (req, res, next) => {
+  const now = Date.now();
+  for (const [key, entry] of hits) if (entry.resetAt <= now) hits.delete(key);
+  const entry = hits.get(req.ip) || { count: 0, resetAt: now + WINDOW_MS };
+  entry.count += 1;
+  hits.set(req.ip, entry);
+  if (entry.count > MAX_PER_WINDOW) {
+    return res.status(429).json({ error: 'Too many submissions. Please try again later.' });
+  }
+  next();
+};
+
+// Quote the search text so commas and brackets are not read as filter syntax.
+const ilikeAny = (columns, term) => {
+  const value = `"%${String(term).trim().replace(/\\/g, '\\\\').replace(/"/g, '\\"')}%"`;
+  return columns.map((column) => `${column}.ilike.${value}`).join(',');
+};
+
+const pageRange = (limit, offset) => {
+  const size = Math.min(Math.max(Number.parseInt(limit, 10) || 50, 1), 200);
+  const from = Math.max(Number.parseInt(offset, 10) || 0, 0);
+  return [from, from + size - 1];
+};
+
+const trimText = (value) => (typeof value === 'string' ? value.trim() : '');
+
+// This API needs the service-role key. The anon key cannot read back what it inserts.
 const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || '';
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 
 const isServerConfigured = Boolean(
   supabaseUrl &&
@@ -39,6 +75,14 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
+// Never accept a submission that cannot be stored.
+const requireConfigured = (_req, res, next) => {
+  if (!isServerConfigured) {
+    return res.status(503).json({ error: 'The database is not configured on this server.' });
+  }
+  next();
+};
+
 // Middleware: Verify Admin Authorization
 const requireAdmin = async (req, res, next) => {
   const authHeader = req.headers.authorization;
@@ -54,12 +98,12 @@ const requireAdmin = async (req, res, next) => {
       return res.status(401).json({ error: 'Invalid or expired authentication session' });
     }
 
-    // Verify user is registered in admin_users or has admin role
+    // The account id must be registered in admin_users
     const { data: adminRecord, error: adminErr } = await supabase
       .from('admin_users')
       .select('role')
-      .or(`user_id.eq.${user.id},email.eq.${user.email}`)
-      .single();
+      .eq('user_id', user.id)
+      .maybeSingle();
 
     if (adminErr || !adminRecord) {
       return res.status(403).json({ error: 'Forbidden: User is not an authorized administrator' });
@@ -77,7 +121,7 @@ const requireAdmin = async (req, res, next) => {
 // ====================================================================
 
 // POST /api/speakers/register
-app.post('/api/speakers/register', async (req, res) => {
+app.post('/api/speakers/register', requireConfigured, limitSubmissions, async (req, res) => {
   try {
     const {
       fullName,
@@ -93,20 +137,20 @@ app.post('/api/speakers/register', async (req, res) => {
       feeRange,
       agreeVerify,
       resumeUrl,
-    } = req.body;
+    } = req.body ?? {};
 
     // Field validation
-    if (!fullName || fullName.trim().length < 2) {
+    if (trimText(fullName).length < 2) {
       return res.status(400).json({ error: 'Full name is required.' });
     }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!email || !emailRegex.test(email.trim())) {
+    if (!emailRegex.test(trimText(email))) {
       return res.status(400).json({ error: 'Valid email address is required.' });
     }
-    if (!phone || phone.replace(/\D/g, '').length < 8) {
+    if (trimText(phone).replace(/\D/g, '').length < 8) {
       return res.status(400).json({ error: 'Valid phone/WhatsApp number is required.' });
     }
-    if (!designation || !company || !topics || !linkedinUrl) {
+    if ([designation, company, topics, linkedinUrl].some((value) => !trimText(value))) {
       return res.status(400).json({ error: 'Designation, company, topics, and LinkedIn profile URL are required.' });
     }
 
@@ -123,23 +167,14 @@ app.post('/api/speakers/register', async (req, res) => {
       company: company.trim(),
       preferred_mode: preferredMode || 'Both Online & Offline (Weekends)',
       linkedin_url: linkedinUrl.trim(),
-      portfolio_url: portfolioUrl ? portfolioUrl.trim() : null,
+      portfolio_url: trimText(portfolioUrl) || null,
       topics: topics.trim(),
-      speaking_experience: speakingExperience ? speakingExperience.trim() : null,
-      fee_range: feeRange ? feeRange.trim() : null,
+      speaking_experience: trimText(speakingExperience) || null,
+      fee_range: trimText(feeRange) || null,
       agree_verify: Boolean(agreeVerify),
       resume_url: resumeUrl || null,
       status: 'pending',
     };
-
-    if (!isServerConfigured) {
-      // Mock persistence in dev environment
-      return res.status(201).json({
-        success: true,
-        referenceId: registrationId,
-        data: { ...record, id: 'simulated-' + Date.now(), created_at: new Date().toISOString() },
-      });
-    }
 
     const { data, error } = await supabase
       .from('speakers')
@@ -155,15 +190,16 @@ app.post('/api/speakers/register', async (req, res) => {
       data,
     });
   } catch (err) {
+    console.error('Submission failed:', err);
     return res.status(500).json({
       success: false,
-      error: err.message || 'Failed to submit speaker registration.',
+      error: 'Failed to submit speaker registration.',
     });
   }
 });
 
 // GET /api/admin/speakers
-app.get('/api/admin/speakers', requireAdmin, async (req, res) => {
+app.get('/api/admin/speakers', requireConfigured, requireAdmin, async (req, res) => {
   try {
     const { status, search, limit = 50, offset = 0 } = req.query;
 
@@ -173,12 +209,11 @@ app.get('/api/admin/speakers', requireAdmin, async (req, res) => {
       query = query.eq('status', status);
     }
 
-    if (search && search.trim().length > 0) {
-      const q = `%${search.trim()}%`;
-      query = query.or(`full_name.ilike.${q},email.ilike.${q},company.ilike.${q},topics.ilike.${q},registration_id.ilike.${q}`);
+    if (typeof search === 'string' && search.trim().length > 0) {
+      query = query.or(ilikeAny(['full_name', 'email', 'company', 'topics', 'registration_id'], search));
     }
 
-    query = query.order('created_at', { ascending: false }).range(Number(offset), Number(offset) + Number(limit) - 1);
+    query = query.order('created_at', { ascending: false }).range(...pageRange(limit, offset));
 
     const { data, error, count } = await query;
     if (error) throw error;
@@ -193,10 +228,10 @@ app.get('/api/admin/speakers', requireAdmin, async (req, res) => {
 });
 
 // PATCH /api/admin/speakers/:id/status
-app.patch('/api/admin/speakers/:id/status', requireAdmin, async (req, res) => {
+app.patch('/api/admin/speakers/:id/status', requireConfigured, requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
-    const { status, internalNotes } = req.body;
+    const { status, internalNotes } = req.body ?? {};
 
     const allowed = ['pending', 'under_review', 'approved', 'rejected'];
     if (!allowed.includes(status)) {
@@ -210,7 +245,7 @@ app.patch('/api/admin/speakers/:id/status', requireAdmin, async (req, res) => {
       reviewed_at: new Date().toISOString(),
     };
 
-    if (internalNotes) updatePayload.internal_notes = internalNotes;
+    if (typeof internalNotes === 'string') updatePayload.internal_notes = internalNotes;
 
     const { data, error } = await supabase
       .from('speakers')
@@ -232,7 +267,7 @@ app.patch('/api/admin/speakers/:id/status', requireAdmin, async (req, res) => {
 // ====================================================================
 
 // POST /api/campus-ambassadors/register
-app.post('/api/campus-ambassadors/register', async (req, res) => {
+app.post('/api/campus-ambassadors/register', requireConfigured, limitSubmissions, async (req, res) => {
   try {
     const {
       fullName,
@@ -246,20 +281,20 @@ app.post('/api/campus-ambassadors/register', async (req, res) => {
       clubInvolvement,
       outreachPlan,
       resumeUrl,
-    } = req.body;
+    } = req.body ?? {};
 
     // Field validation
-    if (!fullName || fullName.trim().length < 2) {
+    if (trimText(fullName).length < 2) {
       return res.status(400).json({ error: 'Full name is required.' });
     }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!email || !emailRegex.test(email.trim())) {
+    if (!emailRegex.test(trimText(email))) {
       return res.status(400).json({ error: 'Valid email address is required.' });
     }
-    if (!phone || phone.replace(/\D/g, '').length < 8) {
+    if (trimText(phone).replace(/\D/g, '').length < 8) {
       return res.status(400).json({ error: 'Valid WhatsApp number is required.' });
     }
-    if (!collegeName || !cityState || !branch || !linkedinUrl || !outreachPlan) {
+    if ([collegeName, cityState, branch, linkedinUrl, outreachPlan].some((value) => !trimText(value))) {
       return res.status(400).json({ error: 'College name, location, branch, LinkedIn URL, and outreach plan are required.' });
     }
 
@@ -277,19 +312,11 @@ app.post('/api/campus-ambassadors/register', async (req, res) => {
       branch: branch.trim(),
       year_of_study: yearOfStudy || '3rd Year',
       linkedin_url: linkedinUrl.trim(),
-      club_involvement: clubInvolvement ? clubInvolvement.trim() : null,
+      club_involvement: trimText(clubInvolvement) || null,
       outreach_plan: outreachPlan.trim(),
       resume_url: resumeUrl || null,
       status: 'pending',
     };
-
-    if (!isServerConfigured) {
-      return res.status(201).json({
-        success: true,
-        referenceId: applicationId,
-        data: { ...record, id: 'simulated-' + Date.now(), created_at: new Date().toISOString() },
-      });
-    }
 
     const { data, error } = await supabase
       .from('campus_ambassadors')
@@ -305,15 +332,16 @@ app.post('/api/campus-ambassadors/register', async (req, res) => {
       data,
     });
   } catch (err) {
+    console.error('Submission failed:', err);
     return res.status(500).json({
       success: false,
-      error: err.message || 'Failed to submit campus ambassador application.',
+      error: 'Failed to submit campus ambassador application.',
     });
   }
 });
 
 // GET /api/admin/campus-ambassadors
-app.get('/api/admin/campus-ambassadors', requireAdmin, async (req, res) => {
+app.get('/api/admin/campus-ambassadors', requireConfigured, requireAdmin, async (req, res) => {
   try {
     const { status, search, limit = 50, offset = 0 } = req.query;
 
@@ -323,12 +351,11 @@ app.get('/api/admin/campus-ambassadors', requireAdmin, async (req, res) => {
       query = query.eq('status', status);
     }
 
-    if (search && search.trim().length > 0) {
-      const q = `%${search.trim()}%`;
-      query = query.or(`full_name.ilike.${q},email.ilike.${q},college_name.ilike.${q},branch.ilike.${q},application_id.ilike.${q}`);
+    if (typeof search === 'string' && search.trim().length > 0) {
+      query = query.or(ilikeAny(['full_name', 'email', 'college_name', 'branch', 'application_id'], search));
     }
 
-    query = query.order('created_at', { ascending: false }).range(Number(offset), Number(offset) + Number(limit) - 1);
+    query = query.order('created_at', { ascending: false }).range(...pageRange(limit, offset));
 
     const { data, error, count } = await query;
     if (error) throw error;
@@ -343,10 +370,10 @@ app.get('/api/admin/campus-ambassadors', requireAdmin, async (req, res) => {
 });
 
 // PATCH /api/admin/campus-ambassadors/:id/status
-app.patch('/api/admin/campus-ambassadors/:id/status', requireAdmin, async (req, res) => {
+app.patch('/api/admin/campus-ambassadors/:id/status', requireConfigured, requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
-    const { status, internalNotes } = req.body;
+    const { status, internalNotes } = req.body ?? {};
 
     const allowed = ['pending', 'under_review', 'approved', 'rejected'];
     if (!allowed.includes(status)) {
@@ -360,7 +387,7 @@ app.patch('/api/admin/campus-ambassadors/:id/status', requireAdmin, async (req, 
       reviewed_at: new Date().toISOString(),
     };
 
-    if (internalNotes) updatePayload.internal_notes = internalNotes;
+    if (typeof internalNotes === 'string') updatePayload.internal_notes = internalNotes;
 
     const { data, error } = await supabase
       .from('campus_ambassadors')

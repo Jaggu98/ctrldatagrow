@@ -1,20 +1,20 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Search,
   Layers,
   ExternalLink,
-  Lock,
   FileText,
   Code,
   Cloud,
   Briefcase,
   Zap,
-  ArrowRight,
   X,
   BookOpen
 } from 'lucide-react';
 import { ResourceItem } from '../types/database';
-import { fetchPublicResources, DEFAULT_RESOURCES } from '../services/resourceService';
+import { fetchPublicResources, getResourceLink, DEFAULT_RESOURCES } from '../services/resourceService';
+import { useDialog } from '../lib/useDialog';
 
 interface StudentResourcesProps {
   onOpenAmbassadorModal?: () => void;
@@ -26,7 +26,8 @@ export const StudentResources: React.FC<StudentResourcesProps> = () => {
   const [activeType, setActiveType] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedResource, setSelectedResource] = useState<ResourceItem | null>(null);
-  const [unlockedItems, setUnlockedItems] = useState<string[]>([]);
+  const dialog = useDialog(selectedResource !== null, () => setSelectedResource(null), selectedResource?.title ?? 'Resource');
+  const selectedLink = selectedResource ? getResourceLink(selectedResource) : null;
 
   // Load resources from Supabase
   useEffect(() => {
@@ -58,12 +59,6 @@ export const StudentResources: React.FC<StudentResourcesProps> = () => {
 
   const handleOpenResource = (res: ResourceItem) => {
     setSelectedResource(res);
-  };
-
-  const handleUnlock = (resId: string) => {
-    if (!unlockedItems.includes(resId)) {
-      setUnlockedItems([...unlockedItems, resId]);
-    }
   };
 
   return (
@@ -146,6 +141,7 @@ export const StudentResources: React.FC<StudentResourcesProps> = () => {
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
+              aria-label="Search books and resources"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search books & resources..."
@@ -165,7 +161,7 @@ export const StudentResources: React.FC<StudentResourcesProps> = () => {
         {/* Resource Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {filteredResources.map((res) => {
-            const isUnlocked = res.price === 0 || unlockedItems.includes(res.id);
+            const isAvailable = getResourceLink(res) !== null;
             return (
               <div
                 key={res.id}
@@ -223,10 +219,10 @@ export const StudentResources: React.FC<StudentResourcesProps> = () => {
                     {res.price > 0 ? (
                       <div className="flex items-baseline gap-1">
                         <span className="text-sm font-extrabold text-[#021D41]">₹{res.price}</span>
-                        <span className="text-[10px] text-slate-400 font-medium">one-time</span>
+                        <span className="text-[10px] text-slate-400 font-medium">coming soon</span>
                       </div>
                     ) : (
-                      <span className="text-xs font-bold text-emerald-600">Free Access</span>
+                      <span className="text-xs font-bold text-emerald-700">{isAvailable ? 'Free' : 'Free, coming soon'}</span>
                     )}
                   </div>
 
@@ -234,8 +230,8 @@ export const StudentResources: React.FC<StudentResourcesProps> = () => {
                     onClick={() => handleOpenResource(res)}
                     className="inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-1.5 rounded-xl bg-[#021D41] text-white hover:bg-[#027B6F] transition-all cursor-pointer shadow-xs active:scale-95"
                   >
-                    <span>{isUnlocked ? res.link_text || 'Access' : 'Unlock Now'}</span>
-                    {isUnlocked ? <ExternalLink className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
+                    <span>{isAvailable ? res.link_text || 'Open' : 'See what is inside'}</span>
+                    {isAvailable && <ExternalLink className="w-3 h-3" />}
                   </button>
                 </div>
               </div>
@@ -261,12 +257,13 @@ export const StudentResources: React.FC<StudentResourcesProps> = () => {
         )}
 
         {/* Modal: Resource Details & Reader / Checkout */}
-        {selectedResource && (
+        {selectedResource && createPortal(
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-            <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-[#C6E0E2] relative max-h-[90vh] overflow-y-auto">
+            <div {...dialog} className="bg-white rounded-3xl max-w-lg w-full outline-none p-6 sm:p-8 shadow-2xl border border-[#C6E0E2] relative max-h-[90vh] overflow-y-auto">
               
               <button
                 onClick={() => setSelectedResource(null)}
+                aria-label="Close resource"
                 className="absolute top-5 right-5 p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -311,32 +308,28 @@ export const StudentResources: React.FC<StudentResourcesProps> = () => {
 
               {/* Action Buttons */}
               <div className="flex items-center justify-end gap-3 pt-2">
-                {selectedResource.link_url && selectedResource.link_url !== '#' ? (
+                {selectedLink ? (
                   <a
-                    href={selectedResource.link_url}
+                    href={selectedLink}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 bg-[#027B6F] hover:bg-[#021D41] text-white text-xs font-semibold px-5 py-2.5 rounded-xl shadow-sm transition-all"
                   >
-                    <span>Open External Resource / Book</span>
+                    <span>{selectedResource.link_text || 'Open resource'}</span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                 ) : (
-                  <button
-                    onClick={() => {
-                      handleUnlock(selectedResource.id);
-                      setSelectedResource(null);
-                    }}
-                    className="inline-flex items-center gap-2 bg-[#021D41] hover:bg-[#027B6F] text-white text-xs font-semibold px-5 py-2.5 rounded-xl shadow-sm transition-all cursor-pointer"
-                  >
-                    <span>Read / Download Now</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
+                  <p className="text-xs text-[#3D5B7E] leading-relaxed w-full">
+                    {selectedResource.price > 0
+                      ? 'This is not on sale yet. Nothing can be bought here today.'
+                      : 'We are still preparing this one. It will open from here when it is ready.'}
+                  </p>
                 )}
               </div>
 
             </div>
-          </div>
+          </div>,
+          document.body
         )}
 
       </div>

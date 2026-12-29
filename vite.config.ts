@@ -37,8 +37,19 @@ function galleryWatcherPlugin(): Plugin {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), galleryWatcherPlugin()],
+  build: {
+    rollupOptions: {
+      output: {
+        // Libraries change rarely, so browsers can keep them between releases
+        manualChunks: {
+          react: ['react', 'react-dom'],
+          supabase: ['@supabase/supabase-js'],
+        },
+      },
+    },
+  },
   server: {
     port: 3000,
     open: false,
-  }
+  },
 })

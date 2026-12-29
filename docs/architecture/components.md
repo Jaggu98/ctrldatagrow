@@ -6,15 +6,15 @@ All components are named exports in [`src/components/`](../../src/components). P
 
 | Component | Props | Content source | Behaviour |
 | --- | --- | --- | --- |
-| `Navbar` | `onOpenPartnerModal`, `onOpenSpeakerModal?`, `onOpenAmbassadorModal?` | Inline | Sticky; full menu from the `xl` breakpoint, drawer below it. The ambassador button appears only in the drawer; the desktop one is commented out |
+| `Navbar` | `onOpenPartnerModal`, `onOpenSpeakerModal?`, `onOpenAmbassadorModal?` | Inline | Sticky; full menu from the `xl` breakpoint, drawer below it. The ambassador button appears only in the drawer |
 | `Hero` | `onOpenPartnerModal`, `onExploreExperts?`, `onOpenSpeakerModal?` | `INSTITUTIONS` | Headline, two calls to action, institution marquee |
-| `PlanCard` | `onSelectExpert(expert)` | `EXPERTS_DATA` | Four fields, but only the domain is used, to pick an expert. Format, date and department are dropped |
+| `PlanCard` | `onPlanSession(plan)` | `bookingOptions.ts` | Format, subject, date and department, carried into the booking form |
 | `StatsStrip` | none | Inline | Counters that run once when visible |
 | `TwelveWays` | `onSelectFormat?(name)` | Inline | Twelve formats; a click opens the booking form |
 | `FounderVision` | `onOpenPartnerModal?` (unused) | Inline | Founder profile and external links |
 | `ProcessSteps` | none | Inline | Four illustrative tiles |
 | `StudentResources` | `onOpenAmbassadorModal?` (unused) | `resources` table or `DEFAULT_RESOURCES` | Type, category and text filters; detail overlay |
-| `HackathonSponsorship` | `onRequestSponsorship?` | Inline | Two tabs and an inquiry form that saves nothing ([KI-05](../handoff/status-and-roadmap.md#ki-05)) |
+| `HackathonSponsorship` | `onRequestSponsorship?` | Inline | Two tabs and an inquiry form saved in `hackathon_inquiries` |
 | `TrustSafety` | none | Inline | Four pillars |
 | `Gallery` | `onOpenPartnerModal`, `onOpenSpeakerModal?` | `galleryManifest.json` | Three featured photos, category filter, first 15 then all, lightbox with arrow and Escape keys |
 | `Insights` | none | `ARTICLES_DATA` | Article overlay with the same body text for each article |
@@ -27,19 +27,19 @@ All components are named exports in [`src/components/`](../../src/components). P
 
 ### `PartnerModal` (campus booking)
 
-Props: `isOpen`, `onClose`, `preselectedExpert?`, `initialFormat?`.
+Props: `isOpen`, `onClose` and an optional `prefill`, applied each time the form opens.
 
-- Seventeen fields in three groups. The footer still says "15 Fields".
+- Seventeen fields in three groups.
 - "Live Location" asks for the browser's position and looks up the place name through [OpenStreetMap](integrations.md#openstreetmap-nominatim).
-- After submission it offers two WhatsApp drafts: one to the requester, one to the CDG desk.
-- Issues: [KI-01](../handoff/status-and-roadmap.md#ki-01) (nothing saved), [KI-08](../handoff/status-and-roadmap.md#ki-08) (selection ignored).
+- After submission it offers a WhatsApp copy for the requester and, when the desk number is set, one for the CDG desk.
+- Clears itself after a completed booking; an unfinished one is kept.
 
 ### `SpeakerApplicationModal`
 
 Props: `isOpen`, `onClose`.
 
-- Accepts one image up to 5 MB. The label marks it required, but the form submits without it. The text offers drag and drop, but only the file picker works.
-- Resets its fields through the button on the confirmation screen, not through the top-right close button.
+- Needs one JPEG, PNG or WebP image up to 5 MB, by file picker or drag and drop.
+- Clears itself when closed after a completed application.
 
 ### `CampusAmbassadorModal`
 
@@ -47,7 +47,7 @@ Props: `isOpen`, `onClose`. Ten fields, one confirmation screen, no WhatsApp act
 
 ### `AdminDashboard`
 
-Props: `isOpen`, `onClose`. One 1,200-line file with sign-in, four tabs, detail overlays and the resource editor. Usage is in the [admin portal guide](../guides/admin-portal.md).
+Props: `isOpen`, `onClose`. Loaded only when opened. One file of about 1,300 lines holds sign-in, five tabs and the resource editor; `RecordDetail` shows a single record. Usage is in the [admin portal guide](../guides/admin-portal.md).
 
 ## Not on the page
 
@@ -66,6 +66,8 @@ Before restoring any of them:
 
 ## Shared data
 
-[`src/data/mockData.ts`](../../src/data/mockData.ts) exports `EXPERTS_DATA`, `ENGAGEMENTS_DATA`, `TESTIMONIALS_DATA`, `ARTICLES_DATA`, `FAQ_DATA` and `INSTITUTIONS` with their types. Despite the file name, experts, articles, FAQs and institutions appear on the live page.
+[`src/data/mockData.ts`](../../src/data/mockData.ts) exports `EXPERTS_DATA`, `ENGAGEMENTS_DATA`, `TESTIMONIALS_DATA`, `ARTICLES_DATA`, `FAQ_DATA` and `INSTITUTIONS` with their types. Despite the file name, articles, FAQs and institutions appear on the live page.
+
+Every overlay uses [`useDialog`](../../src/lib/useDialog.ts) for its role, focus, Escape and scroll lock. Clickable cards use [`pressable`](../../src/lib/pressable.ts) so they work from the keyboard.
 
 `RollingNumber` in `StatsStrip` and `RollingCounter` in `FounderVision` are near-duplicates and could be merged.

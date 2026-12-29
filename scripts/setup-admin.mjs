@@ -12,7 +12,7 @@ try {
     if (eqIdx !== -1) {
       const key = trimmed.slice(0, eqIdx).trim();
       const val = trimmed.slice(eqIdx + 1).trim();
-      process.env[key] = val;
+      if (process.env[key] === undefined) process.env[key] = val;
     }
   }
 } catch (e) {
@@ -23,10 +23,18 @@ const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 console.log('Connecting with URL:', supabaseUrl);
-console.log('Service Key prefix:', serviceKey ? serviceKey.substring(0, 15) + '...' : 'none');
 
 if (!supabaseUrl || !serviceKey) {
   console.error('Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in .env');
+  process.exit(1);
+}
+
+// Credentials come from the environment and are never stored in this file.
+const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+const adminPassword = process.env.ADMIN_PASSWORD || '';
+
+if (!adminEmail || adminPassword.length < 12) {
+  console.error('Set ADMIN_EMAIL and ADMIN_PASSWORD (12 characters or more) before running this script.');
   process.exit(1);
 }
 
@@ -48,6 +56,7 @@ async function main() {
 
   if (tableError) {
     console.error('Error querying admin_users table:', tableError.message, tableError);
+      process.exitCode = 1;
     if (tableError.code === '42P01' || tableError.message.includes('relation "admin_users" does not exist')) {
       console.log('NOTE: The table admin_users does not exist yet. Please run full_schema.sql in the Supabase SQL editor first.');
     }
@@ -56,16 +65,17 @@ async function main() {
   console.log('admin_users table is accessible!');
 
   // 2. Check if auth user exists
-  const adminEmail = 'admin@ctrldatagrow.com';
-  const adminPassword = 'CtrlDataGrow@2026';
-
-  const { data: { users }, error: listUsersError } = await supabase.auth.admin.listUsers();
-  if (listUsersError) {
-    console.error('Error listing auth users:', listUsersError.message);
-    return;
+  let adminUser = null;
+  for (let page = 1; !adminUser; page++) {
+    const { data, error: listUsersError } = await supabase.auth.admin.listUsers({ page, perPage: 1000 });
+    if (listUsersError) {
+      console.error('Error listing auth users:', listUsersError.message);
+      process.exitCode = 1;
+      return;
+    }
+    adminUser = data.users.find(u => u.email?.toLowerCase() === adminEmail) ?? null;
+    if (data.users.length < 1000) break;
   }
-
-  let adminUser = users.find(u => u.email?.toLowerCase() === adminEmail.toLowerCase());
 
   if (!adminUser) {
     console.log(`Creating auth user ${adminEmail}...`);
@@ -81,6 +91,7 @@ async function main() {
 
     if (createError) {
       console.error('Error creating user:', createError.message);
+      process.exitCode = 1;
       return;
     }
     adminUser = newUserData.user;
@@ -93,6 +104,7 @@ async function main() {
     });
     if (updateError) {
       console.error('Error updating user password:', updateError.message);
+      process.exitCode = 1;
     } else {
       console.log('Password updated successfully!');
     }
@@ -118,6 +130,7 @@ async function main() {
 
     if (updateErr) {
       console.error('Error updating admin_users record:', updateErr.message);
+      process.exitCode = 1;
     } else {
       console.log('admin_users record updated successfully!');
     }
@@ -133,12 +146,16 @@ async function main() {
 
     if (insertErr) {
       console.error('Error inserting into admin_users:', insertErr.message);
+      process.exitCode = 1;
     } else {
       console.log('admin_users record inserted successfully!');
     }
   }
 
-  console.log('SUCCESS: Admin setup complete.');
+  console.log(process.exitCode ? 'Finished with errors, see above.' : 'SUCCESS: Admin setup complete.');
 }
 
-main().catch(err => console.error('Unexpected error:', err));
+main().catch(err => {
+  console.error('Unexpected error:', err);
+  process.exitCode = 1;
+});

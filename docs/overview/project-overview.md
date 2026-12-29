@@ -11,7 +11,7 @@ It is a single-page React application that talks directly to Supabase. A small E
 | College representative (dean, HOD, placement officer) | Requests a session through the campus booking form |
 | Industry professional ("resource person") | Applies to speak, with LinkedIn profile and photo |
 | Student | Applies as a campus ambassador; browses learning resources |
-| Hackathon organiser or sponsor | Fills in an inquiry form (not yet saved, see below) |
+| Hackathon organiser or sponsor | Sends an inquiry |
 | CDG administrator | Reviews submissions, sends WhatsApp confirmations, manages resources |
 
 ## Vocabulary
@@ -27,27 +27,27 @@ The interface and the code use different words for the same things.
 | Courses | `TwelveWays` component, section `#courses` |
 | Team | `FounderVision` component, section `#team` |
 
-Reference IDs look like `SPK-20261229-AB12CD` (speaker), `AMB-…` (ambassador) and `CB-…` (booking).
+Reference IDs look like `SPK-20261229-AB12CD` (speaker), `AMB-…` (ambassador), `CB-…` (booking) and `HK-…` (hackathon).
 
 ## Feature status
 
 | Feature | Status | Notes |
 | --- | --- | --- |
 | Marketing page, navigation, FAQ | Working | Content is hard-coded |
-| Speaker application | Working in code | Photo storage depends on the Supabase setup: [KI-09](../handoff/status-and-roadmap.md#ki-09) |
+| Speaker application | Working in code | |
 | Ambassador application | Working in code | |
-| **Campus booking** | **Broken** | Shows success, saves nothing under the committed database policies: [KI-01](../handoff/status-and-roadmap.md#ki-01) |
+| Campus booking | Working in code | Earlier bookings were lost: [KI-01](../handoff/status-and-roadmap.md#ki-01) |
 | Learning resources list | Working | Falls back to built-in samples if the database is empty or unreachable |
-| Paid resources (₹) | Not implemented | A price is shown; there is no payment: [KI-10](../handoff/status-and-roadmap.md#ki-10) |
-| Hackathon inquiry | Interface only | Input is discarded: [KI-05](../handoff/status-and-roadmap.md#ki-05) |
-| Gallery | Working | Captions do not describe the photos: [KI-12](../handoff/status-and-roadmap.md#ki-12) |
+| Paid resources (₹) | Not implemented | Shown as "coming soon": [KI-10](../handoff/status-and-roadmap.md#ki-10) |
+| Hackathon inquiry | Working in code | Needs the latest migration |
+| Gallery | Working | Captions await the owner's approval: [KI-12](../handoff/status-and-roadmap.md#ki-12) |
 | Insights articles | Interface only | All three articles open the same two body paragraphs |
-| Admin portal | Mostly working | Gaps listed in [KI-18](../handoff/status-and-roadmap.md#ki-18) |
+| Admin portal | Working in code | |
 | WhatsApp messages | Manual | Opens WhatsApp with a draft; a person presses send |
 | Public expert directory | Built, not on the page | [KI-24](../handoff/status-and-roadmap.md#ki-24) |
 | Express REST API | Built, not used by the website | [Backend API](../architecture/backend-api.md#express-server) |
 
-"Working in code" means the insert is allowed when run against the repository's schema in a local Postgres engine. The production database was not inspected.
+"Working in code" means it passed against the repository's schema in a local Postgres engine and in a browser with a stand-in database. Production was not inspected, and needs [these steps](../handoff/status-and-roadmap.md#before-you-deploy) first.
 
 ## Page map
 

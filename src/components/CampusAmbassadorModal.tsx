@@ -14,6 +14,7 @@ import {
   AlertCircle,
   Loader2
 } from 'lucide-react';
+import { useDialog } from '../lib/useDialog';
 import { submitCampusAmbassador } from '../services/ambassadorService';
 
 interface CampusAmbassadorModalProps {
@@ -41,6 +42,19 @@ export const CampusAmbassadorModal: React.FC<CampusAmbassadorModalProps> = ({ is
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [applicationId, setApplicationId] = useState<string>('');
 
+  const handleReset = () => {
+    setFormData(initialAmbassadorState);
+    setSubmitted(false);
+    setErrorMessage(null);
+    setApplicationId('');
+    onClose();
+  };
+
+  // After a finished application, closing always clears it for the next person.
+  const handleClose = () => (submitted ? handleReset() : onClose());
+
+  const dialog = useDialog(isOpen, handleClose, 'Campus ambassador application');
+
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -64,21 +78,13 @@ export const CampusAmbassadorModal: React.FC<CampusAmbassadorModalProps> = ({ is
     }
   };
 
-  const handleReset = () => {
-    setFormData(initialAmbassadorState);
-    setSubmitted(false);
-    setErrorMessage(null);
-    setApplicationId('');
-    onClose();
-  };
-
   return (
     <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-200">
-      <div className="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-gray-100 max-h-[92vh] flex flex-col overflow-hidden">
+      <div {...dialog} className="relative w-full max-w-2xl outline-none bg-white rounded-2xl shadow-2xl border border-gray-100 max-h-[92vh] flex flex-col overflow-hidden">
         {/* Compact Header */}
         <div className="bg-[#021D41] border-b border-[#0364ED]/30 text-white px-5 py-4 shrink-0 relative">
           <button
-            onClick={onClose}
+            onClick={handleClose}
             className="absolute top-4 right-4 p-1.5 rounded-full bg-white/10 hover:bg-white/20 transition-colors text-white cursor-pointer"
             aria-label="Close modal"
           >
@@ -170,7 +176,7 @@ export const CampusAmbassadorModal: React.FC<CampusAmbassadorModalProps> = ({ is
             <form id="ambassador-form" onSubmit={handleSubmit} className="space-y-3">
               {/* Error Alert Banner */}
               {errorMessage && (
-                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2.5">
+                <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2.5">
                   <AlertCircle className="w-4 h-4 flex-shrink-0 text-red-500 mt-0.5" />
                   <div className="space-y-0.5">
                     <p className="font-semibold text-red-800">Application Submission Error</p>
@@ -182,10 +188,10 @@ export const CampusAmbassadorModal: React.FC<CampusAmbassadorModalProps> = ({ is
               {/* Row 1: Full Name & Email */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1">
+                  <label htmlFor="ambassador-fullName" className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1">
                     Full Name *
                   </label>
-                  <input
+                  <input id="ambassador-fullName"
                     type="text"
                     required
                     placeholder="Sai Teja Sharma"
@@ -196,11 +202,11 @@ export const CampusAmbassadorModal: React.FC<CampusAmbassadorModalProps> = ({ is
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1">
+                  <label htmlFor="ambassador-email" className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1">
                     Email Address *
                   </label>
                   <div className="relative">
-                    <input
+                    <input id="ambassador-email"
                       type="email"
                       required
                       placeholder="student@college.edu or gmail.com"
@@ -216,11 +222,11 @@ export const CampusAmbassadorModal: React.FC<CampusAmbassadorModalProps> = ({ is
               {/* Row 2: WhatsApp & College */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1">
+                  <label htmlFor="ambassador-phone" className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1">
                     WhatsApp Phone Number *
                   </label>
                   <div className="relative">
-                    <input
+                    <input id="ambassador-phone"
                       type="tel"
                       required
                       placeholder="+91 98765 43210"
@@ -233,11 +239,11 @@ export const CampusAmbassadorModal: React.FC<CampusAmbassadorModalProps> = ({ is
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1">
+                  <label htmlFor="ambassador-collegeName" className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1">
                     College / University Name *
                   </label>
                   <div className="relative">
-                    <input
+                    <input id="ambassador-collegeName"
                       type="text"
                       required
                       placeholder="SRM / GITAM / VIIT / BITS"
@@ -253,10 +259,10 @@ export const CampusAmbassadorModal: React.FC<CampusAmbassadorModalProps> = ({ is
               {/* Row 3: City, Branch, Year */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1">
+                  <label htmlFor="ambassador-cityState" className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1">
                     City & State *
                   </label>
-                  <input
+                  <input id="ambassador-cityState"
                     type="text"
                     required
                     placeholder="Visakhapatnam, AP"
@@ -267,10 +273,10 @@ export const CampusAmbassadorModal: React.FC<CampusAmbassadorModalProps> = ({ is
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1">
+                  <label htmlFor="ambassador-branch" className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1">
                     Branch / Dept *
                   </label>
-                  <input
+                  <input id="ambassador-branch"
                     type="text"
                     required
                     placeholder="CSE / AI / ECE"
@@ -281,10 +287,10 @@ export const CampusAmbassadorModal: React.FC<CampusAmbassadorModalProps> = ({ is
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1">
+                  <label htmlFor="ambassador-yearOfStudy" className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1">
                     Year of Study *
                   </label>
-                  <select
+                  <select id="ambassador-yearOfStudy"
                     value={formData.yearOfStudy}
                     onChange={(e) => setFormData({ ...formData, yearOfStudy: e.target.value })}
                     className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#0364ED] bg-white"
@@ -301,7 +307,7 @@ export const CampusAmbassadorModal: React.FC<CampusAmbassadorModalProps> = ({ is
               {/* Row 4: LinkedIn Profile URL */}
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider">
+                  <label htmlFor="ambassador-linkedinUrl" className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider">
                     LinkedIn Profile URL *
                   </label>
                   <span className="text-[10px] text-gray-500">
@@ -309,7 +315,7 @@ export const CampusAmbassadorModal: React.FC<CampusAmbassadorModalProps> = ({ is
                   </span>
                 </div>
                 <div className="relative">
-                  <input
+                  <input id="ambassador-linkedinUrl"
                     type="url"
                     required
                     placeholder="https://linkedin.com/in/your-profile"
@@ -324,10 +330,10 @@ export const CampusAmbassadorModal: React.FC<CampusAmbassadorModalProps> = ({ is
               {/* Row 5: Clubs & Outreach Plan */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1">
+                  <label htmlFor="ambassador-clubInvolvement" className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1">
                     Clubs or Leadership Positions
                   </label>
-                  <input
+                  <input id="ambassador-clubInvolvement"
                     type="text"
                     placeholder="IEEE / GDSC / Coding Club / CR"
                     value={formData.clubInvolvement}
@@ -337,10 +343,10 @@ export const CampusAmbassadorModal: React.FC<CampusAmbassadorModalProps> = ({ is
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1">
+                  <label htmlFor="ambassador-outreachPlan" className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1">
                     How will you connect CDG with campus? *
                   </label>
-                  <textarea
+                  <textarea id="ambassador-outreachPlan"
                     required
                     rows={2}
                     placeholder="Briefly: How you plan to introduce CDG workshops/hackathons to HODs or club heads..."
@@ -369,7 +375,7 @@ export const CampusAmbassadorModal: React.FC<CampusAmbassadorModalProps> = ({ is
               {isSubmitting ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  <span>Submitting to Supabase...</span>
+                  <span>Sending your application...</span>
                 </>
               ) : (
                 <>

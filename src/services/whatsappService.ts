@@ -1,10 +1,15 @@
+import { ApplicationStatus } from '../types/database';
+
 /**
  * WhatsApp Notification and Messaging Helper
  * Generates direct wa.me deep-links and handles notification templates
  */
 
-// CDG Official Operations / Liaison Desk WhatsApp number
-export const CDG_OFFICIAL_WHATSAPP = '919876543210';
+// CDG desk WhatsApp number, set per deployment. Buttons that message the desk
+// are hidden while this is empty, so nobody is sent to a stranger's number.
+export const CDG_OFFICIAL_WHATSAPP = String(import.meta.env.VITE_CDG_WHATSAPP_NUMBER ?? '').replace(/\D/g, '');
+
+const SITE_URL = 'https://ctrldatagrow.in';
 
 /**
  * Format raw phone number into clean E.164 without '+' or spaces for wa.me links
@@ -18,6 +23,10 @@ export const formatWhatsAppNumber = (phone: string, defaultCountryCode: string =
   // If 10 digits, prepend default country code (India = 91)
   if (digits.length === 10) {
     return `${defaultCountryCode}${digits}`;
+  }
+  // Indian numbers are often typed with a leading 0
+  if (digits.length === 11 && digits.startsWith('0')) {
+    return `${defaultCountryCode}${digits.slice(1)}`;
   }
   return digits;
 };
@@ -61,7 +70,7 @@ Our editorial committee is currently verifying your LinkedIn profile and profess
 Warm regards,
 *Editorial & Academic Desk*
 Ctrl + Data + Grow
-https://ctrldatagrow.com`;
+${SITE_URL}`;
 };
 
 /**
@@ -84,7 +93,7 @@ export const getSpeakerSubmissionAdminAlert = (params: {
 🆔 *Ref ID:* ${params.refId}
 
 Review in Admin Portal:
-https://ctrldatagrow.com/admin`;
+${SITE_URL}/admin`;
 };
 
 /**
@@ -96,7 +105,7 @@ export const getSpeakerApprovedConfirmationMessage = (fullName: string, refId: s
 Your application to join the *Ctrl + Data + Grow Verified Resource Persons Network* has been officially *APPROVED*!
 
 ✅ *Registration Ref:* ${refId}
-🌐 *Status:* Active & Featured in Expert Directory
+🌐 *Status:* Approved
 
 Our academic liaison desk will now connect you with partner institutions and college tech symposiums matching your session preferences.
 
@@ -145,7 +154,7 @@ export const getCampusBookingAdminAlert = (params: {
 🆔 *Booking Ref:* ${params.refId}
 
 Review and confirm in Admin Portal:
-https://ctrldatagrow.com/admin`;
+${SITE_URL}/admin`;
 };
 
 /**
@@ -175,4 +184,34 @@ Our academic coordinator will reach out to finalize the session links, lab setup
 
 Warm regards,
 *Ctrl + Data + Grow Academic Liaison Team*`;
+};
+
+/**
+ * 7. Status message for ambassadors and hackathon inquiries, and for speakers and
+ *    bookings that are not approved, so an approval is never sent by mistake
+ */
+export const getStatusUpdateMessage = (params: {
+  name: string;
+  subject: string;
+  refId: string;
+  status: ApplicationStatus;
+}): string => {
+  const line =
+    params.status === 'approved'
+      ? 'Good news: it has been approved. Our team will contact you about the next steps.'
+      : params.status === 'rejected'
+      ? 'Thank you for your interest. We are not able to take this forward at the moment. You are welcome to write to us again.'
+      : 'We have received it and our team is reviewing the details. We will contact you as soon as there is an update.';
+
+  return `Hi ${params.name},
+
+This is an update from *Ctrl + Data + Grow* about ${params.subject}.
+
+📋 *Ref:* ${params.refId}
+
+${line}
+
+Warm regards,
+*Ctrl + Data + Grow*
+${SITE_URL}`;
 };

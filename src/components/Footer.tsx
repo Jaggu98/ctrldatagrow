@@ -89,7 +89,7 @@ export const Footer: React.FC<FooterProps> = ({
                   className="text-left text-xs font-semibold text-[#6BA8FF] hover:text-white transition-colors flex items-center gap-1 cursor-pointer"
                 >
                   <Calendar className="w-3.5 h-3.5" />
-                  <span>Book Campus Session (15 Fields) →</span>
+                  <span>Book Campus Session →</span>
                 </button>
               </div>
             )}
@@ -102,11 +102,6 @@ export const Footer: React.FC<FooterProps> = ({
               Student Community
             </h4>
             <ul className="space-y-2 text-xs text-sky-200/80">
-              <li>
-                <a href="#resources" className="hover:text-white transition-colors">
-                  ₹19 Micro-Priced Roadmaps & Vaults
-                </a>
-              </li>
               <li>
                 {onOpenAmbassadorModal ? (
                   <button
@@ -121,7 +116,6 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li><a href="#hackathons" className="hover:text-white transition-colors">Hackathon Grants (Up to ₹2L)</a></li>
               <li><a href="#resources" className="hover:text-white transition-colors">Free College Guides & Roadmaps</a></li>
-              <li><a href="#testimonials" className="hover:text-white transition-colors">Student Placement Hall of Fame</a></li>
             </ul>
 
             {onOpenAmbassadorModal && (
@@ -236,11 +230,11 @@ export const Footer: React.FC<FooterProps> = ({
 
           <div className="flex items-center gap-6">
             <a href="#trust-safety" className="hover:text-white transition-colors">Trust & Safety Charter</a>
-            <a href="#privacy" className="hover:text-white transition-colors">Academic Privacy</a>
             <button
               onClick={scrollToTop}
               className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center text-white transition-colors cursor-pointer"
               title="Back to top"
+              aria-label="Back to top"
             >
               <ArrowUp className="w-4 h-4" />
             </button>

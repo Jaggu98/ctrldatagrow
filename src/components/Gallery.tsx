@@ -15,6 +15,8 @@ import {
   ZoomIn,
   ZoomOut
 } from 'lucide-react';
+import { pressable } from '../lib/pressable';
+import { useDialog } from '../lib/useDialog';
 import galleryData from '../data/galleryManifest.json';
 
 export interface GalleryItem {
@@ -26,10 +28,9 @@ export interface GalleryItem {
   tag: string;
   title: string;
   description: string;
-  institution: string;
-  attendees: string;
+  institution?: string;
+  attendees?: string;
   featured?: boolean;
-  aspectRatio?: string;
   order: number;
 }
 
@@ -133,29 +134,20 @@ export const Gallery: React.FC<GalleryProps> = ({
     setIsZoomed(false);
   }, [lightboxIndex, allItems.length]);
 
-  // Keyboard navigation & body scroll locking for Lightbox
+  const lightbox = useDialog(lightboxIndex !== null, closeLightbox, 'Photo viewer');
+
+  // Arrow keys move between photos. useDialog handles Escape, focus and scrolling.
   useEffect(() => {
     if (lightboxIndex === null) return;
 
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        closeLightbox();
-      } else if (e.key === 'ArrowRight') {
-        nextImage();
-      } else if (e.key === 'ArrowLeft') {
-        prevImage();
-      }
+      if (e.key === 'ArrowRight') nextImage();
+      if (e.key === 'ArrowLeft') prevImage();
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.style.overflow = originalOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [lightboxIndex, closeLightbox, nextImage, prevImage]);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [lightboxIndex, nextImage, prevImage]);
 
   const currentLightboxItem = lightboxIndex !== null ? allItems[lightboxIndex] : null;
 
@@ -182,7 +174,7 @@ export const Gallery: React.FC<GalleryProps> = ({
             {/* Impact Metric Badge */}
             <div className="hidden sm:inline-flex items-center gap-2.5 bg-white px-4 py-2 rounded-full border border-[#A8D3D4] shadow-xs text-xs font-semibold text-[#0A2C56] shrink-0 self-start lg:self-auto">
               <Users className="w-4 h-4 text-[#027B6F]" />
-              <span>10,000+ Students Impacted</span>
+              <span>7,000+ Students Reached</span>
             </div>
           </div>
         </div>
@@ -200,7 +192,7 @@ export const Gallery: React.FC<GalleryProps> = ({
             All Milestones ({counts.all})
           </button>
 
-          <button
+          {counts.keynotes > 0 && <button
             onClick={() => setActiveCategory('Keynotes')}
             className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-200 cursor-pointer ${
               activeCategory === 'Keynotes'
@@ -209,9 +201,9 @@ export const Gallery: React.FC<GalleryProps> = ({
             }`}
           >
             Keynote Sessions ({counts.keynotes})
-          </button>
+          </button>}
 
-          <button
+          {counts.workshops > 0 && <button
             onClick={() => setActiveCategory('Workshops')}
             className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-200 cursor-pointer ${
               activeCategory === 'Workshops'
@@ -220,9 +212,9 @@ export const Gallery: React.FC<GalleryProps> = ({
             }`}
           >
             Hands-on Workshops ({counts.workshops})
-          </button>
+          </button>}
 
-          <button
+          {counts.guestLectures > 0 && <button
             onClick={() => setActiveCategory('Guest Lectures')}
             className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-200 cursor-pointer ${
               activeCategory === 'Guest Lectures'
@@ -231,9 +223,9 @@ export const Gallery: React.FC<GalleryProps> = ({
             }`}
           >
             Guest Lectures & Panels ({counts.guestLectures})
-          </button>
+          </button>}
 
-          <button
+          {counts.institutional > 0 && <button
             onClick={() => setActiveCategory('Institutional')}
             className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-200 cursor-pointer ${
               activeCategory === 'Institutional'
@@ -241,10 +233,10 @@ export const Gallery: React.FC<GalleryProps> = ({
                 : 'bg-white text-[#0A2C56] hover:bg-[#F0F6FA] border border-[#E2E8F0]'
             }`}
           >
-            MoUs & Institutional ({counts.institutional})
-          </button>
+            Honours & Institutional ({counts.institutional})
+          </button>}
 
-          <button
+          {counts.leadership > 0 && <button
             onClick={() => setActiveCategory('Leadership')}
             className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-200 cursor-pointer ${
               activeCategory === 'Leadership'
@@ -253,7 +245,7 @@ export const Gallery: React.FC<GalleryProps> = ({
             }`}
           >
             Leadership Meets ({counts.leadership})
-          </button>
+          </button>}
         </div>
 
         {/* 1. TOP HERO SHOWCASE (Matching Visual Reference Slice) */}
@@ -262,7 +254,7 @@ export const Gallery: React.FC<GalleryProps> = ({
             
             {/* Left Big Featured Card (Spans 7 cols) */}
             <div
-              onClick={() => openLightbox(featuredHero[0])}
+              {...pressable(() => openLightbox(featuredHero[0]), `View photo: ${featuredHero[0].title}`)}
               className="lg:col-span-7 bg-white rounded-3xl overflow-hidden border border-[#A8D3D4] shadow-md hover:shadow-xl transition-all duration-300 relative group cursor-pointer flex flex-col justify-end min-h-[460px] lg:min-h-[520px]"
             >
               <img
@@ -293,8 +285,7 @@ export const Gallery: React.FC<GalleryProps> = ({
               <div className="relative z-10 bg-gradient-to-t from-[#042147] via-[#021D41]/85 to-transparent p-6 sm:p-8 pt-20">
                 <div className="inline-flex items-center gap-2 bg-[#027B6F] text-white text-[10px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider mb-3">
                   <span>{featuredHero[0].tag}</span>
-                  <span>•</span>
-                  <span>{featuredHero[0].attendees}</span>
+                  {featuredHero[0].attendees && <span>• {featuredHero[0].attendees}</span>}
                 </div>
                 <h3 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-snug">
                   {featuredHero[0].title}
@@ -304,7 +295,7 @@ export const Gallery: React.FC<GalleryProps> = ({
                 </p>
                 <div className="flex items-center justify-between text-xs text-sky-200 mt-4 pt-3 border-t border-white/15">
                   <div className="flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-[#3B8EFF]" />
+                    {featuredHero[0].institution && <MapPin className="w-3.5 h-3.5 text-[#3B8EFF] shrink-0" />}
                     <span>{featuredHero[0].institution}</span>
                   </div>
                   <span className="font-semibold text-white group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
@@ -319,7 +310,7 @@ export const Gallery: React.FC<GalleryProps> = ({
               
               {/* Secondary Card 1 */}
               <div
-                onClick={() => openLightbox(featuredHero[1])}
+                {...pressable(() => openLightbox(featuredHero[1]), `View photo: ${featuredHero[1].title}`)}
                 className="bg-white rounded-3xl overflow-hidden border border-[#A8D3D4] shadow-sm hover:shadow-lg transition-all duration-300 group cursor-pointer flex flex-col justify-end relative h-[250px]"
               >
                 <img
@@ -341,7 +332,7 @@ export const Gallery: React.FC<GalleryProps> = ({
                   </p>
                   <div className="flex items-center justify-between text-[11px] text-sky-200 mt-2.5 pt-2 border-t border-white/10">
                     <span className="flex items-center gap-1">
-                      <MapPin className="w-3 h-3 text-[#3B8EFF]" />
+                      {featuredHero[1].institution && <MapPin className="w-3 h-3 text-[#3B8EFF] shrink-0" />}
                       {featuredHero[1].institution}
                     </span>
                     <span className="text-white font-semibold">View</span>
@@ -351,7 +342,7 @@ export const Gallery: React.FC<GalleryProps> = ({
 
               {/* Secondary Card 2 */}
               <div
-                onClick={() => openLightbox(featuredHero[2])}
+                {...pressable(() => openLightbox(featuredHero[2]), `View photo: ${featuredHero[2].title}`)}
                 className="bg-white rounded-3xl overflow-hidden border border-[#A8D3D4] shadow-sm hover:shadow-lg transition-all duration-300 group cursor-pointer flex flex-col justify-end relative h-[250px]"
               >
                 <img
@@ -373,7 +364,7 @@ export const Gallery: React.FC<GalleryProps> = ({
                   </p>
                   <div className="flex items-center justify-between text-[11px] text-sky-200 mt-2.5 pt-2 border-t border-white/10">
                     <span className="flex items-center gap-1">
-                      <MapPin className="w-3 h-3 text-[#3B8EFF]" />
+                      {featuredHero[2].institution && <MapPin className="w-3 h-3 text-[#3B8EFF] shrink-0" />}
                       {featuredHero[2].institution}
                     </span>
                     <span className="text-white font-semibold">View</span>
@@ -401,7 +392,7 @@ export const Gallery: React.FC<GalleryProps> = ({
             {displayedGridItems.map((item) => (
               <div
                 key={item.id}
-                onClick={() => openLightbox(item)}
+                {...pressable(() => openLightbox(item), `View photo: ${item.title}`)}
                 className="bg-white rounded-2xl overflow-hidden border border-[#E2E8F0] hover:border-[#027B6F] shadow-xs hover:shadow-lg transition-all duration-300 group cursor-pointer flex flex-col"
               >
                 {/* Image Container with Aspect Ratio */}
@@ -427,12 +418,12 @@ export const Gallery: React.FC<GalleryProps> = ({
                       <span className="text-[9.5px] font-bold uppercase tracking-wider text-[#027B6F] bg-[#E5F2F2] px-2 py-0.5 rounded">
                         {item.tag}
                       </span>
-                      <span className="text-[10px] text-slate-400 font-medium">
-                        {item.attendees}
-                      </span>
+                      {item.attendees && (
+                        <span className="text-[10px] text-slate-500 font-medium">{item.attendees}</span>
+                      )}
                     </div>
 
-                    <h4 className="text-sm font-bold text-[#021D41] group-hover:text-[#027B6F] transition-colors leading-snug line-clamp-1">
+                    <h4 className="text-sm font-bold text-[#021D41] group-hover:text-[#027B6F] transition-colors leading-snug line-clamp-2">
                       {item.title}
                     </h4>
 
@@ -441,15 +432,15 @@ export const Gallery: React.FC<GalleryProps> = ({
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between text-[11px] text-slate-400 mt-3 pt-2.5 border-t border-slate-100">
-                    <span className="flex items-center gap-1 truncate max-w-[180px]">
-                      <MapPin className="w-3 h-3 text-[#027B6F] shrink-0" />
-                      <span className="truncate">{item.institution}</span>
+                  {item.institution && <div className="flex items-start justify-between gap-2 text-[11px] text-slate-500 mt-3 pt-2.5 border-t border-slate-100">
+                    <span className="flex items-start gap-1 leading-snug">
+                      <MapPin className="w-3 h-3 mt-px text-[#027B6F] shrink-0" />
+                      <span>{item.institution}</span>
                     </span>
-                    <span className="text-[#027B6F] font-bold opacity-0 group-hover:opacity-100 transition-opacity">
+                    <span className="shrink-0 text-[#027B6F] font-bold opacity-0 group-hover:opacity-100 transition-opacity">
                       Open →
                     </span>
-                  </div>
+                  </div>}
                 </div>
               </div>
             ))}
@@ -557,9 +548,8 @@ export const Gallery: React.FC<GalleryProps> = ({
       {/* 5. LIGHTBOX MODAL */}
       {currentLightboxItem && (
         <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#042147]/92 backdrop-blur-md p-2 sm:p-6 select-none"
+          {...lightbox}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#042147]/[0.92] outline-none backdrop-blur-md p-2 sm:p-6 select-none"
           onClick={closeLightbox}
         >
           {/* Top Bar Controls */}
@@ -583,6 +573,7 @@ export const Gallery: React.FC<GalleryProps> = ({
               <button
                 onClick={() => setIsZoomed(!isZoomed)}
                 title={isZoomed ? 'Zoom Out' : 'Zoom In'}
+                aria-label={isZoomed ? 'Zoom out' : 'Zoom in'}
                 className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md flex items-center justify-center text-white transition-colors border border-white/15 cursor-pointer"
               >
                 {isZoomed ? <ZoomOut className="w-5 h-5" /> : <ZoomIn className="w-5 h-5" />}
@@ -591,6 +582,7 @@ export const Gallery: React.FC<GalleryProps> = ({
               <button
                 onClick={closeLightbox}
                 title="Close (Esc)"
+                aria-label="Close photo viewer"
                 className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md flex items-center justify-center text-white transition-colors border border-white/15 cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -605,6 +597,7 @@ export const Gallery: React.FC<GalleryProps> = ({
               prevImage();
             }}
             title="Previous (Left Arrow)"
+            aria-label="Previous photo"
             className="absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/10 hover:bg-white/25 backdrop-blur-md text-white flex items-center justify-center transition-all border border-white/15 shadow-lg z-20 cursor-pointer active:scale-90"
           >
             <ChevronLeft className="w-6 h-6" />
@@ -617,6 +610,7 @@ export const Gallery: React.FC<GalleryProps> = ({
               nextImage();
             }}
             title="Next (Right Arrow)"
+            aria-label="Next photo"
             className="absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/10 hover:bg-white/25 backdrop-blur-md text-white flex items-center justify-center transition-all border border-white/15 shadow-lg z-20 cursor-pointer active:scale-90"
           >
             <ChevronRight className="w-6 h-6" />
@@ -646,17 +640,18 @@ export const Gallery: React.FC<GalleryProps> = ({
                   {currentLightboxItem.title}
                 </h4>
                 <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 text-xs text-sky-200 mt-0.5">
-                  <span className="flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-[#3B8EFF]" />
-                    {currentLightboxItem.institution}
-                  </span>
-                  <span>•</span>
-                  <span>{currentLightboxItem.attendees}</span>
+                  {currentLightboxItem.institution && (
+                    <span className="flex items-center gap-1">
+                      <MapPin className="w-3.5 h-3.5 text-[#3B8EFF] shrink-0" />
+                      {currentLightboxItem.institution}
+                    </span>
+                  )}
+                  {currentLightboxItem.attendees && <span>{currentLightboxItem.attendees}</span>}
                 </div>
               </div>
 
               <button
-                onClick={onOpenPartnerModal}
+                onClick={() => { closeLightbox(); onOpenPartnerModal(); }}
                 className="shrink-0 bg-[#027B6F] hover:bg-[#026258] text-white text-xs font-bold px-4 py-2 rounded-full shadow transition-colors cursor-pointer self-center sm:self-auto"
               >
                 Book Session

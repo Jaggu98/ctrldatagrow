@@ -4,16 +4,14 @@ PostgreSQL on Supabase. The schema is applied by pasting SQL into the Supabase S
 
 ## Which script to run
 
-| | [`full_schema.sql`](../../supabase/full_schema.sql) | [`migrations/`](../../supabase/migrations) in date order |
-| --- | --- | --- |
-| Tables, triggers, policies | All five tables | All five tables |
-| `speaker-resumes` bucket | **Public**, anyone can read | **Private**, admins only |
-| Seeds the `admin_users` record | Yes | No, add it by hand |
-| Explicit grants on `speakers`, `campus_ambassadors`, `admin_users` | Yes | No, relies on Supabase defaults |
+| Situation | Run |
+| --- | --- |
+| New project | [`full_schema.sql`](../../supabase/full_schema.sql) once |
+| Existing project | Only the [migrations](../../supabase/migrations) it has not had, in date order |
 
-Use `full_schema.sql` for a new project, then decide on the bucket ([KI-09](../handoff/status-and-roadmap.md#ki-09)). Both create the bucket with `ON CONFLICT DO NOTHING`, so running the other script later does not change an existing bucket's visibility.
+The latest is `20261229_submission_and_access_fixes.sql`. It can be run again safely. Read [Before you deploy](../handoff/status-and-roadmap.md#before-you-deploy) first, because it changes how administrators are recognised.
 
-**Do not run either seed twice.** `resources` has no unique key on title, so its `ON CONFLICT DO NOTHING` never matches and each run adds five more rows. This was confirmed locally.
+Neither route creates an administrator; see [Development setup](../guides/development-setup.md#create-an-administrator).
 
 ## Tables
 
@@ -23,6 +21,7 @@ erDiagram
   AUTH_USERS |o--o{ SPEAKERS : "reviewed_by"
   AUTH_USERS |o--o{ CAMPUS_AMBASSADORS : "reviewed_by"
   AUTH_USERS |o--o{ CAMPUS_BOOKINGS : "reviewed_by"
+  AUTH_USERS |o--o{ HACKATHON_INQUIRIES : "reviewed_by"
   ADMIN_USERS {
     uuid id PK
     uuid user_id FK "nullable"
@@ -58,6 +57,13 @@ erDiagram
     text preferred_date
     text status
   }
+  HACKATHON_INQUIRIES {
+    uuid id PK
+    text inquiry_id UK
+    text inquiry_type "college or sponsor"
+    text organization
+    text status
+  }
   RESOURCES {
     uuid id PK
     text title
@@ -73,7 +79,7 @@ Submissions are not linked to each other: a booking does not reference a speaker
 
 ### Shared columns
 
-`speakers`, `campus_ambassadors` and `campus_bookings` all have `status`, `internal_notes`, `reviewed_by`, `reviewed_at`, `created_at` and `updated_at`.
+The four submission tables all have `status`, `internal_notes`, `reviewed_by`, `reviewed_at`, `created_at` and `updated_at`.
 
 ```mermaid
 stateDiagram-v2
@@ -85,11 +91,11 @@ stateDiagram-v2
   under_review --> rejected
 ```
 
-The database only checks that the value is one of the four; it does not enforce transitions. The portal has buttons for `approved` and `rejected` only.
+The database only checks that the value is one of the four; it does not enforce transitions. The portal sets every status except back to `pending`.
 
 ### `speakers`
 
-Required: `full_name`, `email`, `phone`, `designation`, `company`, `preferred_mode`, `linkedin_url`, `topics`. Optional: `portfolio_url`, `speaking_experience`, `fee_range`, `resume_url`, `photo_url`. `agree_verify` defaults to `true`. `resume_url` holds the photo, not a résumé.
+Required: `full_name`, `email`, `phone`, `designation`, `company`, `preferred_mode`, `linkedin_url`, `topics`. Optional: `portfolio_url`, `speaking_experience`, `fee_range`, `resume_url`, `photo_url`. `agree_verify` defaults to `true`. Older rows may hold the photo in `resume_url` too.
 
 ### `campus_ambassadors`
 
@@ -98,6 +104,10 @@ Required: `full_name`, `email`, `phone`, `college_name`, `city_state`, `branch`,
 ### `campus_bookings`
 
 Required: `institution_name`, `contact_person`, `designation`, `official_email`, `phone_number`, `department`, `program_type`, `preferred_topic`, `participants`, `preferred_date`, `delivery_mode`, `session_duration`, `venue`. Optional: `college_location`, `alternative_date`, `budget_range`, `requirements`. Dates are `TEXT`, so the database cannot validate or reliably sort them.
+
+### `hackathon_inquiries`
+
+Required: `inquiry_type`, `contact_name`, `email`, `phone`, `organization`. Optional: `event_or_tier`, `expected_scale`, `notes`.
 
 ### `resources`
 
@@ -111,46 +121,46 @@ Required: `institution_name`, `contact_person`, `designation`, `official_email`,
 
 ### `admin_users`
 
-The list of administrators. `user_id` may be null, in which case access depends on the email alone. `role` distinguishes `admin` and `super_admin`, but no policy or code treats them differently.
+The list of administrators. Access depends on `user_id`. A row without one gives no access. `role` distinguishes `admin` and `super_admin`, but no policy or code treats them differently.
 
 ## Triggers and functions
 
 | Function | Fires | Effect |
 | --- | --- | --- |
-| `handle_updated_at()` | Before update on the three submission tables and `resources` | Sets `updated_at` |
+| `handle_updated_at()` | Before update on the four submission tables and `resources` | Sets `updated_at` |
 | `generate_speaker_reg_id()`, `generate_ambassador_app_id()`, `generate_booking_ref_id()` | Before insert | Fill the reference ID when empty. The website always sends one, so these are a fallback |
-| `is_admin()` | Called by policies | True for the service role, or when the signed-in user's id **or email** is in `admin_users` |
-
-`is_admin()` is `SECURITY DEFINER` without a fixed `search_path`; pin it when next editing the schema.
+| `is_admin()` | Called by policies | True for the service role, or when the signed-in user's id is in `admin_users` |
+| `guard_public_submission()` | Before insert on the four submission tables | Unless the user is an admin: clears notes and reviewer fields, and refuses a sixth submission from one email address in 24 hours |
 
 ## Row-level security
 
-Enabled on all five tables.
+Enabled on all six tables.
 
 | Table | Anonymous visitor | Signed in, not admin | Admin |
 | --- | --- | --- | --- |
-| `speakers`, `campus_ambassadors`, `campus_bookings` | Insert, only with `status = 'pending'` and key fields filled | Same as anonymous | Select, update, delete |
-| `resources` | Select published | Select published | Everything |
-| `admin_users` | Nothing | Own record only | Everything, including adding admins |
+| The four submission tables | Insert, only with `status = 'pending'` and key fields filled | Same as anonymous | Select, update, delete |
+| `resources` | Select published, except priced items with a real link | Same as anonymous | Everything |
+| `admin_users` | Nothing | Own record only | Read all. Adding admins needs a table grant the scripts do not give; use the SQL editor |
 
 Three consequences that surprise people:
 
-1. **Anonymous inserts must not ask for the row back.** `.insert().select()` becomes `INSERT … RETURNING`, which also needs select permission. Speakers and ambassadors use plain `.insert()` and work. Bookings add `.select()` and are rejected: [KI-01](../handoff/status-and-roadmap.md#ki-01).
-2. **A blocked update is not an error.** It affects zero rows, and the client sees success ([KI-11](../handoff/status-and-roadmap.md#ki-11)).
-3. **Policies need table grants too.** The scripts never grant `UPDATE` or `DELETE` on the submission tables to `authenticated`. They rely on Supabase's default privileges; without those, admin updates fail with `permission denied`.
+1. **Anonymous inserts must not ask for the row back.** `.insert().select()` becomes `INSERT … RETURNING`, which also needs select permission and is refused.
+2. **A blocked update is not an error.** It affects zero rows. `reviewRecord` checks for this; do the same in new code.
+3. **Policies need table grants too.** The latest migration grants them explicitly.
 
 ### How this was checked
 
-Both script sets were run in PGlite (PostgreSQL compiled to WebAssembly) with minimal stand-ins for the `auth` and `storage` schemas, and the operations above were executed as `anon`, a non-admin and an admin, with and without default grants. This confirms the SQL's behaviour, not the state of production.
+`tests/database.test.ts` runs the SQL in PGlite (PostgreSQL compiled to WebAssembly) with small stand-ins for the `auth` and `storage` schemas and performs these operations as a visitor, a non-admin and an admin. This confirms the SQL, not the state of production.
 
 ## Storage
 
 | Bucket | Used for | Upload | Read |
 | --- | --- | --- | --- |
-| `speaker-resumes` | Speaker photos | Anyone | Depends on the script used, see above |
-| `ambassador-resumes` | Nothing yet | Anyone | Admins |
+| `speaker-photos` | Speaker photos | Anyone: JPEG, PNG or WebP up to 5 MB | Anyone |
+| `speaker-resumes` | Photos from before this change | Nobody | As it was set up: public or admins only |
+| `ambassador-resumes` | Nothing | Nobody | Admins |
 
-The upload policy checks only the bucket name. A comment mentions a 10 MB limit, but none is set ([KI-14](../handoff/status-and-roadmap.md#ki-14)).
+The migration does not change the visibility of the two older buckets, so existing photos keep working.
 
 ## Changing the schema
 

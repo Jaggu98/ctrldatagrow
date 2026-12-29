@@ -2,7 +2,7 @@
 
 ## You need
 
-- **Node.js 22 or newer.** `@supabase/supabase-js` 2.118 requires it. This guide was checked with Node 22.23 and npm 11.
+- **Node.js 22.9 or newer.** This guide was checked with Node 22.23 and npm 11.
 - Git.
 - A Supabase project of your own for anything that reads or writes data. Do not develop against production.
 
@@ -15,9 +15,7 @@ npm ci
 npm run dev
 ```
 
-Open <http://localhost:3000>. The page works without a database: sample resources appear, the speaker and ambassador forms explain that Supabase is missing, and the admin portal opens in preview mode.
-
-> The booking form will say "saved" even with no database. That is [KI-01](../handoff/status-and-roadmap.md#ki-01), not a working setup.
+Open <http://localhost:3000>. The page works without a database: sample resources appear, every form explains that Supabase is missing, and the admin portal opens in preview mode.
 
 ## Connect a database
 
@@ -33,7 +31,7 @@ Open <http://localhost:3000>. The page works without a database: sample resource
 
 ## Create an administrator
 
-Use the Supabase dashboard. Avoid `scripts/setup-admin.mjs` until [KI-02](../handoff/status-and-roadmap.md#ki-02) is fixed: it sets a password that is published in this repository.
+Use the Supabase dashboard as below, or set `ADMIN_EMAIL` and `ADMIN_PASSWORD` and run `node scripts/setup-admin.mjs`. The script resets the password of an existing account.
 
 1. **Authentication → Users → Add user.** Use an email address you control and a unique password.
 2. In the SQL editor, link that user:
@@ -46,8 +44,7 @@ Use the Supabase dashboard. Avoid `scripts/setup-admin.mjs` until [KI-02](../han
    ON CONFLICT (email) DO UPDATE SET user_id = EXCLUDED.user_id;
    ```
 
-3. Remove the seeded `admin@ctrldatagrow.com` row from `admin_users` if you do not use it.
-4. Open <http://localhost:3000/#admin> and sign in.
+3. Open <http://localhost:3000/#admin> and sign in.
 
 ## Commands
 
@@ -57,16 +54,13 @@ Use the Supabase dashboard. Avoid `scripts/setup-admin.mjs` until [KI-02](../han
 | `npm run build` | Regenerates the manifest, type-checks `src/`, builds to `dist/` |
 | `npm run preview` | Serves `dist/` |
 | `npm run update-gallery` | Regenerates the manifest only |
-| `npm run server` | Starts the optional API. Use `node --env-file=.env server/index.mjs` to load `.env` |
+| `npm test` | Runs the [automated tests](testing.md) |
+| `npm run server` | Starts the optional API and loads `.env` |
 
-There are no `test` or `lint` scripts.
+There is no `lint` script.
 
-## Expect this
+## Gallery manifest
 
-`dev` and `build` rewrite `src/data/galleryManifest.json` with a new timestamp. If that is the only change, discard it before committing:
-
-```bash
-git checkout -- src/data/galleryManifest.json
-```
+`dev` and `build` rewrite `src/data/galleryManifest.json` only when photos or captions change. Commit it when they do.
 
 Next: [Coding standards](coding-standards.md), [Troubleshooting](troubleshooting.md)

@@ -2,51 +2,49 @@
 
 For the people who process applications and bookings.
 
-> **Until [KI-01](../handoff/status-and-roadmap.md#ki-01) is fixed, do not rely on the Campus Bookings tab.** Colleges may hold a booking reference for a request that was never saved.
-
 ## Sign in
 
-Go to `https://ctrldatagrow.in/#admin` and use your administrator email and password. `/admin` shows a 404 on the live site. There is no "forgot password" link; a developer resets passwords in Supabase.
+Go to `https://ctrldatagrow.in/#admin` and use your administrator email and password. There is no "forgot password" link; a developer resets passwords in Supabase.
 
-You stay signed in on that browser. On a shared computer, sign out with the icon beside your email. That icon is hidden on phones, so sign out from a wider screen.
+You stay signed in on that browser. On a shared computer, use the sign-out icon at the top right. If the portal says your account has no access, ask a developer to add you as an administrator.
 
 ## Tabs
 
-| Tab | You can |
+| Tab | Contains |
 | --- | --- |
-| Resource Persons | Search, filter, view, approve, reject, message on WhatsApp, export |
-| Campus Bookings | The same, with "Confirm" in place of "Approve". Shows the newest 50 |
-| Books & CMS | Add, edit, publish, unpublish, delete |
-| Ambassadors | Search, filter, approve, export |
+| Resource Persons | Speaker applications |
+| Campus Bookings | Session requests from colleges |
+| Hackathons | Inquiries from colleges and sponsors |
+| Ambassadors | Student applications |
+| Books & CMS | Learning resources on the website |
 
-The number on a tab counts the records loaded in that tab, not the total. It stays at 0 until you open the tab.
+Each list shows 50 records at a time. **Load more** brings the next 50. Search and the status filter cover all records, not only those on screen.
 
-## Reviewing a speaker
+## Reviewing a record
 
 1. Filter by **Pending** and open the eye icon.
-2. Check the LinkedIn profile.
-3. Choose **Approve Profile** or **Reject**.
-4. Choose **Send WhatsApp Confirmation**, check the draft, and press send in WhatsApp.
+2. Read the details. For speakers and ambassadors, check the LinkedIn profile.
+3. Write anything the team should know under **Private notes** and save. Applicants never see these.
+4. Choose **Mark under review**, **Approve** or **Reject**.
+5. Open the WhatsApp message, check the draft, and press send in WhatsApp.
 
-Approving sends nothing by itself. The WhatsApp draft always says "approved", whatever the status, so use it only after approving. Approved speakers do not appear on the website; the directory is switched off.
+Changing a status sends nothing by itself. The draft matches the current status, so set the status first. If a change could not be saved, the portal says so and keeps the old status.
 
-## Ambassadors
-
-The eye icon does nothing yet and there is no reject button. To read an outreach plan, export the CSV.
+Approved speakers do not appear on the website; the directory is switched off.
 
 ## Books and resources
 
-- Put a working link in **Resource Link**. Without one, the visitor's button only closes the window.
-- **Price** is a label. Nobody is charged, and the link is open to everyone. Do not add content you intend to sell.
+- Put a working link in **Resource Link**. Without one, the website shows "coming soon".
+- **Priced items always show "coming soon"**, because there is no payment. An item with both a price and a real link is hidden from the website, so the link cannot leak.
+- Badge, topic tag and button text are yours to write.
 - Untick **Publish immediately** to keep a draft.
-- The form does not offer badge, tag or button text. New items get "FREE BOOK", "SQL & MySQL" and "Read Book", even for other subjects or paid items.
-- If the public site shows items you did not create, it is using built-in samples because the table is empty or unreachable.
+- If the website shows items you did not create, it is using built-in samples because the table is empty or unreachable.
 - Deleting is permanent.
 
 ## Export
 
-**Export CSV** saves the rows currently listed, after filters. Files contain names, emails and phone numbers: store them privately and delete them when finished. Be careful opening them in a spreadsheet, because cells are not protected against formulas ([KI-19](../handoff/status-and-roadmap.md#ki-19)).
+**Export CSV** saves every record that matches the current search and filter, including those not loaded on screen. Files contain names, emails and phone numbers: store them privately and delete them when finished.
 
-## Not available yet
+## Not available
 
-Internal notes, "under review", reviewer history, undoing a decision to pending, and deleting a submission. The database has columns for the first three; a developer can edit them in Supabase.
+Setting a record back to pending, and deleting a submission. A developer can do both in Supabase.

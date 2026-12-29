@@ -6,44 +6,38 @@ Start with the browser console and the network tab. Several failures are logged 
 
 | Symptom | Cause | What to do |
 | --- | --- | --- |
-| A college has a `CB-…` reference but no booking exists | [KI-01](../handoff/status-and-roadmap.md#ki-01): the insert was refused and success was shown | Contact the college for the details; the data was not stored |
+| A college has a `CB-…` reference but no booking exists | Submitted before [KI-01](../handoff/status-and-roadmap.md#ki-01) was fixed | Contact the college for the details; the data was not stored |
 | Console: `new row violates row-level security policy` | `.select()` after an anonymous insert, or `status` is not `pending` | See [Database](../architecture/database.md#row-level-security) |
 | `Supabase is not configured` | Missing variables, or not restarted or redeployed | [Configuration](configuration.md) |
-| `permission denied for table …` | Table grants missing | Grant the needed privilege to `anon` or `authenticated`; see [KI-11](../handoff/status-and-roadmap.md#ki-11) |
-| `duplicate key value` after a slow submission | The first attempt was saved and its response lost | Check the table for that reference |
-| A hackathon inquiry cannot be found | [KI-05](../handoff/status-and-roadmap.md#ki-05): never stored | Not recoverable |
+| `permission denied for table …` | Table grants missing | Run the latest migration |
+| The form says too many requests came from an email address | Five submissions in 24 hours | Wait, or add the record as an admin |
+| The hackathon form shows an error | The `hackathon_inquiries` table is missing | Run the latest migration |
 
 ## Speaker photos
 
 | Symptom | Cause |
 | --- | --- |
-| Broken image in the portal | The bucket is private but the app stores public URLs |
-| `photo_url` starts with `data:` | The upload was refused and the fallback was used |
-| Portal is slow to list speakers | Large `data:` images in two columns |
+| Broken image in the portal | An older photo in a private `speaker-resumes` bucket |
+| `photo_url` starts with `data:` | The upload was refused. Check that the `speaker-photos` bucket exists |
+| Portal is slow to list speakers | Many `data:` images |
 
-All three are part of [KI-09](../handoff/status-and-roadmap.md#ki-09).
+See [Storage](../architecture/database.md#storage).
 
 ## Admin portal
 
 | Symptom | Cause | What to do |
 | --- | --- | --- |
-| Signed in, every tab empty | The account is not in `admin_users`, there is no data, or a filter is active. Load errors are not displayed | Check the network response, then `admin_users` |
-| A status returns to its old value after refresh | The update matched no rows | Same checks |
-| `#admin` does nothing | The hash was already `#admin` | Reload the page |
-| `/admin` shows 404 | Host has no SPA fallback | Use `/#admin`; fix [KI-06](../handoff/status-and-roadmap.md#ki-06) |
+| "No access" after signing in | The account's ID is not in `admin_users.user_id` | [Link the account](development-setup.md#create-an-administrator) |
+| A status change shows an error | The update was refused | Same check |
+| `/admin` shows 404 | The host is not using `vercel.json` | Use `/#admin`; see [KI-06](../handoff/status-and-roadmap.md#ki-06) |
 | Header says "Local Preview Mode" | Supabase variables missing from that build | Set them and redeploy |
-| Search fails with commas or brackets | They have meaning in the filter syntax | Search a simpler term |
-| Eye icon does nothing for ambassadors | The detail view was never built ([KI-18](../handoff/status-and-roadmap.md#ki-18)) | Export CSV |
 | The same resources appear twice | The seed was run more than once | Delete the duplicates |
-| Edits to a resource fail | The list is showing built-in samples after an error | Fix the connection first |
 
 ## Development
 
 | Symptom | Cause | What to do |
 | --- | --- | --- |
-| `galleryManifest.json` always modified | Timestamp on every run | `git checkout -- src/data/galleryManifest.json` |
-| Engine warning on install | Node older than 22 | Upgrade Node |
+| Engine warning on install | Node older than 22.9 | Upgrade Node |
 | Port 3000 in use | Another process | `npm run dev -- --port 3001` |
 | New image in `public/` is not committed | `public/*.png` is ignored | Put it in a subfolder |
-| API returns `simulated-…` IDs | Server started without variables | `node --env-file=.env server/index.mjs` |
-| `animate-in` has no effect | Plugin not installed | Expected today |
+| API returns 503 | Variables missing | Fill in `.env` |

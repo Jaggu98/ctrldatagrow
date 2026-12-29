@@ -10,22 +10,26 @@ import {
   ShieldCheck,
   FileText
 } from 'lucide-react';
-import { EXPERTS_DATA, Expert } from '../data/mockData';
+import { BookingPrefill, DEPARTMENTS, ENGAGEMENT_FORMATS, SESSION_TOPICS, todayIso } from '../data/bookingOptions';
 
 interface PlanCardProps {
-  onSelectExpert: (expert: Expert) => void;
+  onPlanSession: (plan: BookingPrefill) => void;
 }
 
-export const PlanCard: React.FC<PlanCardProps> = ({ onSelectExpert }) => {
-  const [sessionType, setSessionType] = useState('Career & Mentorship Session');
-  const [domain, setDomain] = useState('analytics');
-  const [date, setDate] = useState('15-11-2026');
-  const [collegeDept, setCollegeDept] = useState('Aerospace & Aeronautical Engineering');
+export const PlanCard: React.FC<PlanCardProps> = ({ onPlanSession }) => {
+  const [sessionType, setSessionType] = useState(ENGAGEMENT_FORMATS[0]);
+  const [domain, setDomain] = useState(SESSION_TOPICS[0]);
+  const [date, setDate] = useState('');
+  const [collegeDept, setCollegeDept] = useState(DEPARTMENTS[0]);
 
   const handleBookSession = (e: React.FormEvent) => {
     e.preventDefault();
-    const expert = EXPERTS_DATA.find((exp) => exp.category === domain) || EXPERTS_DATA[0];
-    onSelectExpert(expert);
+    onPlanSession({
+      programType: sessionType,
+      preferredTopic: domain,
+      preferredDate: date,
+      department: collegeDept,
+    });
   };
 
   return (
@@ -97,7 +101,7 @@ export const PlanCard: React.FC<PlanCardProps> = ({ onSelectExpert }) => {
             Plan your campus session
           </h2>
           <p className="text-sm sm:text-base text-[#3D5B7E] mt-2 max-w-xl mx-auto font-normal">
-            Choose your format and domain to instantly match with certified practitioners.
+            Choose a format, subject and date. We will carry them into your booking request.
           </p>
         </div>
 
@@ -110,20 +114,19 @@ export const PlanCard: React.FC<PlanCardProps> = ({ onSelectExpert }) => {
               
               {/* Field 1: Session Format */}
               <div className="lg:col-span-3 flex flex-col">
-                <label className="text-[12px] font-bold text-[#021D41] mb-1.5 flex items-center gap-1.5">
+                <label htmlFor="plan-sessionType" className="text-[12px] font-bold text-[#021D41] mb-1.5 flex items-center gap-1.5">
                   <Layers className="w-3.5 h-3.5 text-[#027B6F]" />
                   <span>Session Format</span>
                 </label>
                 <div className="relative">
-                  <select
+                  <select id="plan-sessionType"
                     value={sessionType}
                     onChange={(e) => setSessionType(e.target.value)}
                     className="w-full bg-[#F0F6FA] border border-[#C6E0E2] hover:border-[#027B6F]/40 rounded-xl px-3.5 py-2.5 text-xs sm:text-[13px] text-[#021D41] font-medium appearance-none focus:outline-none focus:ring-2 focus:ring-[#027B6F]/20 focus:border-[#027B6F] transition-all cursor-pointer pr-8"
                   >
-                    <option value="Career & Mentorship Session">Career &amp; Mentorship Session</option>
-                    <option value="Guest Lecture (90–120 min)">Guest Lecture (90–120 min)</option>
-                    <option value="Hands-on Workshop (Full Day)">Hands-on Workshop (Full Day)</option>
-                    <option value="Industry Keynote / Symposium">Industry Keynote / Symposium</option>
+                    {ENGAGEMENT_FORMATS.map((name) => (
+                      <option key={name} value={name}>{name}</option>
+                    ))}
                   </select>
                   <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
@@ -131,21 +134,19 @@ export const PlanCard: React.FC<PlanCardProps> = ({ onSelectExpert }) => {
 
               {/* Field 2: Subject / Domain in Alphabetical Order */}
               <div className="lg:col-span-3 flex flex-col">
-                <label className="text-[12px] font-bold text-[#021D41] mb-1.5 flex items-center gap-1.5">
+                <label htmlFor="plan-domain" className="text-[12px] font-bold text-[#021D41] mb-1.5 flex items-center gap-1.5">
                   <BookOpen className="w-3.5 h-3.5 text-[#027B6F]" />
                   <span>Subject / Domain</span>
                 </label>
                 <div className="relative">
-                  <select
+                  <select id="plan-domain"
                     value={domain}
                     onChange={(e) => setDomain(e.target.value)}
                     className="w-full bg-[#F0F6FA] border border-[#C6E0E2] hover:border-[#027B6F]/40 rounded-xl px-3.5 py-2.5 text-xs sm:text-[13px] text-[#021D41] font-medium appearance-none focus:outline-none focus:ring-2 focus:ring-[#027B6F]/20 focus:border-[#027B6F] transition-all cursor-pointer pr-8"
                   >
-                    <option value="analytics">Business Analytics &amp; Data-driven Decision Making</option>
-                    <option value="career">Microsoft Excel &amp; Career Growth in Data</option>
-                    <option value="bi">Power BI &amp; Tableau (Business Intelligence)</option>
-                    <option value="python">Python &amp; Azure Databricks</option>
-                    <option value="sql">SQL &amp; MySQL Database Systems</option>
+                    {SESSION_TOPICS.map((name) => (
+                      <option key={name} value={name}>{name}</option>
+                    ))}
                   </select>
                   <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
@@ -153,51 +154,36 @@ export const PlanCard: React.FC<PlanCardProps> = ({ onSelectExpert }) => {
 
               {/* Field 3: Preferred Date */}
               <div className="lg:col-span-2 flex flex-col">
-                <label className="text-[12px] font-bold text-[#021D41] mb-1.5 flex items-center gap-1.5">
+                <label htmlFor="plan-date" className="text-[12px] font-bold text-[#021D41] mb-1.5 flex items-center gap-1.5">
                   <Calendar className="w-3.5 h-3.5 text-[#027B6F]" />
                   <span>Preferred Date</span>
                 </label>
                 <div className="relative">
-                  <input
-                    type="text"
+                  <input id="plan-date"
+                    type="date"
+                    min={todayIso()}
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
-                    className="w-full bg-[#F0F6FA] border border-[#C6E0E2] hover:border-[#027B6F]/40 rounded-xl px-3.5 py-2.5 text-xs sm:text-[13px] text-[#021D41] font-medium focus:outline-none focus:ring-2 focus:ring-[#027B6F]/20 focus:border-[#027B6F] transition-all pr-9"
-                    placeholder="DD-MM-YYYY"
+                    className="w-full bg-[#F0F6FA] border border-[#C6E0E2] hover:border-[#027B6F]/40 rounded-xl px-3.5 py-2.5 text-xs sm:text-[13px] text-[#021D41] font-medium focus:outline-none focus:ring-2 focus:ring-[#027B6F]/20 focus:border-[#027B6F] transition-all"
                   />
-                  <Calendar className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
               </div>
 
               {/* Field 4: Target Department */}
               <div className="lg:col-span-2 flex flex-col">
-                <label className="text-[12px] font-bold text-[#021D41] mb-1.5 flex items-center gap-1.5">
+                <label htmlFor="plan-collegeDept" className="text-[12px] font-bold text-[#021D41] mb-1.5 flex items-center gap-1.5">
                   <Users className="w-3.5 h-3.5 text-[#027B6F]" />
                   <span>Target Department</span>
                 </label>
                 <div className="relative">
-                  <select
+                  <select id="plan-collegeDept"
                     value={collegeDept}
                     onChange={(e) => setCollegeDept(e.target.value)}
                     className="w-full bg-[#F0F6FA] border border-[#C6E0E2] hover:border-[#027B6F]/40 rounded-xl px-3.5 py-2.5 text-xs sm:text-[13px] text-[#021D41] font-medium appearance-none focus:outline-none focus:ring-2 focus:ring-[#027B6F]/20 focus:border-[#027B6F] transition-all cursor-pointer pr-8"
                   >
-                    <option value="Aerospace & Aeronautical Engineering">Aerospace &amp; Aeronautical Engineering</option>
-                    <option value="All Engineering Departments (College-wide)">All Engineering Departments (College-wide)</option>
-                    <option value="Artificial Intelligence & Machine Learning (AI & ML)">Artificial Intelligence &amp; Machine Learning (AI &amp; ML)</option>
-                    <option value="Automobile Engineering">Automobile Engineering</option>
-                    <option value="Biotechnology & Biomedical Engineering">Biotechnology &amp; Biomedical Engineering</option>
-                    <option value="Chemical Engineering">Chemical Engineering</option>
-                    <option value="Civil Engineering (CE)">Civil Engineering (CE)</option>
-                    <option value="Computer Science & Engineering (CSE)">Computer Science &amp; Engineering (CSE)</option>
-                    <option value="Data Science & Engineering">Data Science &amp; Engineering</option>
-                    <option value="Electrical & Electronics Engineering (EEE)">Electrical &amp; Electronics Engineering (EEE)</option>
-                    <option value="Electronics & Communication Engineering (ECE)">Electronics &amp; Communication Engineering (ECE)</option>
-                    <option value="Information Technology (IT)">Information Technology (IT)</option>
-                    <option value="Mechanical Engineering (ME)">Mechanical Engineering (ME)</option>
-                    <option value="Mechatronics Engineering">Mechatronics Engineering</option>
-                    <option value="Metallurgical & Materials Engineering">Metallurgical &amp; Materials Engineering</option>
-                    <option value="Robotics & Automation">Robotics &amp; Automation</option>
-                    <option value="Other">Other Engineering / Specialization</option>
+                    {DEPARTMENTS.map((name) => (
+                      <option key={name} value={name}>{name}</option>
+                    ))}
                   </select>
                   <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>

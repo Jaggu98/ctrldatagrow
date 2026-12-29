@@ -6,11 +6,11 @@ Colleges request sessions, professionals apply to speak, students apply as campu
 
 **Live site:** [ctrldatagrow.in](https://ctrldatagrow.in) · **Documentation:** [docs/](docs/README.md)
 
-> **Before you deploy or rely on this code**, read the [urgent issues](docs/handoff/status-and-roadmap.md#urgent). Campus bookings are currently not saved, and a published admin password must be changed.
+> **Before you deploy this code**, follow [Before you deploy](docs/handoff/status-and-roadmap.md#before-you-deploy). It needs a database migration first, and a password published in this repository's history must be changed.
 
 ## Quick start
 
-Requires Node.js 22 or newer.
+Requires Node.js 22.9 or newer.
 
 ```bash
 npm ci
@@ -23,6 +23,7 @@ Open <http://localhost:3000>. The page runs without a database; to connect one, 
 | --- | --- |
 | `npm run dev` | Development server on port 3000 |
 | `npm run build` | Type-check and build to `dist/` |
+| `npm test` | Run the automated tests |
 | `npm run preview` | Serve the build |
 | `npm run update-gallery` | Regenerate the gallery manifest |
 | `npm run server` | Optional REST API, not used by the website |
@@ -49,6 +50,7 @@ The browser talks directly to Supabase, and row-level security policies decide w
 | [`server/`](server) | Optional Express API |
 | [`scripts/`](scripts) | Gallery generator and admin bootstrap |
 | [`public/`](public) | Images and static files |
+| [`tests/`](tests) | Automated tests |
 | [`docs/`](docs/README.md) | Documentation |
 
 ## Documentation

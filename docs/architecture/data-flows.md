@@ -1,6 +1,6 @@
 # Data flows
 
-What happens from click to database, including where it goes wrong.
+What happens from click to database.
 
 ## Speaker application
 
@@ -14,23 +14,23 @@ sequenceDiagram
   V->>M: Submit form and photo
   M->>S: submitSpeakerApplication
   S->>S: Validate, create SPK reference
-  opt Photo attached
-    S->>ST: Upload to speaker-resumes
-    alt Upload accepted
-      ST-->>S: Public URL
-    else Upload rejected
-      S->>S: Shrink to a data URL
-    end
+  S->>ST: Upload to speaker-photos
+  alt Upload accepted
+    ST-->>S: Public URL
+  else Upload rejected
+    S->>S: Shrink to a data URL
   end
-  loop Up to 3 attempts
-    S->>DB: INSERT without RETURNING
+  S->>DB: INSERT without RETURNING
+  alt Saved
+    DB-->>S: OK
+    M-->>V: Confirmation and reference
+  else Refused or unreachable
+    DB-->>S: Error
+    M-->>V: Error, form keeps its text
   end
-  DB-->>S: OK
-  S-->>M: Reference ID
-  M-->>V: Confirmation and WhatsApp options
 ```
 
-When the upload fails, the whole image is stored as text in **both** `photo_url` and `resume_url`. Nobody is told, and list queries become heavy because they select every column.
+If the upload fails, a compressed copy of the image is stored as text in `photo_url`, so the application is not lost. Many such rows would slow the admin list; check the bucket if you see them.
 
 ## Ambassador application
 
@@ -38,27 +38,9 @@ The same path without a photo or WhatsApp step: `CampusAmbassadorModal` → `sub
 
 ## Campus booking
 
-```mermaid
-sequenceDiagram
-  actor V as College
-  participant M as PartnerModal
-  participant S as campusBookingService
-  participant DB as campus_bookings table
-  V->>M: Submit form
-  M->>S: submitCampusBooking
-  S->>DB: INSERT with RETURNING, as anon
-  DB-->>S: 42501, violates row-level security
-  S->>S: Log a console warning
-  S-->>M: success true, reference CB-…
-  M-->>V: "Recorded in the database"
-  Note over DB: No row was saved
-```
+`PartnerModal` → `submitCampusBooking` → `campus_bookings`. It saves the same way as the speaker form, without a photo: the college sees a `CB-` reference only when the row is stored.
 
-This is [KI-01](../handoff/status-and-roadmap.md#ki-01). The only surviving trace is the WhatsApp message, if the visitor chooses to send it, and that goes to a placeholder number ([KI-04](../handoff/status-and-roadmap.md#ki-04)).
-
-### Opening the form
-
-`TwelveWays`, `PlanCard` and the hackathon section pass a format or an expert, but the form ignores them ([KI-08](../handoff/status-and-roadmap.md#ki-08)). The chosen expert appears in a banner and is never part of the saved record.
+`PlanCard`, `TwelveWays` and the hackathon section pass what the visitor chose as a `prefill`, which the form applies when it opens. The lists come from [`bookingOptions.ts`](../../src/data/bookingOptions.ts).
 
 ## Learning resources
 
@@ -70,15 +52,15 @@ flowchart LR
   C -->|Error or empty| B
   D --> E[Open a resource]
   E --> F{link_url set<br/>and not '#'?}
-  F -->|Yes| G[Open link in a new tab]
-  F -->|No| H[Button closes the overlay]
+  F -->|Yes, and free| G[Open link in a new tab]
+  F -->|No, or priced| H[Show coming soon]
 ```
 
-Every seeded and built-in resource has the link `#`, so "Read / Download Now" delivers nothing until an admin adds a real URL. Price does not block access ([KI-10](../handoff/status-and-roadmap.md#ki-10)).
+Every seeded and built-in resource has the link `#`, so the page shows "coming soon" until an admin adds a real URL. Priced items also show "coming soon" ([KI-10](../handoff/status-and-roadmap.md#ki-10)).
 
 ## Hackathon inquiry
 
-The form's submit handler sets a flag and shows "Inquiry Submitted Successfully!". No request is made and nothing is stored ([KI-05](../handoff/status-and-roadmap.md#ki-05)).
+`HackathonSponsorship` → `submitHackathonInquiry` → `hackathon_inquiries`. College and sponsor inquiries share the table and differ by `inquiry_type`.
 
 ## Admin review
 
@@ -93,16 +75,18 @@ sequenceDiagram
   A->>D: Email and password
   D->>AU: signInWithPassword
   AU-->>D: Session, kept in local storage
+  D->>DB: Is this account an admin?
   D->>DB: Select rows for the active tab
   DB->>DB: is_admin check on each policy
   DB-->>D: Rows, or none if not an admin
   A->>D: Approve
-  D->>DB: UPDATE status
+  D->>DB: UPDATE status, reviewer and time
+  DB-->>D: Changed row, or none if refused
   A->>D: Send WhatsApp
   D-->>A: WhatsApp opens with a draft
 ```
 
-Approving does not notify the applicant. The WhatsApp button is separate and is available at any status, so an "approved" message can be sent for a rejected application.
+Approving does not notify the applicant. The WhatsApp button is separate, and its draft matches the current status.
 
 ## Gallery
 

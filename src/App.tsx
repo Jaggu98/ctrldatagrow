@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { PlanCard } from './components/PlanCard';
@@ -17,8 +17,13 @@ import { Footer } from './components/Footer';
 import { PartnerModal } from './components/PartnerModal';
 import { SpeakerApplicationModal } from './components/SpeakerApplicationModal';
 import { CampusAmbassadorModal } from './components/CampusAmbassadorModal';
-import { AdminDashboard } from './components/admin/AdminDashboard';
 import { Expert } from './data/mockData';
+import { BookingPrefill } from './data/bookingOptions';
+
+// The admin portal is downloaded only when somebody opens it.
+const AdminDashboard = lazy(() =>
+  import('./components/admin/AdminDashboard').then((module) => ({ default: module.AdminDashboard }))
+);
 
 export function App() {
   const [isPartnerModalOpen, setIsPartnerModalOpen] = useState(false);
@@ -26,7 +31,7 @@ export function App() {
   const [isAmbassadorModalOpen, setIsAmbassadorModalOpen] = useState(false);
   const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
   const [selectedExpert, setSelectedExpert] = useState<Expert | null>(null);
-  const [selectedFormat, setSelectedFormat] = useState<string | undefined>(undefined);
+  const [bookingPrefill, setBookingPrefill] = useState<BookingPrefill | undefined>(undefined);
 
   useEffect(() => {
     const syncRouteWithModals = () => {
@@ -72,9 +77,9 @@ export function App() {
     };
   }, []);
 
-  const handleOpenPartnerModal = (expert?: Expert | null, format?: string) => {
+  const handleOpenPartnerModal = (expert?: Expert | null, prefill?: BookingPrefill) => {
     setSelectedExpert(expert || null);
-    setSelectedFormat(format || undefined);
+    setBookingPrefill(prefill);
     setIsPartnerModalOpen(true);
   };
 
@@ -99,15 +104,13 @@ export function App() {
   };
 
   const handleSelectFormat = (formatName: string) => {
-    setSelectedFormat(formatName);
-    setSelectedExpert(null);
-    setIsPartnerModalOpen(true);
+    handleOpenPartnerModal(null, { programType: formatName });
   };
 
-  const handleExploreExperts = () => {
-    const el = document.getElementById('experts');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
+  const handleCloseAdmin = () => {
+    setIsAdminModalOpen(false);
+    if (window.location.pathname.toLowerCase() === '/admin' || window.location.hash.toLowerCase() === '#admin') {
+      window.history.pushState(null, '', '/');
     }
   };
 
@@ -124,13 +127,12 @@ export function App() {
         {/* 2. Hero Section with Embedded Marquee */}
         <Hero
           onOpenPartnerModal={() => handleOpenPartnerModal()}
-          onExploreExperts={handleExploreExperts}
           onOpenSpeakerModal={handleOpenSpeakerModal}
         />
 
         {/* 3. Campus Session Planning Card */}
         <PlanCard
-          onSelectExpert={(expert) => handleOpenPartnerModal(expert)}
+          onPlanSession={(plan) => handleOpenPartnerModal(null, plan)}
         />
 
         {/* 4. Statistics Strip (50/50 Section Boundary Overlap) */}
@@ -173,7 +175,7 @@ export function App() {
 
         {/* 12. Hackathon Co-Sponsorship & Corporate Talent Acquisition */}
         <HackathonSponsorship
-          onRequestSponsorship={() => handleOpenPartnerModal(null, 'Hackathon Mentorship & Jury')}
+          onRequestSponsorship={() => handleOpenPartnerModal(null, { programType: 'Hackathon Mentorship & Project Evaluation' })}
         />
 
         {/* 13. Creating Meaningful Campus Experiences */}
@@ -209,12 +211,12 @@ export function App() {
         onOpenAmbassadorModal={handleOpenAmbassadorModal}
       />
 
-      {/* Global Interactive Partner Modal (Brand Slide 12: Campus Booking Form · 15 Fields) */}
+      {/* Global Interactive Partner Modal (Brand Slide 12: Campus Booking Form) */}
       <PartnerModal
         isOpen={isPartnerModalOpen}
         onClose={() => setIsPartnerModalOpen(false)}
         preselectedExpert={selectedExpert}
-        initialFormat={selectedFormat}
+        prefill={bookingPrefill}
       />
 
       {/* Brand Slide 3: Weekend Resource Person Application Modal (with mandatory LinkedIn verification notice) */}
@@ -230,10 +232,11 @@ export function App() {
       />
 
       {/* Authorized Admin Portal */}
-      <AdminDashboard
-        isOpen={isAdminModalOpen}
-        onClose={() => setIsAdminModalOpen(false)}
-      />
+      {isAdminModalOpen && (
+        <Suspense fallback={null}>
+          <AdminDashboard onClose={handleCloseAdmin} />
+        </Suspense>
+      )}
     </div>
   );
 }

@@ -1,7 +1,14 @@
 import { supabase } from '../lib/supabase';
 import { ResourceItem, ResourceItemInsert } from '../types/database';
+import { confirmChanged, MutationResult } from '../lib/adminRecords';
 
-// Default starter resources & books if remote table is not yet seeded
+/** The link to open, or null while a resource is priced (no payment exists) or has no file yet. */
+export const getResourceLink = (resource: Pick<ResourceItem, 'price' | 'link_url'>): string | null => {
+  const link = resource.link_url?.trim() || '';
+  return resource.price === 0 && /^https?:\/\//i.test(link) ? link : null;
+};
+
+// Starter list shown while the resources table is empty or unreachable
 export const DEFAULT_RESOURCES: ResourceItem[] = [
   {
     id: 'default-book-1',
@@ -71,7 +78,7 @@ export const DEFAULT_RESOURCES: ResourceItem[] = [
     price: 0,
     link_text: 'Read Book',
     link_url: '#',
-    cover_image_url: 'https://images.unsplash.com/photo-1532012164546-f432f2e3777a?auto=format&fit=crop&w=600&q=80',
+    cover_image_url: '/images/engagement-mentorship.jpg',
     author: 'Vikram Malhotra & CDG Experts',
     tag: 'Career Growth',
     content_preview: 'Essential reading for college seniors and entry-level analysts moving into tech consulting and data strategy roles.',
@@ -131,12 +138,11 @@ export const fetchAdminResources = async (): Promise<{ resources: ResourceItem[]
       .order('created_at', { ascending: false });
 
     if (error) {
-      console.warn('Error fetching admin resources, using defaults:', error.message);
-      return { resources: DEFAULT_RESOURCES };
+      return { resources: [], error: error.message };
     }
-    return { resources: (data as ResourceItem[]) || DEFAULT_RESOURCES };
+    return { resources: (data as ResourceItem[]) || [] };
   } catch (err: any) {
-    return { resources: DEFAULT_RESOURCES, error: err.message };
+    return { resources: [], error: err.message };
   }
 };
 
@@ -168,40 +174,17 @@ export const createResource = async (
 export const updateResource = async (
   id: string,
   updates: Partial<ResourceItemInsert>
-): Promise<{ success: boolean; error?: string }> => {
-  try {
-    const { error } = await supabase
+): Promise<MutationResult> =>
+  confirmChanged(
+    await supabase
       .from('resources')
-      .update({
-        ...updates,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', id);
-
-    if (error) {
-      return { success: false, error: error.message };
-    }
-    return { success: true };
-  } catch (err: any) {
-    return { success: false, error: err.message };
-  }
-};
+      .update({ ...updates, updated_at: new Date().toISOString() })
+      .eq('id', id)
+      .select('id')
+  );
 
 /**
  * Delete a Resource (Admin)
  */
-export const deleteResource = async (id: string): Promise<{ success: boolean; error?: string }> => {
-  try {
-    const { error } = await supabase
-      .from('resources')
-      .delete()
-      .eq('id', id);
-
-    if (error) {
-      return { success: false, error: error.message };
-    }
-    return { success: true };
-  } catch (err: any) {
-    return { success: false, error: err.message };
-  }
-};
+export const deleteResource = async (id: string): Promise<MutationResult> =>
+  confirmChanged(await supabase.from('resources').delete().eq('id', id).select('id'));

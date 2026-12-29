@@ -34,7 +34,7 @@ flowchart LR
 | Database schema | [`supabase/`](../../supabase) | Applied by hand in the Supabase SQL editor |
 | REST API | [`server/index.mjs`](../../server/index.mjs) | Optional Node process |
 | Gallery generator | [`scripts/generate-gallery.mjs`](../../scripts/generate-gallery.mjs) | Before `dev` and `build`, and inside Vite |
-| Admin bootstrap | [`scripts/setup-admin.mjs`](../../scripts/setup-admin.mjs) | Developer machine, by hand. Read [KI-02](../handoff/status-and-roadmap.md#ki-02) first |
+| Admin bootstrap | [`scripts/setup-admin.mjs`](../../scripts/setup-admin.mjs) | Developer machine, by hand |
 
 ## Repository layout
 
@@ -50,17 +50,18 @@ flowchart LR
 │   └── _redirects          SPA fallback for Netlify-style hosts (Vercel ignores it)
 ├── scripts/                Gallery generator, admin bootstrap
 ├── server/index.mjs        Optional Express API
+├── tests/                  Automated tests
 ├── src/
 │   ├── App.tsx             Page composition, overlay state, URL handling
 │   ├── components/         Page sections and forms
 │   │   └── admin/          Admin portal
 │   ├── data/               Hard-coded content, generated gallery manifest
-│   ├── lib/supabase.ts     Shared client
-│   ├── services/           Database access, validation, CSV, WhatsApp text
+│   ├── lib/                Shared client, saving, admin records, CSV, dialogs
+│   ├── services/           Database access and validation per form, WhatsApp text
 │   └── types/database.ts   Hand-written row types
 └── supabase/
     ├── full_schema.sql     Everything in one script
-    └── migrations/         The same schema in three dated steps (with differences)
+    └── migrations/         Dated changes for existing projects
 ```
 
 `powershell.cmd` at the root forwards to Windows PowerShell; nothing in the project calls it.
@@ -73,11 +74,12 @@ flowchart LR
 | `@supabase/supabase-js` | 2.118.0 | Database, auth, storage. Declares Node 22 or newer |
 | `lucide-react` | 0.468.0 | Icons |
 | `express`, `cors` | 5.3.0, 2.8.6 | Optional API only; not in the browser bundle |
-| `vite` | 6.4.4 | Development server and build. See [KI-20](../handoff/status-and-roadmap.md#ki-20) |
+| `vite` | 6.4.6 | Development server and build |
+| `vitest`, `@electric-sql/pglite` | 5.1, 0.3 | Tests only |
 | `typescript` | 5.6.3 | Type checking |
 | `tailwindcss` | 3.4.19 | Styling |
 
-There is no router, state library, form library, test runner or linter.
+There is no router, state library, form library or linter.
 
 ## Trust boundaries
 

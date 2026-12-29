@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
 import { ARTICLES_DATA, Article } from '../data/mockData';
+import { pressable } from '../lib/pressable';
+import { useDialog } from '../lib/useDialog';
 import { ArrowRight, Clock, X } from 'lucide-react';
 
 export const Insights: React.FC = () => {
   const [selectedArticle, setSelectedArticle] = useState<Article | null>(null);
+  const dialog = useDialog(selectedArticle !== null, () => setSelectedArticle(null), selectedArticle?.title ?? 'Article');
 
   return (
     <section id="insights" className="bg-[#E5F2F2] py-16 md:py-24 border-b border-[#C6E0E2]">
@@ -37,7 +40,7 @@ export const Insights: React.FC = () => {
           {ARTICLES_DATA.map((article) => (
             <div
               key={article.id}
-              onClick={() => setSelectedArticle(article)}
+              {...pressable(() => setSelectedArticle(article), `Read ${article.title}`)}
               className="bg-white rounded-2xl overflow-hidden border border-[#A8D3D4] shadow-sm hover:shadow-md hover:border-[#027B6F] transition-all duration-200 flex flex-col justify-between cursor-pointer group"
             >
               <div className="relative h-48 overflow-hidden bg-slate-100">
@@ -80,7 +83,7 @@ export const Insights: React.FC = () => {
       {/* Article Detail Modal */}
       {selectedArticle && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-2xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-[#C6E0E2] max-h-[90vh] overflow-y-auto">
+          <div {...dialog} className="bg-white rounded-2xl max-w-2xl w-full outline-none p-6 sm:p-8 shadow-2xl border border-[#C6E0E2] max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-[#E5F2F2]">
               <span className="text-xs font-bold text-[#027B6F] uppercase tracking-wider">
                 {selectedArticle.category} • {selectedArticle.date}
@@ -88,6 +91,7 @@ export const Insights: React.FC = () => {
               <button
                 onClick={() => setSelectedArticle(null)}
                 className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100"
+                aria-label="Close article"
               >
                 <X className="w-5 h-5" />
               </button>

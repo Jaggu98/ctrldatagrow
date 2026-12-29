@@ -1,5 +1,11 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { Speaker, ApplicationStatus, SubmissionResponse } from '../types/database';
+import { createReferenceId, countPhoneDigits, EMAIL_PATTERN, insertSubmission, isLinkedInUrl } from '../lib/submission';
+import { listRecords, MutationResult, RecordFilterOptions, reviewRecord } from '../lib/adminRecords';
+import { toCsv } from '../lib/csv';
+
+export const SPEAKER_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+export const SPEAKER_PHOTO_MAX_BYTES = 5 * 1024 * 1024;
 
 export interface SpeakerFormInput {
   fullName: string;
@@ -14,16 +20,7 @@ export interface SpeakerFormInput {
   speakingExperience?: string;
   feeRange?: string;
   agreeVerify: boolean;
-  resumeUrl?: string;
-  photoUrl?: string;
   photoFile?: File | null;
-}
-
-export interface SpeakerFilterOptions {
-  status?: ApplicationStatus | 'all';
-  searchQuery?: string;
-  limit?: number;
-  offset?: number;
 }
 
 /**
@@ -34,13 +31,11 @@ export const validateSpeakerInput = (input: SpeakerFormInput): { isValid: boolea
     return { isValid: false, error: 'Please enter your full name.' };
   }
 
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!input.email || !emailRegex.test(input.email.trim())) {
+  if (!EMAIL_PATTERN.test(input.email.trim())) {
     return { isValid: false, error: 'Please enter a valid email address.' };
   }
 
-  const cleanPhone = input.phone.replace(/[\s\-\(\)\+]/g, '');
-  if (!input.phone || cleanPhone.length < 8) {
+  if (countPhoneDigits(input.phone) < 8) {
     return { isValid: false, error: 'Please enter a valid phone/WhatsApp number.' };
   }
 
@@ -52,12 +47,19 @@ export const validateSpeakerInput = (input: SpeakerFormInput): { isValid: boolea
     return { isValid: false, error: 'Please enter your company or organization name.' };
   }
 
-  if (!input.linkedinUrl || !input.linkedinUrl.includes('linkedin.com')) {
+  if (!isLinkedInUrl(input.linkedinUrl)) {
     return { isValid: false, error: 'Please enter a valid LinkedIn profile URL (mandatory for verification).' };
   }
 
   if (!input.topics || input.topics.trim().length < 3) {
     return { isValid: false, error: 'Please enter your key topics or domains of expertise.' };
+  }
+
+  if (!input.photoFile) {
+    return { isValid: false, error: 'Please attach your profile photo.' };
+  }
+  if (!SPEAKER_PHOTO_TYPES.includes(input.photoFile.type) || input.photoFile.size > SPEAKER_PHOTO_MAX_BYTES) {
+    return { isValid: false, error: 'Please attach a JPG, PNG or WebP photo of up to 5 MB.' };
   }
 
   return { isValid: true };
@@ -106,45 +108,28 @@ export const compressImageToDataUrl = (file: File, maxDim = 800, quality = 0.85)
 };
 
 /**
- * Upload speaker profile picture to Supabase Storage bucket ('speaker-resumes' or 'speaker-photos')
+ * Upload a speaker photo to the public, image-only 'speaker-photos' bucket.
+ * Returns null when storage is unavailable so the caller can fall back.
  */
-export const uploadSpeakerPhoto = async (
-  file: File,
-  referenceId: string
-): Promise<string | null> => {
+export const uploadSpeakerPhoto = async (file: File, referenceId: string): Promise<string | null> => {
   try {
     if (!isSupabaseConfigured()) return null;
-    
-    const fileExt = file.name.split('.').pop() || 'jpg';
-    const filePath = `speakers/${referenceId}-${Date.now()}.${fileExt}`;
-    
-    const { error: uploadError } = await supabase.storage
-      .from('speaker-resumes')
-      .upload(filePath, file, {
-        cacheControl: '3600',
-        upsert: true,
-      });
 
-    if (uploadError) {
-      console.warn('Storage upload error, using fallback:', uploadError.message);
+    const extension = { 'image/png': 'png', 'image/webp': 'webp' }[file.type] ?? 'jpg';
+    const filePath = `speakers/${referenceId}-${crypto.randomUUID()}.${extension}`;
+    const { error } = await supabase.storage
+      .from('speaker-photos')
+      .upload(filePath, file, { cacheControl: '3600', contentType: file.type });
+
+    if (error) {
+      console.warn('Photo upload failed, storing a compressed copy with the application:', error.message);
       return null;
     }
-
-    const { data } = supabase.storage.from('speaker-resumes').getPublicUrl(filePath);
-    return data?.publicUrl || filePath;
+    return supabase.storage.from('speaker-photos').getPublicUrl(filePath).data.publicUrl;
   } catch (err) {
-    console.warn('Error uploading photo to Supabase storage:', err);
+    console.warn('Photo upload failed:', err);
     return null;
   }
-};
-
-/**
- * Generate a unique client-side registration ID (SPK-YYYYMMDD-XXXXXX)
- */
-export const generateSpeakerReferenceId = (): string => {
-  const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-  const randomStr = Math.random().toString(36).substring(2, 8).toUpperCase();
-  return `SPK-${dateStr}-${randomStr}`;
 };
 
 /**
@@ -153,41 +138,26 @@ export const generateSpeakerReferenceId = (): string => {
 export const submitSpeakerApplication = async (
   input: SpeakerFormInput
 ): Promise<SubmissionResponse<Speaker>> => {
-  // 1. Validate fields
   const validation = validateSpeakerInput(input);
   if (!validation.isValid) {
     return { success: false, error: validation.error };
   }
 
-  // 2. Check Supabase config
-  if (!isSupabaseConfigured()) {
-    return {
-      success: false,
-      error: 'Supabase is not configured. Please add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to your environment variables (e.g. in Vercel Project Settings).',
-    };
-  }
+  const generatedRef = createReferenceId('SPK');
 
-  const generatedRef = generateSpeakerReferenceId();
-
-  // Process profile image attachment
-  let finalPhotoUrl = input.photoUrl || null;
-  if (input.photoFile) {
-    try {
-      // 1. Try uploading directly to Supabase storage
-      const uploadedUrl = await uploadSpeakerPhoto(input.photoFile, generatedRef);
-      if (uploadedUrl) {
-        finalPhotoUrl = uploadedUrl;
-      } else {
-        // 2. Fallback to optimized compressed data URL so the photo is never lost
-        finalPhotoUrl = await compressImageToDataUrl(input.photoFile, 600, 0.85);
+  let photoUrl: string | null = null;
+  if (input.photoFile && isSupabaseConfigured()) {
+    photoUrl = await uploadSpeakerPhoto(input.photoFile, generatedRef);
+    if (!photoUrl) {
+      try {
+        photoUrl = await compressImageToDataUrl(input.photoFile, 600, 0.85);
+      } catch {
+        return { success: false, error: 'We could not read that photo. Please attach a different one.' };
       }
-    } catch (photoErr) {
-      console.warn('Photo processing warning:', photoErr);
-      finalPhotoUrl = input.photoUrl || null;
     }
   }
 
-  const record: any = {
+  const record = {
     registration_id: generatedRef,
     full_name: input.fullName.trim(),
     email: input.email.trim().toLowerCase(),
@@ -201,176 +171,49 @@ export const submitSpeakerApplication = async (
     speaking_experience: input.speakingExperience?.trim() || null,
     fee_range: input.feeRange?.trim() || null,
     agree_verify: input.agreeVerify,
-    resume_url: finalPhotoUrl || input.resumeUrl || null,
-    photo_url: finalPhotoUrl || null,
+    photo_url: photoUrl,
     status: 'pending',
   };
 
-  // 3. Execution with exponential backoff retry (up to 2 retries)
-  let attempts = 0;
-  const maxAttempts = 2;
-  let lastError: any = null;
-
-  while (attempts <= maxAttempts) {
-    try {
-      let { error } = await supabase
-        .from('speakers')
-        .insert([record]);
-
-      // If remote table schema doesn't have the photo_url column yet, retry gracefully with resume_url
-      if (error && (error.message?.includes('photo_url') || error.details?.includes('photo_url') || error.code === 'PGRST204')) {
-        const fallbackRecord = { ...record };
-        delete fallbackRecord.photo_url;
-        const retryResult = await supabase.from('speakers').insert([fallbackRecord]);
-        error = retryResult.error;
-      }
-
-      if (error) {
-        throw error;
-      }
-
-      return {
-        success: true,
-        referenceId: generatedRef,
-      };
-    } catch (err: any) {
-      lastError = err;
-      attempts++;
-      if (attempts <= maxAttempts) {
-        // Exponential backoff delay: 400ms, then 800ms
-        await new Promise((resolve) => setTimeout(resolve, attempts * 400));
-      }
-    }
-  }
-
-  // Format user-friendly error message
-  const errorMsg =
-    lastError?.message ||
-    lastError?.error_description ||
-    'Network error: Failed to submit speaker application. Please check your internet connection and try again.';
-
-  return {
-    success: false,
-    error: errorMsg,
-  };
+  // Databases created before the photo_url column existed keep the photo in resume_url.
+  return insertSubmission<Speaker>('speakers', record, generatedRef, (current, error) => {
+    const missingColumn = error.code === 'PGRST204' && String(error.message).includes('photo_url');
+    if (!missingColumn || !('photo_url' in current)) return null;
+    const { photo_url, ...rest } = current;
+    return { ...rest, resume_url: photo_url };
+  });
 };
 
 /**
  * Administrative: Fetch speaker applications with filtering and pagination
  */
-export const fetchSpeakers = async (
-  options: SpeakerFilterOptions = {}
-): Promise<{ speakers: Speaker[]; totalCount: number; error?: string }> => {
-  try {
-    let query = supabase.from('speakers').select('*', { count: 'exact' });
-
-    if (options.status && options.status !== 'all') {
-      query = query.eq('status', options.status);
-    }
-
-    if (options.searchQuery && options.searchQuery.trim().length > 0) {
-      const q = `%${options.searchQuery.trim()}%`;
-      query = query.or(
-        `full_name.ilike.${q},email.ilike.${q},company.ilike.${q},designation.ilike.${q},topics.ilike.${q},registration_id.ilike.${q}`
-      );
-    }
-
-    query = query.order('created_at', { ascending: false });
-
-    if (typeof options.limit === 'number') {
-      const offset = options.offset || 0;
-      query = query.range(offset, offset + options.limit - 1);
-    }
-
-    const { data, error, count } = await query;
-
-    if (error) throw error;
-
-    return {
-      speakers: (data as Speaker[]) || [],
-      totalCount: count || 0,
-    };
-  } catch (err: any) {
-    return {
-      speakers: [],
-      totalCount: 0,
-      error: err?.message || 'Failed to fetch speaker applications.',
-    };
-  }
-};
+export const fetchSpeakers = (options: RecordFilterOptions = {}) =>
+  listRecords<Speaker>(
+    'speakers',
+    ['full_name', 'email', 'company', 'designation', 'topics', 'registration_id'],
+    options
+  );
 
 /**
- * Administrative: Update speaker status (e.g., pending -> approved / rejected)
+ * Administrative: Update a speaker application's status or internal notes
  */
-export const updateSpeakerStatus = async (
+export const updateSpeaker = (
   id: string,
-  status: ApplicationStatus,
-  internalNotes?: string
-): Promise<{ success: boolean; error?: string }> => {
-  try {
-    const updatePayload: any = {
-      status,
-      updated_at: new Date().toISOString(),
-    };
-
-    if (typeof internalNotes === 'string') {
-      updatePayload.internal_notes = internalNotes;
-    }
-
-    const { error } = await supabase
-      .from('speakers')
-      .update(updatePayload)
-      .eq('id', id);
-
-    if (error) throw error;
-    return { success: true };
-  } catch (err: any) {
-    return {
-      success: false,
-      error: err?.message || 'Failed to update application status.',
-    };
-  }
-};
+  changes: { status?: ApplicationStatus; internalNotes?: string }
+): Promise<MutationResult> => reviewRecord('speakers', id, changes);
 
 /**
- * Export speaker records to formatted CSV string
+ * Export speaker records to a CSV string
  */
-export const exportSpeakersToCsv = (speakers: Speaker[]): string => {
-  const headers = [
-    'Registration ID',
-    'Full Name',
-    'Email',
-    'Phone',
-    'Designation',
-    'Company',
-    'Preferred Mode',
-    'LinkedIn URL',
-    'Portfolio URL',
-    'Topics',
-    'Speaking Experience',
-    'Fee Range',
-    'Photo Attached',
-    'Status',
-    'Submitted At',
-  ];
-
-  const rows = speakers.map((s) => [
-    `"${s.registration_id || ''}"`,
-    `"${(s.full_name || '').replace(/"/g, '""')}"`,
-    `"${s.email || ''}"`,
-    `"${s.phone || ''}"`,
-    `"${(s.designation || '').replace(/"/g, '""')}"`,
-    `"${(s.company || '').replace(/"/g, '""')}"`,
-    `"${(s.preferred_mode || '').replace(/"/g, '""')}"`,
-    `"${s.linkedin_url || ''}"`,
-    `"${s.portfolio_url || ''}"`,
-    `"${(s.topics || '').replace(/"/g, '""')}"`,
-    `"${(s.speaking_experience || '').replace(/"/g, '""')}"`,
-    `"${(s.fee_range || '').replace(/"/g, '""')}"`,
-    `"${(s.photo_url || s.resume_url) ? 'Yes' : 'No'}"`,
-    `"${s.status || ''}"`,
-    `"${new Date(s.created_at).toLocaleString()}"`,
-  ]);
-
-  return [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
-};
+export const exportSpeakersToCsv = (speakers: Speaker[]): string =>
+  toCsv(
+    [
+      'Registration ID', 'Full Name', 'Email', 'Phone', 'Designation', 'Company', 'Preferred Mode', 'LinkedIn URL',
+      'Portfolio URL', 'Topics', 'Speaking Experience', 'Fee Range', 'Photo Attached', 'Status', 'Internal Notes', 'Submitted At',
+    ],
+    speakers.map((s) => [
+      s.registration_id, s.full_name, s.email, s.phone, s.designation, s.company, s.preferred_mode, s.linkedin_url,
+      s.portfolio_url, s.topics, s.speaking_experience, s.fee_range, s.photo_url || s.resume_url ? 'Yes' : 'No',
+      s.status, s.internal_notes, new Date(s.created_at).toLocaleString(),
+    ])
+  );
