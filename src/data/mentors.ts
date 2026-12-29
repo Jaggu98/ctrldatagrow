@@ -1,3 +1,13 @@
+/** An achievement worn beside the portrait, like a conference award ribbon. */
+export interface MentorRibbon {
+  value: string;
+  label: string;
+  /** Where a visitor can check it. */
+  href: string;
+  /** Satin colour. The first ribbon is always gold. */
+  colour: string;
+}
+
 export interface MentorCard {
   id: string;
   /** Arched cards use a rounded-top portrait frame. */
@@ -13,21 +23,50 @@ export interface MentorCard {
   tags: string[];
   /** Path to a portrait in public/. The monogram shows until there is one. */
   photo?: string;
+  ribbons?: MentorRibbon[];
 }
 
-// Placeholder slots. No names or credentials are invented: replace each entry
-// with a confirmed mentor and add `photo` when the portrait is ready.
+// Entries without a `photo` are placeholder slots. No names or credentials are
+// invented: replace each one with a confirmed mentor and their portrait.
 export const MENTORS: MentorCard[] = [
   {
     id: 'CDG-M01',
     arched: false,
     tone: 'var(--mint)',
     lanyard: 'var(--teal)',
-    kind: 'Systems',
-    monogram: 'DS',
-    name: 'Mentor Profile 01',
-    role: 'Distributed Systems · [Bio pending]',
-    tags: ['Architecture', 'Labs'],
+    kind: 'Founder',
+    monogram: 'JP',
+    name: 'Jagadeesh Pondara',
+    role: 'Founder & CEO',
+    tags: ['Mentorship', 'Student guidance'],
+    photo: '/images/mentors/jagadeesh-pondara.webp',
+    // The same figures appear in FounderVision.tsx. Change both together.
+    ribbons: [
+      {
+        value: 'Top 4',
+        label: 'globally, Topmate 2026',
+        href: 'https://topmate.io/pondara_jagadeesh',
+        colour: '#e6bd55',
+      },
+      {
+        value: '20,000+',
+        label: 'LinkedIn followers',
+        href: 'https://www.linkedin.com/in/pondara-jagadeesh/',
+        colour: '#1d5f92',
+      },
+      {
+        value: '4.6M',
+        label: 'Quora views',
+        href: 'https://www.quora.com/profile/Pondara-Jagadeesh',
+        colour: '#a3453d',
+      },
+      {
+        value: '6+ years',
+        label: 'of experience',
+        href: 'https://www.linkedin.com/in/pondara-jagadeesh/',
+        colour: '#1c6a60',
+      },
+    ],
   },
   {
     id: 'CDG-M02',
@@ -35,10 +74,11 @@ export const MENTORS: MentorCard[] = [
     tone: 'var(--sky)',
     lanyard: '#5a5f9e',
     kind: 'Agentic AI',
-    monogram: 'AI',
-    name: 'Mentor Profile 02',
-    role: 'AI & Agentic Workflows · [Bio pending]',
+    monogram: 'SP',
+    name: 'Solige Pullaiah',
+    role: 'AI Engineer & Mentor',
     tags: ['AI Systems', 'Talks'],
+    photo: '/images/mentors/solige-pullaiah.webp',
   },
   {
     id: 'CDG-M03',

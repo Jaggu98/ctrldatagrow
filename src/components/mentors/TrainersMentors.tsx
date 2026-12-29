@@ -1,5 +1,5 @@
 import React, { type CSSProperties, useRef } from 'react';
-import { MENTORS, type MentorCard } from '../../data/mentors';
+import { MENTORS, type MentorCard, type MentorRibbon } from '../../data/mentors';
 import { useBadgeMotion } from '../../lib/useBadgeMotion';
 import { MentorDomainWatermark } from './MentorDomainWatermark';
 import { MentorRope } from './MentorRope';
@@ -33,6 +33,23 @@ const OrgMark: React.FC = () => (
   </svg>
 );
 
+const Ribbons: React.FC<{ name: string; ribbons: MentorRibbon[] }> = ({ name, ribbons }) => (
+  <ul className="ribbons" aria-label={`Achievements of ${name}`}>
+    {ribbons.map((ribbon, i) => (
+      <li
+        key={ribbon.value}
+        className="ribbon"
+        style={{ '--satin': ribbon.colour, '--i': i, zIndex: ribbons.length - i } as CSSProperties}
+      >
+        <a href={ribbon.href} target="_blank" rel="noopener noreferrer">
+          <strong>{ribbon.value}</strong> <span>{ribbon.label}</span>
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+);
+
 const Badge: React.FC<{ mentor: MentorCard }> = ({ mentor }) => (
   <li
     className={mentor.arched ? 'badge badge--arched' : 'badge'}
@@ -48,29 +65,32 @@ const Badge: React.FC<{ mentor: MentorCard }> = ({ mentor }) => (
           </span>
           <span className="badge__kind">{mentor.kind}</span>
         </div>
-        <figure className="badge__photo">
-          {mentor.photo ? (
-            <img src={mentor.photo} alt={mentor.name} loading="lazy" />
-          ) : (
-            <div className="monogram">
-              <MentorDomainWatermark id={mentor.id} />
-              <span className="monogram__circle" aria-hidden="true">{mentor.monogram}</span>
-              <span className="monogram__hint">Photo pending</span>
-            </div>
-          )}
-          <span className="badge__holo" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <path
-                d="M5 12.5l4.5 4.5L19 7.5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </span>
-        </figure>
+        <div className={mentor.ribbons ? 'badge__media badge__media--ribbons' : 'badge__media'}>
+          <figure className="badge__photo">
+            {mentor.photo ? (
+              <img src={mentor.photo} alt={`Portrait of ${mentor.name}`} loading="lazy" />
+            ) : (
+              <div className="monogram">
+                <MentorDomainWatermark id={mentor.id} />
+                <span className="monogram__circle" aria-hidden="true">{mentor.monogram}</span>
+                <span className="monogram__hint">Photo pending</span>
+              </div>
+            )}
+            <span className="badge__holo" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M5 12.5l4.5 4.5L19 7.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+          </figure>
+          {mentor.ribbons && <Ribbons name={mentor.name} ribbons={mentor.ribbons} />}
+        </div>
         <h3 className="badge__name">{mentor.name}</h3>
         <p className="badge__role">{mentor.role}</p>
         <ul className="badge__langs">
@@ -110,20 +130,20 @@ export const TrainersMentors: React.FC = () => {
             </h2>
           </div>
           <p className="mentors__lead">
-            Ctrl+Data+Grow connects campuses with verified senior industry leaders. Real mentor
-            names, bios, and portraits will replace these editorial slots once confirmed.
+            Ctrl+Data+Grow connects campuses with verified senior industry leaders. More
+            mentors will join the line as they are confirmed.
           </p>
         </div>
         <MentorRope count={MENTORS.length} />
-        <div className="mentors__crest" aria-hidden="true">
-          <img src="/images/mentors/mentorship-crest.webp" alt="" width={64} height={64} loading="lazy" />
-          <span>Mentorship &amp; open ideas</span>
-        </div>
         <ul className="badges">
           {MENTORS.map((mentor) => (
             <Badge key={mentor.id} mentor={mentor} />
           ))}
         </ul>
+        <div className="mentors__crest" aria-hidden="true">
+          <img src="/images/mentors/mentorship-crest.webp" alt="" width={44} height={44} loading="lazy" />
+          <span>Mentorship &amp; open ideas</span>
+        </div>
       </div>
     </section>
   );

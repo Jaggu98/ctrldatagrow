@@ -36,6 +36,7 @@ export const useBadgeMotion = (sectionRef: RefObject<HTMLElement>) => {
     const nodes = Array.from(rope.querySelectorAll<SVGGElement>('.rope__node'));
     const crest = rope.querySelector<SVGGElement>('.rope__crest');
 
+    let folded = Array.from(list.querySelectorAll<HTMLElement>('.ribbons'));
     const springs = badges.map(() => ({ angle: 0, speed: 0, shown: 0 }));
     let drop = 0;
     let drawn = 0;
@@ -89,6 +90,8 @@ export const useBadgeMotion = (sectionRef: RefObject<HTMLElement>) => {
       const length = lines[0].getTotalLength();
       const end = lines[0].getPointAtLength(length * drawn);
       const before = lines[0].getPointAtLength(Math.max(0, length * drawn - 8));
+      // The crest appears as the cable arrives, so it never crosses the introduction.
+      crest.style.opacity = String(clamp(0, 1, (drawn - 0.94) / 0.06));
       const tilt = (Math.atan2(end.y - before.y, end.x - before.x) * 180) / Math.PI;
       crest.setAttribute(
         'transform',
@@ -117,6 +120,8 @@ export const useBadgeMotion = (sectionRef: RefObject<HTMLElement>) => {
       const y = (1 - drop) * DROP;
       // Narrow cards sit closer together, so they rest straighter and stay clear of each other.
       const rest = badges[0].offsetWidth < 240 ? 0.35 : 1;
+      // A swinging card must not cover the ribbons on the one beside it.
+      const limit = rest < 1 ? 1 : 1.8;
       badges.forEach((badge, i) => {
         const from = SWING[i % SWING.length][0];
         const to = SWING[i % SWING.length][1] * rest;
@@ -130,8 +135,8 @@ export const useBadgeMotion = (sectionRef: RefObject<HTMLElement>) => {
           k;
         spring.speed *= Math.pow(0.965, k);
         spring.angle += spring.speed * k;
-        if (Math.abs(spring.angle) > 7) {
-          spring.angle = Math.sign(spring.angle) * 7;
+        if (Math.abs(spring.angle) > limit) {
+          spring.angle = Math.sign(spring.angle) * limit;
           spring.speed *= -0.25;
         }
         if (Math.abs(spring.angle - spring.shown) > 0.015) {
@@ -140,6 +145,15 @@ export const useBadgeMotion = (sectionRef: RefObject<HTMLElement>) => {
         }
       });
       drawRope(y, k);
+
+      // Award ribbons slide out once the bottom of their card is in view.
+      if (folded.length) {
+        folded = folded.filter((ribbons) => {
+          if (ribbons.getBoundingClientRect().top > window.innerHeight * 0.88) return true;
+          ribbons.classList.add('ribbons--out');
+          return false;
+        });
+      }
       frame = requestAnimationFrame(tick);
     };
 

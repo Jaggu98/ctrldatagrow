@@ -37,7 +37,7 @@ Reference IDs look like `SPK-20261229-AB12CD` (speaker), `AMB-…` (ambassador),
 | Speaker application | Working in code | |
 | Ambassador application | Working in code | |
 | Campus booking | Working in code | Earlier bookings were lost: [KI-01](../handoff/status-and-roadmap.md#ki-01) |
-| Trainers & Mentors badges | Placeholder content | Four slots waiting for confirmed names, bios and photos |
+| Trainers & Mentors badges | Partly filled | Two mentors shown; two slots wait for confirmed names, bios and photos |
 | Learning resources list | Working | Falls back to built-in samples if the database is empty or unreachable |
 | Paid resources (₹) | Not implemented | Shown as "coming soon": [KI-10](../handoff/status-and-roadmap.md#ki-10) |
 | Hackathon inquiry | Working in code | Needs the latest migration |
