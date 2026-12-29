@@ -13,7 +13,11 @@ import {
   Quote,
   Star,
   ZoomIn,
-  ZoomOut
+  ZoomOut,
+  Mic,
+  Wrench,
+  BookOpen,
+  Grid
 } from 'lucide-react';
 import { pressable } from '../lib/pressable';
 import { useDialog } from '../lib/useDialog';
@@ -45,8 +49,11 @@ export const Gallery: React.FC<GalleryProps> = ({
 }) => {
   const allItems: GalleryItem[] = useMemo(() => galleryData.items as GalleryItem[], []);
 
-  // Filter State
+  // Filter & Carousel State
   const [activeCategory, setActiveCategory] = useState<string>('All Milestones');
+  const [slideIndex, setSlideIndex] = useState<number>(0);
+  const [isCarouselPaused, setIsCarouselPaused] = useState<boolean>(false);
+  const [showGrid, setShowGrid] = useState<boolean>(false);
   const [showAll, setShowAll] = useState<boolean>(false);
 
   // Lightbox State
@@ -68,25 +75,72 @@ export const Gallery: React.FC<GalleryProps> = ({
     });
   }, [allItems, activeCategory]);
 
-  // Featured 3 items for top showcase (from all items or filtered)
-  const featuredHero = useMemo(() => {
-    return allItems.length >= 3 ? allItems.slice(0, 3) : allItems;
-  }, [allItems]);
+  // Active carousel items mirror the selected category filter
+  const carouselItems = filteredItems;
+  const totalSlides = carouselItems.length;
+  const safeSlideIndex = totalSlides > 0 ? slideIndex % totalSlides : 0;
+  const activeSlide = totalSlides > 0 ? carouselItems[safeSlideIndex] : null;
 
-  // Items for the main masonry/grid (excluding the 3 featured when on "All Milestones")
-  const gridItems = useMemo(() => {
-    if (activeCategory === 'All Milestones') {
-      return allItems.slice(3);
+  const handleSelectCategory = useCallback((cat: string) => {
+    setActiveCategory(cat);
+    setSlideIndex(0);
+    setShowAll(false);
+  }, []);
+
+  const handlePrevSlide = useCallback(() => {
+    if (totalSlides <= 1) return;
+    setSlideIndex((prev) => (prev - 1 + totalSlides) % totalSlides);
+  }, [totalSlides]);
+
+  const handleNextSlide = useCallback(() => {
+    if (totalSlides <= 1) return;
+    setSlideIndex((prev) => (prev + 1) % totalSlides);
+  }, [totalSlides]);
+
+  // Sliding dot window so long collections stay sleek on a single row
+  const visibleDotIndices = useMemo(() => {
+    const maxDots = 14;
+    if (totalSlides <= maxDots) {
+      return Array.from({ length: totalSlides }, (_, idx) => idx);
     }
-    return filteredItems;
-  }, [allItems, activeCategory, filteredItems]);
+    const half = Math.floor(maxDots / 2);
+    let start = safeSlideIndex - half;
+    if (start < 0) start = 0;
+    if (start + maxDots > totalSlides) start = totalSlides - maxDots;
+    return Array.from({ length: maxDots }, (_, idx) => start + idx);
+  }, [totalSlides, safeSlideIndex]);
+
+  // Category icon & brand color mapping for the right-side feature badge
+  const getCategoryMeta = (item: GalleryItem) => {
+    const cat = item.category.toLowerCase();
+    const tag = item.tag.toLowerCase();
+    if (cat.includes('workshop') || tag.includes('lab')) {
+      return { Icon: Wrench, bg: '#0364ED' };
+    }
+    if (cat.includes('guest') || cat.includes('lecture')) {
+      return { Icon: Mic, bg: '#0A2C56' };
+    }
+    if (cat.includes('keynote')) {
+      return { Icon: Sparkles, bg: '#027B6F' };
+    }
+    if (cat.includes('leadership') || cat.includes('strategy')) {
+      return { Icon: Star, bg: '#2E961C' };
+    }
+    if (tag.includes('faculty')) {
+      return { Icon: BookOpen, bg: '#0364ED' };
+    }
+    return { Icon: Award, bg: '#027B6F' };
+  };
+
+  // Items for the optional expandable grid
+  const gridItems = filteredItems;
 
   // Paginated/Display items in the grid
   const displayedGridItems = useMemo(() => {
     if (showAll || activeCategory !== 'All Milestones') {
       return gridItems;
     }
-    return gridItems.slice(0, 15); // Show first 15 in initial view
+    return gridItems.slice(0, 12);
   }, [gridItems, showAll, activeCategory]);
 
   // Count items by category for pills
@@ -149,6 +203,17 @@ export const Gallery: React.FC<GalleryProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [lightboxIndex, nextImage, prevImage]);
 
+  // Auto-advance carousel every 2 seconds (pauses on hover, focus, or open lightbox)
+  useEffect(() => {
+    if (totalSlides <= 1 || isCarouselPaused || lightboxIndex !== null) return;
+
+    const timer = window.setInterval(() => {
+      setSlideIndex((prev) => (prev + 1) % totalSlides);
+    }, 2000);
+
+    return () => window.clearInterval(timer);
+  }, [totalSlides, isCarouselPaused, lightboxIndex, slideIndex]);
+
   const currentLightboxItem = lightboxIndex !== null ? allItems[lightboxIndex] : null;
 
   return (
@@ -156,15 +221,15 @@ export const Gallery: React.FC<GalleryProps> = ({
       <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
-        <div className="text-center sm:text-left mb-8">
+        <div className="text-left mb-8">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5F2F2] text-[#027B6F] text-xs font-bold uppercase tracking-widest mb-3 border border-[#C6E0E2]">
             <Sparkles className="w-3.5 h-3.5 text-[#027B6F]" />
             <span>COLLEGE VISIT HIGHLIGHTS</span>
           </div>
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
             <div>
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#021D41] tracking-tight leading-tight">
-                Prominent Institutional Milestones
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#021D41] tracking-normal leading-[1.24]">
+                Prominent <span className="text-[#027B6F]">Institutional Milestones</span>
               </h2>
               <p className="text-sm sm:text-base text-[#1E3E66] mt-2 max-w-2xl font-normal">
                 Authentic glimpses of high-energy keynotes, hands-on masterclasses, and corporate leadership felicitation ceremonies across top engineering campuses.
@@ -180,9 +245,9 @@ export const Gallery: React.FC<GalleryProps> = ({
         </div>
 
         {/* Category Filter Navigation Pills */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-3 mb-10 scrollbar-none">
+        <div className="flex items-center gap-2 overflow-x-auto pb-3 mb-8 scrollbar-none">
           <button
-            onClick={() => { setActiveCategory('All Milestones'); setShowAll(false); }}
+            onClick={() => handleSelectCategory('All Milestones')}
             className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-200 cursor-pointer ${
               activeCategory === 'All Milestones'
                 ? 'bg-[#027B6F] text-white shadow-md'
@@ -193,7 +258,7 @@ export const Gallery: React.FC<GalleryProps> = ({
           </button>
 
           {counts.keynotes > 0 && <button
-            onClick={() => setActiveCategory('Keynotes')}
+            onClick={() => handleSelectCategory('Keynotes')}
             className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-200 cursor-pointer ${
               activeCategory === 'Keynotes'
                 ? 'bg-[#027B6F] text-white shadow-md'
@@ -204,7 +269,7 @@ export const Gallery: React.FC<GalleryProps> = ({
           </button>}
 
           {counts.workshops > 0 && <button
-            onClick={() => setActiveCategory('Workshops')}
+            onClick={() => handleSelectCategory('Workshops')}
             className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-200 cursor-pointer ${
               activeCategory === 'Workshops'
                 ? 'bg-[#027B6F] text-white shadow-md'
@@ -215,29 +280,29 @@ export const Gallery: React.FC<GalleryProps> = ({
           </button>}
 
           {counts.guestLectures > 0 && <button
-            onClick={() => setActiveCategory('Guest Lectures')}
+            onClick={() => handleSelectCategory('Guest Lectures')}
             className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-200 cursor-pointer ${
               activeCategory === 'Guest Lectures'
                 ? 'bg-[#027B6F] text-white shadow-md'
                 : 'bg-white text-[#0A2C56] hover:bg-[#F0F6FA] border border-[#E2E8F0]'
             }`}
           >
-            Guest Lectures & Panels ({counts.guestLectures})
+            Guest Lectures &amp; Panels ({counts.guestLectures})
           </button>}
 
           {counts.institutional > 0 && <button
-            onClick={() => setActiveCategory('Institutional')}
+            onClick={() => handleSelectCategory('Institutional')}
             className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-200 cursor-pointer ${
               activeCategory === 'Institutional'
                 ? 'bg-[#027B6F] text-white shadow-md'
                 : 'bg-white text-[#0A2C56] hover:bg-[#F0F6FA] border border-[#E2E8F0]'
             }`}
           >
-            Honours & Institutional ({counts.institutional})
+            Honours &amp; Institutional ({counts.institutional})
           </button>}
 
           {counts.leadership > 0 && <button
-            onClick={() => setActiveCategory('Leadership')}
+            onClick={() => handleSelectCategory('Leadership')}
             className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-200 cursor-pointer ${
               activeCategory === 'Leadership'
                 ? 'bg-[#027B6F] text-white shadow-md'
@@ -248,139 +313,177 @@ export const Gallery: React.FC<GalleryProps> = ({
           </button>}
         </div>
 
-        {/* 1. TOP HERO SHOWCASE (Matching Visual Reference Slice) */}
-        {activeCategory === 'All Milestones' && featuredHero.length >= 3 && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-12">
-            
-            {/* Left Big Featured Card (Spans 7 cols) */}
+        {/* 1. SPLIT-PANEL MILESTONE SHOWCASE CAROUSEL */}
+        {activeSlide && (() => {
+          const { Icon: CategoryIcon, bg: iconBg } = getCategoryMeta(activeSlide);
+          return (
             <div
-              {...pressable(() => openLightbox(featuredHero[0]), `View photo: ${featuredHero[0].title}`)}
-              className="lg:col-span-7 bg-white rounded-3xl overflow-hidden border border-[#A8D3D4] shadow-md hover:shadow-xl transition-all duration-300 relative group cursor-pointer flex flex-col justify-end min-h-[460px] lg:min-h-[520px]"
+              tabIndex={0}
+              onMouseEnter={() => setIsCarouselPaused(true)}
+              onMouseLeave={() => setIsCarouselPaused(false)}
+              onFocus={() => setIsCarouselPaused(true)}
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                  setIsCarouselPaused(false);
+                }
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowLeft') handlePrevSlide();
+                if (e.key === 'ArrowRight') handleNextSlide();
+              }}
+              aria-roledescription="carousel"
+              aria-label="Prominent institutional milestones showcase"
+              className="mb-10 rounded-3xl bg-white border border-[#C6E0E2] shadow-[0_18px_46px_-20px_rgba(2,29,65,0.16)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 focus:outline-none focus:ring-2 focus:ring-[#027B6F]/40"
             >
-              <img
-                src={featuredHero[0].src}
-                alt={featuredHero[0].title}
-                loading="lazy"
-                decoding="async"
-                className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-              />
-              
-              {/* Top Featured Badge */}
-              <div className="absolute top-4 left-4 z-10">
-                <span className="inline-flex items-center gap-1.5 bg-white/90 backdrop-blur-md text-[#027B6F] text-[11px] font-extrabold px-3 py-1.5 rounded-full shadow-sm">
-                  <Star className="w-3.5 h-3.5 fill-[#027B6F]" />
-                  <span>Featured Milestone</span>
-                </span>
-              </div>
+              {/* Left Half: Featured Photo + Arrows + Counter Pill */}
+              <div className="lg:col-span-6 relative bg-[#021D41] min-h-[290px] sm:min-h-[380px] lg:min-h-[440px] group overflow-hidden">
+                <img
+                  key={activeSlide.id}
+                  src={activeSlide.src}
+                  alt={activeSlide.title}
+                  onClick={() => openLightbox(activeSlide)}
+                  className="absolute inset-0 w-full h-full object-cover cursor-zoom-in transition-transform duration-500 group-hover:scale-[1.03]"
+                />
 
-              {/* Top-Right Full Screen Action */}
-              <div className="absolute top-4 right-4 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
-                <span className="inline-flex items-center gap-1.5 bg-[#021D41]/80 backdrop-blur-md text-white text-xs font-semibold px-3 py-1.5 rounded-full shadow-md">
+                {/* Subtle bottom gradient for pill legibility */}
+                <div
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#021D41]/55 to-transparent"
+                  aria-hidden="true"
+                />
+
+                {/* Previous Arrow */}
+                {totalSlides > 1 && (
+                  <button
+                    type="button"
+                    onClick={handlePrevSlide}
+                    aria-label="Previous milestone"
+                    className="absolute left-3.5 sm:left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 hover:bg-white text-[#021D41] shadow-md border border-[#E5F2F2] flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer z-10"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                )}
+
+                {/* Next Arrow */}
+                {totalSlides > 1 && (
+                  <button
+                    type="button"
+                    onClick={handleNextSlide}
+                    aria-label="Next milestone"
+                    className="absolute right-3.5 sm:right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/95 hover:bg-white text-[#021D41] shadow-md border border-[#E5F2F2] flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer z-10"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                )}
+
+                {/* Bottom-Left Counter Pill (e.g. 1 / 32) */}
+                <div className="absolute bottom-4 left-4 z-10 bg-white/95 backdrop-blur-sm text-[#021D41] text-xs font-extrabold px-3 py-1.5 rounded-full shadow-sm tabular-nums">
+                  {safeSlideIndex + 1} / {totalSlides}
+                </div>
+
+                {/* Bottom-Right Full-Screen Lightbox Trigger */}
+                <button
+                  type="button"
+                  onClick={() => openLightbox(activeSlide)}
+                  aria-label="View full-screen photo"
+                  title="Open full view"
+                  className="absolute bottom-4 right-4 z-10 inline-flex items-center gap-1.5 bg-[#021D41]/75 hover:bg-[#021D41]/90 backdrop-blur-sm text-white text-[11px] font-semibold px-3 py-1.5 rounded-full shadow-sm transition-colors cursor-pointer"
+                >
                   <Maximize2 className="w-3.5 h-3.5" />
-                  <span>Full Screen</span>
-                </span>
+                  <span className="hidden sm:inline">Full view</span>
+                </button>
               </div>
 
-              {/* Bottom Gradient Overlay & Metadata */}
-              <div className="relative z-10 bg-gradient-to-t from-[#042147] via-[#021D41]/85 to-transparent p-6 sm:p-8 pt-20">
-                <div className="inline-flex items-center gap-2 bg-[#027B6F] text-white text-[10px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider mb-3">
-                  <span>{featuredHero[0].tag}</span>
-                  {featuredHero[0].attendees && <span>• {featuredHero[0].attendees}</span>}
+              {/* Right Half: Clean Editorial Info Panel */}
+              <div className="lg:col-span-6 bg-white p-7 sm:p-10 lg:p-12 flex flex-col justify-center items-start">
+                <div className="flex items-center gap-3 mb-5">
+                  <div
+                    className="w-[52px] h-[52px] rounded-2xl text-white flex items-center justify-center shadow-md shrink-0"
+                    style={{ backgroundColor: iconBg }}
+                  >
+                    <CategoryIcon className="w-6 h-6" strokeWidth={2.2} />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#E5F2F2] border border-[#C6E0E2] text-[#027B6F] text-[11px] font-bold uppercase tracking-wider">
+                      {activeSlide.tag}
+                    </span>
+                    {activeSlide.attendees && (
+                      <span className="text-xs font-semibold text-[#1E3E66]/70">
+                        {activeSlide.attendees}
+                      </span>
+                    )}
+                  </div>
                 </div>
-                <h3 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-snug">
-                  {featuredHero[0].title}
+
+                <h3 className="text-2xl sm:text-[30px] font-extrabold text-[#021D41] tracking-normal leading-[1.26]">
+                  {activeSlide.title}
                 </h3>
-                <p className="text-xs sm:text-sm text-sky-100/90 mt-2 line-clamp-2 max-w-xl font-normal">
-                  {featuredHero[0].description}
-                </p>
-                <div className="flex items-center justify-between text-xs text-sky-200 mt-4 pt-3 border-t border-white/15">
-                  <div className="flex items-center gap-1.5">
-                    {featuredHero[0].institution && <MapPin className="w-3.5 h-3.5 text-[#3B8EFF] shrink-0" />}
-                    <span>{featuredHero[0].institution}</span>
+
+                {activeSlide.description && (
+                  <p className="text-sm sm:text-[15px] text-[#1E3E66]/80 leading-relaxed mt-3 max-w-lg">
+                    {activeSlide.description}
+                  </p>
+                )}
+
+                {activeSlide.institution && (
+                  <div className="inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold text-[#0A2C56]/80 mt-4">
+                    <MapPin className="w-4 h-4 text-[#0364ED] shrink-0" />
+                    <span>{activeSlide.institution}</span>
                   </div>
-                  <span className="font-semibold text-white group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
-                    Inspect Session <ArrowRight className="w-3 h-3" />
-                  </span>
-                </div>
+                )}
+
+                {/* Dot / Active Pill Progress Indicator */}
+                {totalSlides > 1 && (
+                  <div className="mt-8 flex items-center gap-2 flex-wrap" role="tablist" aria-label="Choose milestone slide">
+                    {visibleDotIndices.map((dotIdx) => {
+                      const isActive = dotIdx === safeSlideIndex;
+                      return (
+                        <button
+                          key={dotIdx}
+                          type="button"
+                          role="tab"
+                          aria-selected={isActive}
+                          aria-label={`Go to milestone ${dotIdx + 1}`}
+                          onClick={() => setSlideIndex(dotIdx)}
+                          className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                            isActive
+                              ? 'w-8 bg-[#0364ED]'
+                              : 'w-2 bg-[#C6E0E2] hover:bg-[#027B6F]/55'
+                          }`}
+                        />
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             </div>
+          );
+        })()}
 
-            {/* Right Column: 2 Stacked Milestone Cards (Spans 5 cols) */}
-            <div className="lg:col-span-5 flex flex-col gap-6 justify-between">
-              
-              {/* Secondary Card 1 */}
-              <div
-                {...pressable(() => openLightbox(featuredHero[1]), `View photo: ${featuredHero[1].title}`)}
-                className="bg-white rounded-3xl overflow-hidden border border-[#A8D3D4] shadow-sm hover:shadow-lg transition-all duration-300 group cursor-pointer flex flex-col justify-end relative h-[250px]"
-              >
-                <img
-                  src={featuredHero[1].src}
-                  alt={featuredHero[1].title}
-                  loading="lazy"
-                  decoding="async"
-                  className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                />
-                <div className="relative z-10 bg-gradient-to-t from-[#042147]/95 via-[#021D41]/80 to-transparent p-5 pt-12">
-                  <span className="inline-block bg-[#027B6F] text-white text-[9.5px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-2">
-                    {featuredHero[1].tag}
-                  </span>
-                  <h4 className="text-base sm:text-lg font-bold text-white leading-snug">
-                    {featuredHero[1].title}
-                  </h4>
-                  <p className="text-xs text-sky-100/80 mt-1 line-clamp-1">
-                    {featuredHero[1].description}
-                  </p>
-                  <div className="flex items-center justify-between text-[11px] text-sky-200 mt-2.5 pt-2 border-t border-white/10">
-                    <span className="flex items-center gap-1">
-                      {featuredHero[1].institution && <MapPin className="w-3 h-3 text-[#3B8EFF] shrink-0" />}
-                      {featuredHero[1].institution}
-                    </span>
-                    <span className="text-white font-semibold">View</span>
-                  </div>
-                </div>
-              </div>
+        {/* Toggle Full Photo Grid */}
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
+          <button
+            type="button"
+            onClick={() => setShowGrid((prev) => !prev)}
+            className="inline-flex items-center gap-2 bg-white hover:bg-[#F0F6FA] text-[#0A2C56] font-bold text-xs sm:text-sm px-5 py-2.5 rounded-full border border-[#A8D3D4] shadow-xs hover:shadow-sm transition-all duration-200 cursor-pointer"
+          >
+            <Grid className="w-4 h-4 text-[#027B6F]" />
+            <span>
+              {showGrid
+                ? 'Hide Photo Grid'
+                : `Browse All ${filteredItems.length} ${activeCategory === 'All Milestones' ? 'Photos' : `${activeCategory} Photos`}`}
+            </span>
+          </button>
 
-              {/* Secondary Card 2 */}
-              <div
-                {...pressable(() => openLightbox(featuredHero[2]), `View photo: ${featuredHero[2].title}`)}
-                className="bg-white rounded-3xl overflow-hidden border border-[#A8D3D4] shadow-sm hover:shadow-lg transition-all duration-300 group cursor-pointer flex flex-col justify-end relative h-[250px]"
-              >
-                <img
-                  src={featuredHero[2].src}
-                  alt={featuredHero[2].title}
-                  loading="lazy"
-                  decoding="async"
-                  className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                />
-                <div className="relative z-10 bg-gradient-to-t from-[#042147]/95 via-[#021D41]/80 to-transparent p-5 pt-12">
-                  <span className="inline-block bg-[#0A2C56] text-white text-[9.5px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-2">
-                    {featuredHero[2].tag}
-                  </span>
-                  <h4 className="text-base sm:text-lg font-bold text-white leading-snug">
-                    {featuredHero[2].title}
-                  </h4>
-                  <p className="text-xs text-sky-100/80 mt-1 line-clamp-1">
-                    {featuredHero[2].description}
-                  </p>
-                  <div className="flex items-center justify-between text-[11px] text-sky-200 mt-2.5 pt-2 border-t border-white/10">
-                    <span className="flex items-center gap-1">
-                      {featuredHero[2].institution && <MapPin className="w-3 h-3 text-[#3B8EFF] shrink-0" />}
-                      {featuredHero[2].institution}
-                    </span>
-                    <span className="text-white font-semibold">View</span>
-                  </div>
-                </div>
-              </div>
+          <span className="text-xs font-medium text-[#1E3E66]/70">
+            Use arrow buttons or dots to browse milestones
+          </span>
+        </div>
 
-            </div>
-
-          </div>
-        )}
-
-        {/* 2. ENTERPRISE MASONRY / CARD GRID */}
-        <div>
+        {/* 2. OPTIONAL EXPANDABLE PHOTO GRID */}
+        {showGrid && (
+        <div className="mb-12">
           <div className="flex items-center justify-between mb-6">
-            <h3 className="text-xl sm:text-2xl font-extrabold text-[#021D41] tracking-tight">
+            <h3 className="text-xl sm:text-2xl font-extrabold text-[#021D41] tracking-normal leading-[1.24]">
               {activeCategory === 'All Milestones' ? 'Complete Event Chronicles' : `${activeCategory} Collection`}
             </h3>
             <span className="text-xs font-semibold text-[#1E3E66]">
@@ -447,7 +550,7 @@ export const Gallery: React.FC<GalleryProps> = ({
           </div>
 
           {/* Load More / Expand Button */}
-          {activeCategory === 'All Milestones' && gridItems.length > 15 && (
+          {activeCategory === 'All Milestones' && gridItems.length > 12 && (
             <div className="mt-10 text-center">
               <button
                 onClick={() => setShowAll(!showAll)}
@@ -459,9 +562,10 @@ export const Gallery: React.FC<GalleryProps> = ({
             </div>
           )}
         </div>
+        )}
 
         {/* 3. TESTIMONIAL QUOTE BANNER (Matching Visual Reference) */}
-        <div className="my-16 max-w-4xl mx-auto bg-white rounded-3xl p-8 sm:p-10 border border-[#C6E0E2] shadow-xs text-center relative overflow-hidden">
+        {/* <div className="my-16 max-w-4xl mx-auto bg-white rounded-3xl p-8 sm:p-10 border border-[#C6E0E2] shadow-xs text-center relative overflow-hidden">
           <div className="w-12 h-12 mx-auto rounded-full bg-[#E5F2F2] flex items-center justify-center text-[#027B6F] mb-4">
             <Quote className="w-6 h-6" />
           </div>
@@ -483,7 +587,7 @@ export const Gallery: React.FC<GalleryProps> = ({
               ))}
             </div>
           </div>
-        </div>
+        </div> */}
 
         {/* 4. PLAN YOUR NEXT CAMPUS OR CORPORATE SESSION CTA BANNER (Matching Visual Reference) */}
         <div className="rounded-3xl bg-[#042147] text-white p-8 sm:p-12 relative overflow-hidden shadow-xl border border-[#0A2C56] text-center">
@@ -497,7 +601,7 @@ export const Gallery: React.FC<GalleryProps> = ({
               <span>CHOSEN BY INDUSTRY MENTORS</span>
             </div>
 
-            <h3 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight leading-tight">
+            <h3 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-normal leading-[1.26]">
               Plan Your Next Campus or Corporate Session
             </h3>
 

@@ -8,6 +8,27 @@ export const getResourceLink = (resource: Pick<ResourceItem, 'price' | 'link_url
   return resource.price === 0 && /^https?:\/\//i.test(link) ? link : null;
 };
 
+/**
+ * Convert a Google Drive image share link into a direct thumbnail URL that <img> tags can render.
+ * Leaves regular image URLs and relative paths unchanged.
+ */
+export const toDirectImageUrl = (rawUrl?: string | null): string | null => {
+  const url = rawUrl?.trim() || '';
+  if (!url) return null;
+
+  const fileMatch = url.match(/drive\.google\.com\/file\/d\/([^/?#]+)/i);
+  if (fileMatch?.[1]) {
+    return `https://drive.google.com/thumbnail?id=${fileMatch[1]}&sz=w1000`;
+  }
+
+  const openMatch = url.match(/drive\.google\.com\/open\?.*?[&?]id=([^&#]+)/i);
+  if (openMatch?.[1]) {
+    return `https://drive.google.com/thumbnail?id=${openMatch[1]}&sz=w1000`;
+  }
+
+  return url;
+};
+
 // Starter list shown while the resources table is empty or unreachable
 export const DEFAULT_RESOURCES: ResourceItem[] = [
   {

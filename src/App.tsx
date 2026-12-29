@@ -176,15 +176,15 @@ export function App() {
         />
 
         {/* 12. Hackathon Co-Sponsorship & Corporate Talent Acquisition */}
-        <HackathonSponsorship
+        {/*<HackathonSponsorship
           onRequestSponsorship={() => handleOpenPartnerModal(null, { programType: 'Hackathon Mentorship & Project Evaluation' })}
-        />
+        />*/}
 
         {/* 13. Creating Meaningful Campus Experiences */}
         {/* <ValueFeatures /> */}
 
         {/* 15. Brand Slide 4: Institutional Trust & Safety Standards */}
-        <TrustSafety />
+        {/*<TrustSafety />*/}
 
         {/* 16. Moments from Our Campus Events (Gallery) */}
         <Gallery

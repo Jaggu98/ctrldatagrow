@@ -60,7 +60,8 @@ import {
   fetchAdminResources,
   createResource,
   updateResource,
-  deleteResource
+  deleteResource,
+  toDirectImageUrl
 } from '../../services/resourceService';
 import {
   openWhatsApp,
@@ -980,10 +981,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onClose }) => {
                       className="bg-[#011229] rounded-xl p-4 border border-[#0364ED]/30 flex flex-col justify-between"
                     >
                       <div>
-                        {item.cover_image_url && (
+                        {item.cover_image_url && toDirectImageUrl(item.cover_image_url) && (
                           <div className="w-full h-32 rounded-lg overflow-hidden mb-3 bg-black/40">
                             <img
-                              src={item.cover_image_url}
+                              src={toDirectImageUrl(item.cover_image_url)!}
                               alt={item.title}
                               className="w-full h-full object-cover"
                             />
