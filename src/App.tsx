@@ -4,6 +4,7 @@ import { Hero } from './components/Hero';
 import { PlanCard } from './components/PlanCard';
 import { StatsStrip } from './components/StatsStrip';
 import { FounderVision } from './components/FounderVision';
+import { TrainersMentors } from './components/mentors/TrainersMentors';
 import { TwelveWays } from './components/TwelveWays';
 import { ProcessSteps } from './components/ProcessSteps';
 import { StudentResources } from './components/StudentResources';
@@ -151,7 +152,8 @@ export function App() {
           onOpenPartnerModal={() => handleOpenPartnerModal()}
         />
 
-        
+        {/* 7. Trainers & Mentors (hanging ID badges) */}
+        <TrainersMentors />
 
         {/* 8. Brand Slide 11: Experiences that Go Beyond the Classroom (10 Disciplines & Filters) */}
         {/* <BeyondClassroom

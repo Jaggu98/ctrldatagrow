@@ -8,7 +8,7 @@ A single React 18 page written in strict TypeScript, styled with Tailwind and bu
 flowchart TD
   H[index.html] --> M[src/main.tsx<br/>StrictMode]
   M --> A[App.tsx]
-  A --> S[15 page sections]
+  A --> S[16 page sections]
   A --> O[4 overlays]
   O --> P[PartnerModal]
   O --> SP[SpeakerApplicationModal]
@@ -64,12 +64,12 @@ Components call functions in [`src/services/`](../../src/services) and receive a
 | Pale surfaces | `#E5F2F2`, `#F0F6FA` | `cdg-iceBlue`, `cdg-paleBlue` |
 | Highlight | `#FEC106` | `cdg-yellow` |
 
-- Typeface: Inter, from Google Fonts, in `index.html`.
+- Typeface: Inter, from Google Fonts, in `index.html`. The Trainers & Mentors section uses Manrope and Instrument Serif.
 - Entrance classes such as `animate-in fade-in` are defined in `src/index.css`; no plugin is needed.
 
 ## Motion
 
-Counters in `StatsStrip` and `FounderVision` use `IntersectionObserver` with `requestAnimationFrame` and run once. The institution marquee is CSS. `src/index.css` turns off CSS motion for visitors who ask for reduced motion.
+Counters in `StatsStrip` and `FounderVision` use `IntersectionObserver` with `requestAnimationFrame` and run once. The institution marquee is CSS. [`useBadgeMotion`](../../src/lib/useBadgeMotion.ts) swings the mentor badges; it runs only while they are on screen and not at all under reduced motion. `src/index.css` turns off CSS motion for visitors who ask for reduced motion.
 
 ## Build
 

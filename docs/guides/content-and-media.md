@@ -8,6 +8,7 @@ Where each piece of public content lives. Everything except learning resources n
 | Institutions in the marquee | `INSTITUTIONS` in [`mockData.ts`](../../src/data/mockData.ts), logos in `public/images/colleges/` |
 | Experts used by "Plan your campus session" | `EXPERTS_DATA` in the same file |
 | Articles | `ARTICLES_DATA` for cards; body text in [`Insights.tsx`](../../src/components/Insights.tsx) |
+| Trainers and mentors | [`mentors.ts`](../../src/data/mentors.ts). Add `photo` with a path such as `/images/mentors/name.webp` to replace the initials |
 | FAQ | `FAQ_DATA` |
 | Session formats | [`TwelveWays.tsx`](../../src/components/TwelveWays.tsx) |
 | Statistics | [`StatsStrip.tsx`](../../src/components/StatsStrip.tsx) |

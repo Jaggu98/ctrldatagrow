@@ -12,6 +12,7 @@ All components are named exports in [`src/components/`](../../src/components). P
 | `StatsStrip` | none | Inline | Counters that run once when visible |
 | `TwelveWays` | `onSelectFormat?(name)` | Inline | Twelve formats; a click opens the booking form |
 | `FounderVision` | `onOpenPartnerModal?` (unused) | Inline | Founder profile and external links |
+| `mentors/TrainersMentors` | none | [`mentors.ts`](../../src/data/mentors.ts) | Hanging ID badges that drop in and swing with the scroll and pointer, on a cable drawn above 900 px. Colours and fonts are scoped in `mentors.css` |
 | `ProcessSteps` | none | Inline | Four illustrative tiles |
 | `StudentResources` | `onOpenAmbassadorModal?` (unused) | `resources` table or `DEFAULT_RESOURCES` | Type, category and text filters; detail overlay |
 | `HackathonSponsorship` | `onRequestSponsorship?` | Inline | Two tabs and an inquiry form saved in `hackathon_inquiries` |

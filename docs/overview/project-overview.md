@@ -37,6 +37,7 @@ Reference IDs look like `SPK-20261229-AB12CD` (speaker), `AMB-…` (ambassador),
 | Speaker application | Working in code | |
 | Ambassador application | Working in code | |
 | Campus booking | Working in code | Earlier bookings were lost: [KI-01](../handoff/status-and-roadmap.md#ki-01) |
+| Trainers & Mentors badges | Placeholder content | Four slots waiting for confirmed names, bios and photos |
 | Learning resources list | Working | Falls back to built-in samples if the database is empty or unreachable |
 | Paid resources (₹) | Not implemented | Shown as "coming soon": [KI-10](../handoff/status-and-roadmap.md#ki-10) |
 | Hackathon inquiry | Working in code | Needs the latest migration |
@@ -61,15 +62,16 @@ Sections in the order [`src/App.tsx`](../../src/App.tsx) renders them:
 | 4 | `StatsStrip` | `#stats` |
 | 5 | `TwelveWays` | `#courses`, `#programs` |
 | 6 | `FounderVision` | `#team`, `#founder` |
-| 7 | `ProcessSteps` | `#how-it-works` |
-| 8 | `StudentResources` | `#resources` |
-| 9 | `HackathonSponsorship` | `#hackathons` |
-| 10 | `TrustSafety` | `#trust-safety` |
-| 11 | `Gallery` | `#gallery` |
-| 12 | `Insights` | `#insights` |
-| 13 | `FaqSection` | `#faq` |
-| 14 | `FinalCta` | |
-| 15 | `Footer` | `#contact` |
+| 7 | `TrainersMentors` | `#mentors` |
+| 8 | `ProcessSteps` | `#how-it-works` |
+| 9 | `StudentResources` | `#resources` |
+| 10 | `HackathonSponsorship` | `#hackathons` |
+| 11 | `TrustSafety` | `#trust-safety` |
+| 12 | `Gallery` | `#gallery` |
+| 13 | `Insights` | `#insights` |
+| 14 | `FaqSection` | `#faq` |
+| 15 | `FinalCta` | |
+| 16 | `Footer` | `#contact` |
 
 Four overlays sit on top: `PartnerModal`, `SpeakerApplicationModal`, `CampusAmbassadorModal` and `AdminDashboard`.
 
