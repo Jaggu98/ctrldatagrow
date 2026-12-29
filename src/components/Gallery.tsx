@@ -564,7 +564,7 @@ export const Gallery: React.FC<GalleryProps> = ({
         </div>
         )}
 
-        {/* 3. TESTIMONIAL QUOTE BANNER (Matching Visual Reference) */}
+        {/*  3. TESTIMONIAL QUOTE BANNER (Matching Visual Reference) */}
         {/* <div className="my-16 max-w-4xl mx-auto bg-white rounded-3xl p-8 sm:p-10 border border-[#C6E0E2] shadow-xs text-center relative overflow-hidden">
           <div className="w-12 h-12 mx-auto rounded-full bg-[#E5F2F2] flex items-center justify-center text-[#027B6F] mb-4">
             <Quote className="w-6 h-6" />
