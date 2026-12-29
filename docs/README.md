@@ -1,6 +1,6 @@
 # Documentation
 
-Everything here was written from the code and last updated on 29 December 2026. Where the code and its own comments disagree, these documents follow the code.
+Everything here was written from the code and last checked against the code on 30 December 2026. Where the code and its own comments disagree, these documents follow the code.
 
 ## Start here
 

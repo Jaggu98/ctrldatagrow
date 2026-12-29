@@ -12,7 +12,7 @@ No decision records existed. The entries below are **inferred from the code and 
 ## 2. An Express server is kept in the repository
 
 - **Evidence:** `server/index.mjs` implements speakers and ambassadors but not bookings or resources, which were added later.
-- **Likely reason:** an alternative for privileged operations, as `supabase/README.md` describes.
+- **Likely reason:** an alternative for privileged operations, as the original backend guide described.
 - **Cost:** a second copy of the validation rules that has already drifted.
 - **Recommendation:** choose one path. Remove the server, or make it the only write path.
 

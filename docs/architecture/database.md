@@ -9,7 +9,7 @@ PostgreSQL on Supabase. The schema is applied by pasting SQL into the Supabase S
 | New project | [`full_schema.sql`](../../supabase/full_schema.sql) once |
 | Existing project | Only the [migrations](../../supabase/migrations) it has not had, in date order |
 
-The latest is `20261229_submission_and_access_fixes.sql`. It can be run again safely. Read [Before you deploy](../handoff/status-and-roadmap.md#before-you-deploy) first, because it changes how administrators are recognised.
+The latest is `20261229_submission_and_access_fixes.sql`. It can be run again safely. Read [Check production now](../handoff/status-and-roadmap.md#check-production-now) first, because it changes how administrators are recognised.
 
 Neither route creates an administrator; see [Development setup](../guides/development-setup.md#create-an-administrator).
 

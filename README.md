@@ -6,7 +6,7 @@ Colleges request sessions, professionals apply to speak, students apply as campu
 
 **Live site:** [ctrldatagrow.in](https://ctrldatagrow.in) · **Documentation:** [docs/](docs/README.md)
 
-> **Before you deploy this code**, follow [Before you deploy](docs/handoff/status-and-roadmap.md#before-you-deploy). It needs a database migration first, and a password published in this repository's history must be changed.
+> **This code is live.** Confirm that its database migration was run on production: [Check production now](docs/handoff/status-and-roadmap.md#check-production-now). A password published in this repository's history must also be changed.
 
 ## Quick start
 

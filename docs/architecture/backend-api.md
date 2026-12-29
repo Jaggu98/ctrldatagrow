@@ -85,8 +85,8 @@ Validation errors return `400 { error }`; database errors return `500` with a ge
 
 Send `Authorization: Bearer <Supabase access token>`.
 
-- `GET` accepts `status`, `search`, `limit` (default 50) and `offset`, and returns `{ speakers | ambassadors, total }`.
-- `PATCH` takes `{ "status": "pending|under_review|approved|rejected", "internalNotes": "…" }`. Unlike the portal, it records `reviewed_by` and `reviewed_at`.
+- `GET` accepts `status`, `search`, `limit` (default 50, at most 200) and `offset`, and returns `{ speakers | ambassadors, total }`.
+- `PATCH` takes `{ "status": "pending|under_review|approved|rejected", "internalNotes": "…" }`. Like the portal, it records `reviewed_by` and `reviewed_at`.
 
 ```mermaid
 sequenceDiagram

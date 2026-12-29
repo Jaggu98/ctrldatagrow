@@ -8,7 +8,7 @@ Where each piece of public content lives. Everything except learning resources n
 | Institutions in the marquee | `INSTITUTIONS` in [`mockData.ts`](../../src/data/mockData.ts), logos in `public/images/colleges/` |
 | Experts used by "Plan your campus session" | `EXPERTS_DATA` in the same file |
 | Articles | `ARTICLES_DATA` for cards; body text in [`Insights.tsx`](../../src/components/Insights.tsx) |
-| Trainers and mentors | [`mentors.ts`](../../src/data/mentors.ts). Add `photo` with a path such as `/images/mentors/name.webp` to replace the initials, and `ribbons` for achievements worn beside the photo. The figures on Jagadeesh's ribbons also appear in `FounderVision.tsx`; change both together |
+| Trainers and mentors | [`mentors.ts`](../../src/data/mentors.ts). See [Mentor badges](#mentor-badges) |
 | FAQ | `FAQ_DATA` |
 | Session formats | [`TwelveWays.tsx`](../../src/components/TwelveWays.tsx) |
 | Statistics | [`StatsStrip.tsx`](../../src/components/StatsStrip.tsx) |
@@ -16,6 +16,23 @@ Where each piece of public content lives. Everything except learning resources n
 | Contact and social links | [`Footer.tsx`](../../src/components/Footer.tsx) |
 | Page title and description | [`index.html`](../../index.html) |
 | WhatsApp messages | [`whatsappService.ts`](../../src/services/whatsappService.ts) |
+
+## Mentor badges
+
+Each entry in `MENTORS` is one badge. Two of the four are still placeholders ([KI-25](../handoff/status-and-roadmap.md#ki-25)).
+
+| Field | Shows |
+| --- | --- |
+| `name`, `role`, `tags` | Text under the photo |
+| `kind` | Label in the coloured band |
+| `photo` | Portrait, such as `/images/mentors/name.webp`. Without it the badge shows `monogram` and "Photo pending" |
+| `ribbons` | Optional achievements, each with `value`, `label`, `href` and `colour`. The first is styled for a gold ribbon |
+| `arched`, `tone`, `lanyard` | Photo shape and colours |
+
+- Use a portrait about 720 × 774 pixels with space above the hair. The frame crops the sides when ribbons are present.
+- Keep ribbon text short: up to about eight characters for `value`, and two short lines for `label`.
+- The figures on Jagadeesh's ribbons also appear in `FounderVision.tsx`. Change both together.
+- Publish only facts the mentor has confirmed.
 
 ## Gallery
 
@@ -60,8 +77,9 @@ Copies with descriptive names, but nothing reads this folder. Fourteen of its 15
 | --- | --- |
 | `public/images/` | Page images. The hero is `hero-auditorium.webp`, 246 kB |
 | `public/images/colleges/` | Institution logos |
+| `public/images/mentors/` | Mentor portraits and the crest |
 | `public/assets/` | `cdg-emblem.png`, used by the logo and speaker form |
 
-Nothing resizes images at build time. Compress before committing; WebP under 300 kB suits most sections. About twenty image files here and in `public/` are not referenced by any code (`favicon.ico` aside), including four founder portraits totalling about 7 MB ([KI-23](../handoff/status-and-roadmap.md#ki-23)).
+Nothing resizes images at build time. Compress before committing; WebP under 300 kB suits most sections. About twenty image files here and in `public/` are not referenced by any code (`favicon.ico` aside), including five founder portraits totalling about 8 MB ([KI-23](../handoff/status-and-roadmap.md#ki-23)).
 
 Do not add PNG files directly in `public/`; `.gitignore` excludes them.

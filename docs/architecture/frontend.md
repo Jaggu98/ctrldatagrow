@@ -53,6 +53,7 @@ Components call functions in [`src/services/`](../../src/services) and receive a
 ## Styling
 
 - Tailwind utility classes in the markup. [`src/index.css`](../../src/index.css) adds smooth scrolling, scrollbar styles, entrance animations, a visible keyboard focus outline and the `.animate-marquee-infinite` animation.
+- The Trainers & Mentors section has its own stylesheet, [`mentors.css`](../../src/components/mentors/mentors.css), with colours and sizes scoped to `.mentors`.
 - Brand colours are defined in [`tailwind.config.js`](../../tailwind.config.js) as `cdg-*`, but most components use hex values directly.
 
 | Role | Hex | Token |
@@ -69,21 +70,21 @@ Components call functions in [`src/services/`](../../src/services) and receive a
 
 ## Motion
 
-Counters in `StatsStrip` and `FounderVision` use `IntersectionObserver` with `requestAnimationFrame` and run once. The institution marquee is CSS. [`useBadgeMotion`](../../src/lib/useBadgeMotion.ts) swings the mentor badges; it runs only while they are on screen and not at all under reduced motion. `src/index.css` turns off CSS motion for visitors who ask for reduced motion.
+Counters in `StatsStrip` and `FounderVision` use `IntersectionObserver` with `requestAnimationFrame` and run once. The institution marquee is CSS. [`useBadgeMotion`](../../src/lib/useBadgeMotion.ts) swings the mentor badges and slides out their ribbons; it runs only while they are on screen and not at all under reduced motion. `src/index.css` turns off CSS motion for visitors who ask for reduced motion.
 
 ## Build
 
-`npm run build` regenerates the gallery manifest, type-checks `src/`, then bundles. Measured on 29 December 2026:
+`npm run build` regenerates the gallery manifest, type-checks `src/`, then bundles. Measured on 30 December 2026:
 
 | Output | Size | Gzipped |
 | --- | --- | --- |
-| Page script | 254 kB | 56 kB |
+| Page script | 269 kB | 61 kB |
 | Supabase library | 227 kB | 59 kB |
 | React library | 142 kB | 45 kB |
 | Admin portal, loaded when opened | 45 kB | 11 kB |
-| CSS | 74 kB | 12 kB |
-| `dist/` including images | 22 MB | |
+| CSS | 86 kB | 16 kB |
+| `dist/` including images | 23 MB | |
 
-Most of the 22 MB is images the page does not use ([KI-23](../handoff/status-and-roadmap.md#ki-23)).
+Most of the 23 MB is images the page does not use ([KI-23](../handoff/status-and-roadmap.md#ki-23)).
 
 `tsconfig.json` includes only `src`, so `vite.config.ts`, `scripts/` and `server/` are not type-checked.

@@ -20,7 +20,7 @@ Rules:
 
 - Anything starting with `VITE_` is visible to every visitor. Never put a secret there.
 - Vite reads the variables when it starts or builds. On Vercel, changing one requires a new deployment.
-- The website counts as unconfigured while the URL is empty or contains `your-project-id`.
+- The website counts as unconfigured while the URL or key is empty, or the URL still contains `your-project-id`.
 - `npm run server` loads `.env` when the file exists.
 
 ## Values set in code
@@ -32,6 +32,7 @@ These change behaviour but are not environment variables.
 | Site URL in messages | Templates in [`whatsappService.ts`](../../src/services/whatsappService.ts) | `ctrldatagrow.in` |
 | Contact email, social links | [`Footer.tsx`](../../src/components/Footer.tsx) | |
 | Founder links and figures | [`FounderVision.tsx`](../../src/components/FounderVision.tsx) | |
+| Mentor ribbons and links | [`mentors.ts`](../../src/data/mentors.ts) | Repeat the founder figures; change both |
 | Headline statistics | [`StatsStrip.tsx`](../../src/components/StatsStrip.tsx) | |
 | Default country code `91` | `formatWhatsAppNumber` | Added to ten-digit numbers |
 | Photo limit 5 MB and types | [`speakerService.ts`](../../src/services/speakerService.ts) | Also enforced by the bucket |

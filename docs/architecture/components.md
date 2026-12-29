@@ -7,12 +7,12 @@ All components are named exports in [`src/components/`](../../src/components). P
 | Component | Props | Content source | Behaviour |
 | --- | --- | --- | --- |
 | `Navbar` | `onOpenPartnerModal`, `onOpenSpeakerModal?`, `onOpenAmbassadorModal?` | Inline | Sticky; full menu from the `xl` breakpoint, drawer below it. The ambassador button appears only in the drawer |
-| `Hero` | `onOpenPartnerModal`, `onExploreExperts?`, `onOpenSpeakerModal?` | `INSTITUTIONS` | Headline, two calls to action, institution marquee |
+| `Hero` | `onOpenPartnerModal`, `onOpenSpeakerModal?` | `INSTITUTIONS` | Headline, two calls to action, institution marquee |
 | `PlanCard` | `onPlanSession(plan)` | `bookingOptions.ts` | Format, subject, date and department, carried into the booking form |
 | `StatsStrip` | none | Inline | Counters that run once when visible |
 | `TwelveWays` | `onSelectFormat?(name)` | Inline | Twelve formats; a click opens the booking form |
 | `FounderVision` | `onOpenPartnerModal?` (unused) | Inline | Founder profile and external links |
-| `mentors/TrainersMentors` | none | [`mentors.ts`](../../src/data/mentors.ts) | Hanging ID badges that drop in and swing with the scroll and pointer, on a cable drawn above 1000 px. The section is sized to fit one laptop screen. Colours and fonts are scoped in `mentors.css` |
+| `mentors/TrainersMentors` | none | [`mentors.ts`](../../src/data/mentors.ts) | Hanging ID badges, described [below](#trainersmentors) |
 | `ProcessSteps` | none | Inline | Four illustrative tiles |
 | `StudentResources` | `onOpenAmbassadorModal?` (unused) | `resources` table or `DEFAULT_RESOURCES` | Type, category and text filters; detail overlay |
 | `HackathonSponsorship` | `onRequestSponsorship?` | Inline | Two tabs and an inquiry form saved in `hackathon_inquiries` |
@@ -24,11 +24,27 @@ All components are named exports in [`src/components/`](../../src/components). P
 | `Footer` | Three optional modal callbacks | Inline | Contact, navigation, social links |
 | `Logo` | `variant?: 'full' \| 'compact' \| 'white'`, `className?` | Image and text | Used by `Navbar` and `Footer` |
 
+### `TrainersMentors`
+
+Files are in [`src/components/mentors/`](../../src/components/mentors). Colours and fonts stay inside `mentors.css`.
+
+| File | Holds |
+| --- | --- |
+| `TrainersMentors.tsx` | Heading, badge, achievement ribbons |
+| `MentorRope.tsx` | The cable and the crest at its end, drawn above 1000 px |
+| `MentorDomainWatermark.tsx` | Line drawing behind the initials when a mentor has no photo |
+| [`useBadgeMotion.ts`](../../src/lib/useBadgeMotion.ts) | Drop-in, swing, cable and ribbon reveal |
+
+- On laptops and larger, heading, badges and ribbons fit one screen. `--spare` in `mentors.css` shares out any extra height.
+- Below 1000 px the badges sit two to a row. On phones the intro sentence is hidden.
+- Ribbons sit beside the photo, or under it when the card is narrow. Each one links to the profile behind the figure.
+- Nothing in the menu or footer links to `#mentors`.
+
 ## Overlays
 
 ### `PartnerModal` (campus booking)
 
-Props: `isOpen`, `onClose` and an optional `prefill`, applied each time the form opens.
+Props: `isOpen`, `onClose`, an optional `prefill` applied each time the form opens, and `preselectedExpert?`, which nothing sets while the expert directory is off the page.
 
 - Seventeen fields in three groups.
 - "Live Location" asks for the browser's position and looks up the place name through [OpenStreetMap](integrations.md#openstreetmap-nominatim).
@@ -48,7 +64,7 @@ Props: `isOpen`, `onClose`. Ten fields, one confirmation screen, no WhatsApp act
 
 ### `AdminDashboard`
 
-Props: `isOpen`, `onClose`. Loaded only when opened. One file of about 1,300 lines holds sign-in, five tabs and the resource editor; `RecordDetail` shows a single record. Usage is in the [admin portal guide](../guides/admin-portal.md).
+Props: `onClose`. Mounted and downloaded only when opened. One file of about 1,400 lines holds sign-in, five tabs and the resource editor; `RecordDetail` shows a single record. Usage is in the [admin portal guide](../guides/admin-portal.md).
 
 ## Not on the page
 
@@ -65,7 +81,7 @@ Before restoring any of them:
 - `Testimonials` and `DualTestimonials` contain named quotes with stock portraits. Confirm each one is real and approved before publishing.
 - Both testimonial components use the id `testimonials`; mount only one.
 
-## Shared data
+## Shared data and helpers
 
 [`src/data/mockData.ts`](../../src/data/mockData.ts) exports `EXPERTS_DATA`, `ENGAGEMENTS_DATA`, `TESTIMONIALS_DATA`, `ARTICLES_DATA`, `FAQ_DATA` and `INSTITUTIONS` with their types. Despite the file name, articles, FAQs and institutions appear on the live page.
 

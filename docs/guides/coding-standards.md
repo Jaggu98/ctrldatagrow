@@ -9,7 +9,7 @@ There is no linter or formatter, so consistency depends on review. The first par
 - Strict TypeScript. The build fails on type errors and on unused locals or parameters.
 - Function components typed `React.FC<Props>`, with a `Props` interface above them. Named exports, one main component per file.
 - Files: `PascalCase.tsx` for components, `camelCase.ts` for services.
-- Overlays take `isOpen` and `onClose` and return `null` when closed.
+- Form overlays take `isOpen` and `onClose` and return `null` when closed. `AdminDashboard` is mounted only while open, so it takes `onClose` alone.
 - Types in `src/types/database.ts` use the database's `snake_case`; form inputs use `camelCase`. Services convert between them.
 
 ### Services
@@ -20,7 +20,7 @@ There is no linter or formatter, so consistency depends on review. The first par
 
 ### Styling
 
-- Tailwind utilities in the markup, mobile first.
+- Tailwind utilities in the markup, mobile first. `mentors.css` is the one component stylesheet; keep its rules under its own class names.
 - Content width is `max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8` in most sections.
 - Section headings use a small uppercase label, then a bold heading with one phrase in teal.
 

@@ -22,7 +22,7 @@ After sign-in, the portal asks the database whether the account is an administra
 
 Recommended Supabase settings: public sign-up off, email confirmation on, and `user_id` filled in for every `admin_users` row.
 
-When no Supabase variables are set, the portal opens without sign-in in "Local Preview Mode". It has no database to read, so nothing leaks, but a production build missing its variables will show the open portal.
+When no Supabase variables are set, the portal opens without sign-in and shows "Preview, no database connected". It has no database to read, so nothing leaks, but a production build missing its variables will show the open portal.
 
 ## Keys
 

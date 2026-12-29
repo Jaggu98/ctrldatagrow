@@ -40,7 +40,7 @@ flowchart LR
 
 ```text
 .
-├── index.html              HTML shell, page title, Inter font
+├── index.html              HTML shell, page title, web fonts
 ├── vite.config.ts          Port 3000 and the gallery watcher plugin
 ├── tailwind.config.js      Brand colours under `cdg`
 ├── public/
@@ -54,9 +54,10 @@ flowchart LR
 ├── src/
 │   ├── App.tsx             Page composition, overlay state, URL handling
 │   ├── components/         Page sections and forms
-│   │   └── admin/          Admin portal
+│   │   ├── admin/          Admin portal
+│   │   └── mentors/        Trainers & Mentors badges and their styles
 │   ├── data/               Hard-coded content, generated gallery manifest
-│   ├── lib/                Shared client, saving, admin records, CSV, dialogs
+│   ├── lib/                Shared client, saving, admin records, CSV, dialogs, badge motion
 │   ├── services/           Database access and validation per form, WhatsApp text
 │   └── types/database.ts   Hand-written row types
 └── supabase/

@@ -4,12 +4,13 @@
 
 | Fact | Source |
 | --- | --- |
-| `https://ctrldatagrow.in` is served by Vercel | Response headers, 29 December 2026 |
-| `/register` and `/admin` returned 404 when opened directly, before `vercel.json` was added | Same check |
-| `ctrldatagrow.com` does not resolve | DNS lookup, same day |
+| `https://ctrldatagrow.in` is served by Vercel and runs the code merged to `main` on 30 December 2026 | Its stylesheet is identical to a build of commit `76a60ce` |
+| `/register` and `/admin` open directly | Both returned 200, same day |
+| The live build has Supabase values but no WhatsApp desk number | Its published script, same day |
+| `ctrldatagrow.com` does not answer | Request, same day |
 | `vercel.json` holds the rewrite rule; CI runs tests and a build, not deployments | Repository |
 
-Not visible from the repository: the Vercel account and project settings, which branch deploys, the production variables, the Supabase project, and whether the Express server runs anywhere. Get these from the current owner; the list is in the [handoff](../handoff/developer-handoff.md#access-to-transfer).
+Not visible from the repository: the Vercel account and project settings, which branch deploys (`main` appears to), whether the latest migration was run, the Supabase project, and whether the Express server runs anywhere. Get these from the current owner; the list is in the [handoff](../handoff/developer-handoff.md#access-to-transfer).
 
 ```mermaid
 flowchart LR
@@ -34,7 +35,7 @@ Do not add the service-role key to this project; the website does not use it.
 
 ### Direct links
 
-[`vercel.json`](../../vercel.json) serves the page for `/register`, `/admin` and any other path. It has not been tested on Vercel yet ([KI-06](../handoff/status-and-roadmap.md#ki-06)). On Netlify and compatible hosts, `public/_redirects` does the same.
+[`vercel.json`](../../vercel.json) serves the page for `/register`, `/admin` and any other path. Both addresses worked on the live site on 30 December 2026. On Netlify and compatible hosts, `public/_redirects` does the same.
 
 ## Release checklist
 

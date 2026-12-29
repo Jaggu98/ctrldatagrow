@@ -1,19 +1,26 @@
 # Status and roadmap
 
-Updated 29 December 2026, after the fixes that followed commit `14d8115`. Update this page whenever an issue is fixed or found.
+Updated 30 December 2026, at commit `76a60ce` on `main`. Update this page whenever an issue is fixed or found.
 
 **What the statuses mean**
 
-- **Fixed in code**: changed and tested locally. It reaches visitors only after the code is deployed and the [new migration](../../supabase/migrations/20261229_submission_and_access_fixes.sql) is run on production.
+- **Fixed in code**: changed, tested locally and live on the website. Parts that depend on the database also need the [latest migration](../../supabase/migrations/20261229_submission_and_access_fixes.sql) on production.
 - **Needs the owner**: requires a decision, a password or an account that is not in the repository.
 - **Open**: known and not fixed.
 
-## Before you deploy
+<a id="before-you-deploy"></a>
+## Check production now
 
-Do these in order. Nothing here has been done on production.
+The live site was running this code on 30 December 2026. **Whether its database migration was run is not known**, because the production database was not inspected. Without the migration, hackathon inquiries show an error and speaker photos are stored as text in the table.
 
-1. Take a backup in Supabase.
-2. Check that every administrator will keep access. Each should have a `user_id`, or a confirmed account with the same email:
+1. See whether the migration was run. This read-only query returns `true` twice if it was:
+
+   ```sql
+   SELECT to_regclass('public.hackathon_inquiries') IS NOT NULL AS has_hackathon_table,
+          EXISTS (SELECT 1 FROM storage.buckets WHERE id = 'speaker-photos') AS has_photo_bucket;
+   ```
+
+2. If either is `false`, take a backup in Supabase, then check that every administrator will keep access. Each should have a `user_id`, or a confirmed account with the same email:
 
    ```sql
    SELECT a.email, a.user_id, u.id AS account_id, u.email_confirmed_at
@@ -22,16 +29,14 @@ Do these in order. Nothing here has been done on production.
    ```
 
 3. Run `supabase/migrations/20261229_submission_and_access_fixes.sql` in the SQL editor.
-4. Set `VITE_CDG_WHATSAPP_NUMBER` in Vercel, then deploy the code.
-5. Follow the [release checklist](../guides/deployment.md#release-checklist).
-
-The order matters. Without the migration, hackathon inquiries show an error and speaker photos are stored as text in the table.
+4. Set `VITE_CDG_WHATSAPP_NUMBER` in Vercel and redeploy. The live build has none.
+5. Submit one test entry per form, following the [release checklist](../guides/deployment.md#release-checklist).
 
 ## Summary
 
 | Status | Issues |
 | --- | --- |
-| Needs the owner | [KI-02](#ki-02), [KI-03](#ki-03), [KI-04](#ki-04), [KI-07](#ki-07), [KI-10](#ki-10), [KI-12](#ki-12), [KI-17](#ki-17) |
+| Needs the owner | [KI-02](#ki-02), [KI-03](#ki-03), [KI-04](#ki-04), [KI-07](#ki-07), [KI-10](#ki-10), [KI-12](#ki-12), [KI-17](#ki-17), [KI-25](#ki-25) |
 | Open or partly open | [KI-15](#ki-15), [KI-16](#ki-16), [KI-21](#ki-21), [KI-22](#ki-22), [KI-23](#ki-23), [KI-24](#ki-24) |
 | Fixed in code | [KI-01](#ki-01), [KI-05](#ki-05), [KI-06](#ki-06), [KI-08](#ki-08), [KI-09](#ki-09), [KI-11](#ki-11), [KI-13](#ki-13), [KI-14](#ki-14), [KI-18](#ki-18), [KI-19](#ki-19), [KI-20](#ki-20) |
 
@@ -59,7 +64,7 @@ The status of each feature is in the [project overview](../overview/project-over
 #### KI-04: The WhatsApp desk number is not set
 
 - **Fixed in code:** the placeholder `98765 43210` is gone. The number comes from `VITE_CDG_WHATSAPP_NUMBER`, and the "message the desk" buttons stay hidden while it is empty.
-- **Needed:** set the real number in Vercel and redeploy.
+- **Needed:** set the real number in Vercel and redeploy. The live build of 30 December 2026 has none, so the buttons are hidden there.
 
 <a id="ki-07"></a>
 #### KI-07: An administrator may use a domain that does not resolve
@@ -77,12 +82,17 @@ The status of each feature is in the [project overview](../overview/project-over
 #### KI-12: Published claims need the owner's approval
 
 - **Fixed in code:** the invented gallery captions are gone. The 32 photos now use [`gallery-meta.json`](../../src/data/gallery-meta.json), written from the owner's own file names and what each photo shows. The gallery and the statistics both say 7,000+ students.
-- **Please confirm:** the captions, 7,000+ students, "50+ universities", "Save 70%", the 24-hour replacement guarantee, encrypted attendee data, the grant amounts, the quote from an unnamed dean, and whether the people in `EXPERTS_DATA` are real.
+- **Please confirm:** the captions, the headline figures (30+ experts, 15+ institutions, 7,000+ students, 20+ lectures, 10+ workshops), "Save 70%", the 24-hour replacement guarantee, encrypted attendee data, the grant amounts, the quote from an unnamed dean, the founder figures shown in the Team section and on the mentor ribbons (Top 4 on Topmate, 20,000+ followers, 4.6 million Quora views, 6+ years), and whether the people in `EXPERTS_DATA` are real.
 
 <a id="ki-17"></a>
 #### KI-17: There is no privacy policy
 
 The dead footer links are removed. The site still collects names, phones, emails and photos without a privacy notice. Obtain legal advice on Indian data-protection requirements.
+
+<a id="ki-25"></a>
+#### KI-25: Placeholder mentor badges are public
+
+"Mentor Profile 03" and "Mentor Profile 04" are on the live site with "Photo pending" and "[Bio pending]", under text that says mentors are verified. **Needed:** send two confirmed mentors, or remove both entries from [`mentors.ts`](../../src/data/mentors.ts) until then.
 
 ### Open or partly open
 
@@ -109,7 +119,7 @@ Automated tests and CI exist; see [Testing](../guides/testing.md). There is no l
 <a id="ki-23"></a>
 #### KI-23: Unused images are still published
 
-The admin portal now loads separately, the main script fell from 664 kB to 254 kB, and the hero image from 2.4 MB to 246 kB. The build is still 22 MB, mostly unused images in `public/`, including `public/GALLAERY/`. **Next step:** delete them once the owner confirms.
+The admin portal now loads separately, the main script fell from 664 kB to 269 kB, and the hero image from 2.4 MB to 246 kB. The build is still 23 MB, mostly unused images in `public/`, including `public/GALLAERY/`. **Next step:** delete them once the owner confirms.
 
 <a id="ki-24"></a>
 #### KI-24: Unused components
@@ -131,7 +141,7 @@ They are saved in `hackathon_inquiries` and appear in the admin portal. Earlier 
 <a id="ki-06"></a>
 #### KI-06: Direct links to `/register` and `/admin` returned 404
 
-`vercel.json` sends unknown paths to the page. Confirm on the live site after deploying.
+`vercel.json` sends unknown paths to the page. Both addresses opened on the live site on 30 December 2026.
 
 <a id="ki-08"></a>
 #### KI-08: The booking form ignored the visitor's selection
@@ -171,7 +181,7 @@ One shared function quotes every cell and stops formulas from running.
 <a id="ki-20"></a>
 #### KI-20: Dependency advisories
 
-`npm audit` reported none on 29 December 2026.
+`npm audit` reported none on 30 December 2026.
 
 ## Roadmap
 
@@ -179,7 +189,9 @@ A proposal. The team has not agreed to it.
 
 **Now**
 
-- [ ] Follow [Before you deploy](#before-you-deploy)
+- [x] Deploy the website code
+- [ ] Confirm the database migration: [Check production now](#check-production-now)
+- [ ] Replace or remove the two placeholder mentors (KI-25)
 - [ ] Change the published password and review access (KI-02, KI-07)
 - [ ] Deal with the exposed browser profile (KI-03)
 - [ ] Contact colleges whose bookings were not stored (KI-01)

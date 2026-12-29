@@ -33,6 +33,7 @@ Use a development Supabase project. **For every form, confirm the row exists in 
 | Booking form | Choices made in "Plan your campus session" appear in the form and in the saved row |
 | Hackathon form | College and sponsor inquiries both create a row |
 | Any form, database unreachable | An error is shown and the typed text stays |
+| Mentor badges | On a 1366 × 768 laptop, all four badges and every ribbon are visible without scrolling; each ribbon opens the right profile |
 | Resources | Filters and search combine; an unpublished item is hidden |
 | Admin | Approve and notes persist after refresh; paging works past 50 rows |
 | Admin as non-admin | Sign in as a user absent from `admin_users`: a message says there is no access |

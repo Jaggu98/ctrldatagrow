@@ -5,7 +5,7 @@
 | Supabase | Database, auth, storage | Anon key; service-role key for server tools | Forms show an error; resources show samples |
 | WhatsApp (`wa.me`) | Draft messages | None | The link fails to open |
 | OpenStreetMap Nominatim | Place name from coordinates | None | Coordinates are used instead |
-| Google Fonts | Inter typeface | None | System font |
+| Google Fonts | Inter; Manrope and Instrument Serif for the mentors section | None | System font |
 | Unsplash | Cover images for sample resources | None | Broken covers |
 | Vercel | Hosting | Vercel account | Site offline |
 
@@ -31,7 +31,7 @@ This is not the WhatsApp Business API. [`whatsappService.ts`](../../src/services
 
 "Keep a copy on WhatsApp" opens a chat from the visitor to themselves. CDG does not send anything.
 
-Set the desk number in `VITE_CDG_WHATSAPP_NUMBER` ([KI-04](../handoff/status-and-roadmap.md#ki-04)).
+Set the desk number in `VITE_CDG_WHATSAPP_NUMBER`. The live site did not have one on 30 December 2026 ([KI-04](../handoff/status-and-roadmap.md#ki-04)).
 
 ## OpenStreetMap Nominatim
 
@@ -39,4 +39,4 @@ Used only when a visitor presses "Live Location" in the booking form and grants 
 
 ## Hosting
 
-`https://ctrldatagrow.in` answered with Vercel headers on 29 December 2026. See [Deployment](../guides/deployment.md).
+`https://ctrldatagrow.in` is served by Vercel and was running this code on 30 December 2026. See [Deployment](../guides/deployment.md).

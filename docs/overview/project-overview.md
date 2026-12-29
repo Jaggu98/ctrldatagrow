@@ -26,6 +26,7 @@ The interface and the code use different words for the same things.
 | Books & CMS, Student Knowledge Hub | `ResourceItem`, table `resources` |
 | Courses | `TwelveWays` component, section `#courses` |
 | Team | `FounderVision` component, section `#team` |
+| Trainers & mentors | `TrainersMentors` component, `MENTORS` in `mentors.ts`, section `#mentors` |
 
 Reference IDs look like `SPK-20261229-AB12CD` (speaker), `AMB-…` (ambassador), `CB-…` (booking) and `HK-…` (hackathon).
 
@@ -37,10 +38,10 @@ Reference IDs look like `SPK-20261229-AB12CD` (speaker), `AMB-…` (ambassador),
 | Speaker application | Working in code | |
 | Ambassador application | Working in code | |
 | Campus booking | Working in code | Earlier bookings were lost: [KI-01](../handoff/status-and-roadmap.md#ki-01) |
-| Trainers & Mentors badges | Partly filled | Two mentors shown; two slots wait for confirmed names, bios and photos |
+| Trainers & Mentors badges | Partly filled | Two mentors shown; two placeholder badges are public: [KI-25](../handoff/status-and-roadmap.md#ki-25) |
 | Learning resources list | Working | Falls back to built-in samples if the database is empty or unreachable |
 | Paid resources (₹) | Not implemented | Shown as "coming soon": [KI-10](../handoff/status-and-roadmap.md#ki-10) |
-| Hackathon inquiry | Working in code | Needs the latest migration |
+| Hackathon inquiry | Working in code | Needs the latest migration on production |
 | Gallery | Working | Captions await the owner's approval: [KI-12](../handoff/status-and-roadmap.md#ki-12) |
 | Insights articles | Interface only | All three articles open the same two body paragraphs |
 | Admin portal | Working in code | |
@@ -48,7 +49,7 @@ Reference IDs look like `SPK-20261229-AB12CD` (speaker), `AMB-…` (ambassador),
 | Public expert directory | Built, not on the page | [KI-24](../handoff/status-and-roadmap.md#ki-24) |
 | Express REST API | Built, not used by the website | [Backend API](../architecture/backend-api.md#express-server) |
 
-"Working in code" means it passed against the repository's schema in a local Postgres engine and in a browser with a stand-in database. Production was not inspected, and needs [these steps](../handoff/status-and-roadmap.md#before-you-deploy) first.
+"Working in code" means it passed against the repository's schema in a local Postgres engine and in a browser with a stand-in database. The website code is live, but the production database was not inspected; see [Check production now](../handoff/status-and-roadmap.md#check-production-now).
 
 ## Page map
 
