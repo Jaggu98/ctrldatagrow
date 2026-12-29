@@ -10,7 +10,6 @@ import {
   Sparkles,
   ArrowRight,
   CheckCircle2,
-  Quote,
   Star,
   ZoomIn,
   ZoomOut,

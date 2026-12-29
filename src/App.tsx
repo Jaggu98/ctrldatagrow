@@ -8,8 +8,6 @@ import { TrainersMentors } from './components/mentors/TrainersMentors';
 import { TwelveWays } from './components/TwelveWays';
 import { ProcessSteps } from './components/ProcessSteps';
 import { StudentResources } from './components/StudentResources';
-import { HackathonSponsorship } from './components/HackathonSponsorship';
-import { TrustSafety } from './components/TrustSafety';
 import { Gallery } from './components/Gallery';
 import { Insights } from './components/Insights';
 import { FaqSection } from './components/FaqSection';
