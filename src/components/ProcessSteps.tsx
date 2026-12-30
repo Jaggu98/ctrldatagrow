@@ -41,8 +41,8 @@ export const ProcessSteps: React.FC = () => {
             How It Works
           </div>
           <h2 className="text-2xl sm:text-3xl md:text-[34px] font-extrabold tracking-tight leading-tight text-[#061F43]">
-            How We Bring{' '}
-            <span className="text-[#0D7A6F]">Industry to Campus.</span>
+            How We Build{' '}
+            <span className="text-[#0D7A6F]">Impact-Driven Classrooms</span>
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mt-1.5 max-w-2xl">
             From your first message to the final Q&amp;A, we handle the hard work so your students get real-world learning.

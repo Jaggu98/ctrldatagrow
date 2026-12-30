@@ -135,12 +135,6 @@
     "description": "A guest lecture seen from the student benches.",
     "focus": "50% 82%"
   },
-  "WhatsApp Image 2026-11-27 at 12.16.11 PM.jpeg": {
-    "category": "Workshops",
-    "tag": "Lab session",
-    "title": "Taking Questions in the Lab",
-    "description": "A discussion during a computer lab session."
-  },
   "WhatsApp Image 2026-11-27 at 12.16.12 PM (1).jpeg": {
     "category": "Guest Lectures",
     "tag": "Guest lecture",
@@ -167,13 +161,6 @@
     "title": "Advanced Data Analytics Workshop",
     "description": "Students and faculty at the close of the advanced data analytics workshop."
   },
-  "WhatsApp Image 2026-11-27 at 12.16.16 PM (1).jpeg": {
-    "category": "Institutional",
-    "tag": "Office visit",
-    "title": "Team Visit",
-    "description": "A stop to meet the team during a visit.",
-    "whole": true
-  },
   "WhatsApp Image 2026-11-27 at 12.16.16 PM.jpeg": {
     "category": "Institutional",
     "tag": "Felicitation",
@@ -189,26 +176,12 @@
     "institution": "Vignan's Institute of Information Technology, Visakhapatnam",
     "whole": true
   },
-  "WhatsApp Image 2026-11-27 at 12.16.17 PM (2).jpeg": {
-    "category": "Workshops",
-    "tag": "Small group",
-    "title": "Whiteboard Session",
-    "description": "A small group works through ideas on the whiteboard.",
-    "focus": "35% 50%"
-  },
   "WhatsApp Image 2026-11-27 at 12.16.17 PM (3).jpeg": {
     "category": "Guest Lectures",
     "tag": "Guest lecture",
     "title": "Session in the Electrical Laboratory",
     "description": "Students of the college during the session.",
     "institution": "ANITS, Bheemunipatnam, Vizag"
-  },
-  "WhatsApp Image 2026-11-27 at 12.16.17 PM.jpeg": {
-    "category": "Workshops",
-    "tag": "Certificates",
-    "title": "Workshop Certificate",
-    "description": "A student receives a certificate after the workshop.",
-    "focus": "50% 46%"
   },
   "WhatsApp Image 2026-11-27 at 12.16.18 PM (1).jpeg": {
     "category": "Workshops",
@@ -222,12 +195,5 @@
     "title": "On Stage at Vignan",
     "description": "Opening a session for students in the auditorium.",
     "institution": "Vignan's Institute of Information Technology, Visakhapatnam"
-  },
-  "WhatsApp Image 2026-11-27 at 12.16.18 PM.jpeg": {
-    "category": "Workshops",
-    "tag": "Small group",
-    "title": "Questions and Answers",
-    "description": "Working through questions with a small group.",
-    "focus": "40% 50%"
   }
 }

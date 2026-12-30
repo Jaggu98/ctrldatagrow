@@ -168,7 +168,7 @@ export const TwelveWays: React.FC<TwelveWaysProps> = ({ onSelectFormat }) => {
             <span>Engagement Catalog</span>
           </div>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#021D41] tracking-tight">
-            Twelve ways to bring <span className="text-[#027B6F]">industry to campus</span>
+            Twelve Ways to Bring <span className="text-[#027B6F]">Industry Experience to Campus</span>
           </h2>
           <p className="text-sm sm:text-base text-[#3D5B7E] mt-3 max-w-2xl font-normal">
             Tailored, structured engagement formats designed for every semester, academic level, and department goal.

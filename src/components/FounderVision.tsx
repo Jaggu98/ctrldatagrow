@@ -168,9 +168,9 @@ export const FounderVision: React.FC<FounderVisionProps> = () => {
             </a>
 
             {/* Main Heading */}
-            <h2 className="text-3xl sm:text-4xl lg:text-[46px] font-extrabold tracking-tight leading-[1.15] text-white mb-6">
-              A Vision to Bring Industry{' '}
-              <span className="block text-[#14B8A6]">Closer to Every Campus.</span>
+            <h2 className="text-3xl sm:text-4xl lg:text-[46px] font-extrabold tracking-tight leading-[1.15] sm:leading-[1.15] text-balance text-white mb-6">
+              A Vision to Bridge the Gap{' '}
+              <span className="block text-[#14B8A6]">Between Classrooms and Corporates</span>
             </h2>
 
             {/* Founder Vision Copy */}

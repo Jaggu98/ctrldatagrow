@@ -81,7 +81,7 @@ The status of each feature is in the [project overview](../overview/project-over
 <a id="ki-12"></a>
 #### KI-12: Published claims need the owner's approval
 
-- **Fixed in code:** the invented gallery captions are gone. The 32 photos now use [`gallery-meta.json`](../../src/data/gallery-meta.json), written from the owner's own file names and what each photo shows. The gallery and the statistics both say 7,000+ students.
+- **Fixed in code:** the invented gallery captions are gone. The photos now use [`gallery-meta.json`](../../src/data/gallery-meta.json), written from the owner's own file names and what each photo shows. The gallery and the statistics both say 7,000+ students.
 - **Please confirm:** the captions, the headline figures (30+ experts, 15+ institutions, 7,000+ students, 20+ lectures, 10+ workshops), "Save 70%", the 24-hour replacement guarantee, encrypted attendee data, the grant amounts, the quote from an unnamed dean, the founder figures shown in the Team section and on the mentor ribbons (Top 4 on Topmate, 20,000+ followers, 4.6 million Quora views, 6+ years), and whether the people in `EXPERTS_DATA` are real.
 
 <a id="ki-17"></a>
@@ -92,7 +92,7 @@ The dead footer links are removed. The site still collects names, phones, emails
 <a id="ki-25"></a>
 #### KI-25: Placeholder mentor badges are public
 
-"Mentor Profile 03" and "Mentor Profile 04" are on the live site with "Photo pending" and "[Bio pending]", under text that says mentors are verified. **Needed:** send two confirmed mentors, or remove both entries from [`mentors.ts`](../../src/data/mentors.ts) until then.
+"Mentor Profile 06" is in the mentor row with "Photo pending" and "[Bio pending]", under text that says mentors are verified. **Needed:** send one more confirmed mentor, or remove the entry from [`mentors.ts`](../../src/data/mentors.ts) until then.
 
 ### Open or partly open
 

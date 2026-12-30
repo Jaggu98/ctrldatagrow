@@ -69,7 +69,7 @@ Sections in the order [`src/App.tsx`](../../src/App.tsx) renders them:
 | 10 | `HackathonSponsorship` | `#hackathons` |
 | 11 | `TrustSafety` | `#trust-safety` |
 | 12 | `Gallery` | `#gallery` |
-| 13 | `Insights` | `#insights` |
+| 13 | `CollegeTestimonials` (hidden until it has quotes) | `#testimonials` |
 | 14 | `FaqSection` | `#faq` |
 | 15 | `FinalCta` | |
 | 16 | `Footer` | `#contact` |

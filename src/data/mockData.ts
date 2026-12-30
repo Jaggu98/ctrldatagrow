@@ -300,10 +300,14 @@ export const INSTITUTIONS: InstitutionItem[] = [
     logo: '/images/colleges/mgr-janaki.jpg',
   },
   {
-    name: 'Frontlines Media Community',
-    location: 'Hyderabad',
-    tag: 'FLM',
-    program: 'Advanced Excel Workshop & Lecture on Business Analytics with AI',
+    name: 'Mother Theresa Institute of Engineering and Technology',
+    location: 'Palamaner',
+    tag: 'MTIET',
+  },
+  {
+    name: 'Madanapalle Institute of Technology & Science',
+    location: 'Madanapalle',
+    tag: 'MITS',
   },
   {
     name: 'Nadimpalli Satyanarayana Raju Institute of Technology',

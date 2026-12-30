@@ -1,5 +1,5 @@
 {
-  "totalImages": 32,
+  "totalImages": 27,
   "categories": [
     "All Milestones",
     "Keynotes",
@@ -252,18 +252,6 @@
     },
     {
       "id": "gallery-img-19",
-      "filename": "WhatsApp Image 2026-11-27 at 12.16.11 PM.jpeg",
-      "src": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.11%20PM.jpeg",
-      "fullResolutionSrc": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.11%20PM.jpeg",
-      "category": "Workshops",
-      "tag": "Lab session",
-      "title": "Taking Questions in the Lab",
-      "description": "A discussion during a computer lab session.",
-      "featured": false,
-      "order": 19
-    },
-    {
-      "id": "gallery-img-20",
       "filename": "WhatsApp Image 2026-11-27 at 12.16.12 PM (1).jpeg",
       "src": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.12%20PM%20(1).jpeg",
       "fullResolutionSrc": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.12%20PM%20(1).jpeg",
@@ -273,10 +261,10 @@
       "description": "At the lectern for the business intelligence session.",
       "institution": "NSRIT, Visakhapatnam",
       "featured": false,
-      "order": 20
+      "order": 19
     },
     {
-      "id": "gallery-img-21",
+      "id": "gallery-img-20",
       "filename": "WhatsApp Image 2026-11-27 at 12.16.12 PM.jpeg",
       "src": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.12%20PM.jpeg",
       "fullResolutionSrc": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.12%20PM.jpeg",
@@ -285,10 +273,10 @@
       "title": "A Full Classroom",
       "description": "Students fill the room for a guest lecture.",
       "featured": false,
-      "order": 21
+      "order": 20
     },
     {
-      "id": "gallery-img-22",
+      "id": "gallery-img-21",
       "filename": "WhatsApp Image 2026-11-27 at 12.16.14 PM.jpeg",
       "src": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.14%20PM.jpeg",
       "fullResolutionSrc": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.14%20PM.jpeg",
@@ -298,10 +286,10 @@
       "description": "Students receive their certificates one by one.",
       "whole": true,
       "featured": false,
-      "order": 22
+      "order": 21
     },
     {
-      "id": "gallery-img-23",
+      "id": "gallery-img-22",
       "filename": "WhatsApp Image 2026-11-27 at 12.16.15 PM.jpeg",
       "src": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.15%20PM.jpeg",
       "fullResolutionSrc": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.15%20PM.jpeg",
@@ -310,23 +298,10 @@
       "title": "Advanced Data Analytics Workshop",
       "description": "Students and faculty at the close of the advanced data analytics workshop.",
       "featured": false,
-      "order": 23
+      "order": 22
     },
     {
-      "id": "gallery-img-24",
-      "filename": "WhatsApp Image 2026-11-27 at 12.16.16 PM (1).jpeg",
-      "src": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.16%20PM%20(1).jpeg",
-      "fullResolutionSrc": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.16%20PM%20(1).jpeg",
-      "category": "Institutional",
-      "tag": "Office visit",
-      "title": "Team Visit",
-      "description": "A stop to meet the team during a visit.",
-      "whole": true,
-      "featured": false,
-      "order": 24
-    },
-    {
-      "id": "gallery-img-25",
+      "id": "gallery-img-23",
       "filename": "WhatsApp Image 2026-11-27 at 12.16.16 PM.jpeg",
       "src": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.16%20PM.jpeg",
       "fullResolutionSrc": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.16%20PM.jpeg",
@@ -336,10 +311,10 @@
       "description": "Faculty and students gather after the session.",
       "whole": true,
       "featured": false,
-      "order": 25
+      "order": 23
     },
     {
-      "id": "gallery-img-26",
+      "id": "gallery-img-24",
       "filename": "WhatsApp Image 2026-11-27 at 12.16.17 PM (1).jpeg",
       "src": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.17%20PM%20(1).jpeg",
       "fullResolutionSrc": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.17%20PM%20(1).jpeg",
@@ -350,23 +325,10 @@
       "institution": "Vignan's Institute of Information Technology, Visakhapatnam",
       "whole": true,
       "featured": false,
-      "order": 26
+      "order": 24
     },
     {
-      "id": "gallery-img-27",
-      "filename": "WhatsApp Image 2026-11-27 at 12.16.17 PM (2).jpeg",
-      "src": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.17%20PM%20(2).jpeg",
-      "fullResolutionSrc": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.17%20PM%20(2).jpeg",
-      "category": "Workshops",
-      "tag": "Small group",
-      "title": "Whiteboard Session",
-      "description": "A small group works through ideas on the whiteboard.",
-      "focus": "35% 50%",
-      "featured": false,
-      "order": 27
-    },
-    {
-      "id": "gallery-img-28",
+      "id": "gallery-img-25",
       "filename": "WhatsApp Image 2026-11-27 at 12.16.17 PM (3).jpeg",
       "src": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.17%20PM%20(3).jpeg",
       "fullResolutionSrc": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.17%20PM%20(3).jpeg",
@@ -376,23 +338,10 @@
       "description": "Students of the college during the session.",
       "institution": "ANITS, Bheemunipatnam, Vizag",
       "featured": false,
-      "order": 28
+      "order": 25
     },
     {
-      "id": "gallery-img-29",
-      "filename": "WhatsApp Image 2026-11-27 at 12.16.17 PM.jpeg",
-      "src": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.17%20PM.jpeg",
-      "fullResolutionSrc": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.17%20PM.jpeg",
-      "category": "Workshops",
-      "tag": "Certificates",
-      "title": "Workshop Certificate",
-      "description": "A student receives a certificate after the workshop.",
-      "focus": "50% 46%",
-      "featured": false,
-      "order": 29
-    },
-    {
-      "id": "gallery-img-30",
+      "id": "gallery-img-26",
       "filename": "WhatsApp Image 2026-11-27 at 12.16.18 PM (1).jpeg",
       "src": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.18%20PM%20(1).jpeg",
       "fullResolutionSrc": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.18%20PM%20(1).jpeg",
@@ -401,10 +350,10 @@
       "title": "Learning Around the Whiteboard",
       "description": "A round-table session with a small group.",
       "featured": false,
-      "order": 30
+      "order": 26
     },
     {
-      "id": "gallery-img-31",
+      "id": "gallery-img-27",
       "filename": "WhatsApp Image 2026-11-27 at 12.16.18 PM (2).jpeg",
       "src": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.18%20PM%20(2).jpeg",
       "fullResolutionSrc": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.18%20PM%20(2).jpeg",
@@ -414,20 +363,7 @@
       "description": "Opening a session for students in the auditorium.",
       "institution": "Vignan's Institute of Information Technology, Visakhapatnam",
       "featured": false,
-      "order": 31
-    },
-    {
-      "id": "gallery-img-32",
-      "filename": "WhatsApp Image 2026-11-27 at 12.16.18 PM.jpeg",
-      "src": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.18%20PM.jpeg",
-      "fullResolutionSrc": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.18%20PM.jpeg",
-      "category": "Workshops",
-      "tag": "Small group",
-      "title": "Questions and Answers",
-      "description": "Working through questions with a small group.",
-      "focus": "40% 50%",
-      "featured": false,
-      "order": 32
+      "order": 27
     }
   ]
 }

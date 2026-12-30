@@ -35,14 +35,10 @@
   }
 }
 
-.animate-marquee-infinite {
-  display: flex;
-  width: max-content;
-  animation: marquee-scroll 28s linear infinite;
-}
-
-.animate-marquee-infinite:hover {
-  animation-play-state: paused;
+@media (prefers-reduced-motion: no-preference) {
+  .college-marquee {
+    animation: marquee-scroll 60s linear infinite;
+  }
 }
 
 /* Rows that scroll sideways without a visible bar */

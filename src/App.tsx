@@ -9,7 +9,7 @@ import { TwelveWays } from './components/TwelveWays';
 import { ProcessSteps } from './components/ProcessSteps';
 import { StudentResources } from './components/StudentResources';
 import { Gallery } from './components/Gallery';
-import { Insights } from './components/Insights';
+import { CollegeTestimonials } from './components/CollegeTestimonials';
 import { FaqSection } from './components/FaqSection';
 import { FinalCta } from './components/FinalCta';
 import { Footer } from './components/Footer';
@@ -145,7 +145,7 @@ export function App() {
           onSelectFormat={handleSelectFormat}
         />
 
-        {/* 6. Brand Slide 7: A Vision to Bring Industry Closer to Every Campus (Founder & CEO Jagadeesh Pondara) */}
+        {/* 6. Brand Slide 7: A Vision to Bridge the Gap Between Classrooms and Corporates (Founder & CEO Jagadeesh Pondara) */}
         <FounderVision
           onOpenPartnerModal={() => handleOpenPartnerModal()}
         />
@@ -190,8 +190,11 @@ export function App() {
           onOpenSpeakerModal={handleOpenSpeakerModal}
         />
 
-        {/* 17. Insights for Colleges and Students */}
-        <Insights />
+        {/* 17. What colleges say (quotes live in src/data/testimonials.ts) */}
+        <CollegeTestimonials />
+
+        {/* Insights for Colleges and Students: hidden for now. To bring it back, restore this and its import. */}
+        {/* <Insights /> */}
 
         {/* 18. FAQ Section */}
         <FaqSection

@@ -22,7 +22,7 @@ export const Institutions: React.FC = () => {
         <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-28 md:w-40 bg-gradient-to-r from-[#F6FAF9] via-[#F6FAF9]/80 to-transparent z-10" />
 
         {/* Moving Marquee Track */}
-        <div className="animate-marquee-infinite flex items-center gap-4 sm:gap-5 cursor-pointer select-none">
+        <div className="college-marquee w-max flex items-center gap-4 sm:gap-5 cursor-pointer select-none">
           {marqueeList.map((inst, idx) => (
             <div
               key={`${inst.tag}-${idx}`}

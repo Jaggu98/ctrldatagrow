@@ -1,4 +1,5 @@
-import React, { type CSSProperties, useRef } from 'react';
+import React, { type CSSProperties, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { MENTORS, type MentorCard, type MentorRibbon } from '../../data/mentors';
 import { useBadgeMotion } from '../../lib/useBadgeMotion';
 import { MentorDomainWatermark } from './MentorDomainWatermark';
@@ -68,7 +69,7 @@ const Badge: React.FC<{ mentor: MentorCard }> = ({ mentor }) => (
         <div className={mentor.ribbons ? 'badge__media badge__media--ribbons' : 'badge__media'}>
           <figure className="badge__photo">
             {mentor.photo ? (
-              <img src={mentor.photo} alt={`Portrait of ${mentor.name}`} loading="lazy" />
+              <img src={mentor.photo} alt={`Portrait of ${mentor.name}`} draggable={false} />
             ) : (
               <div className="monogram">
                 <MentorDomainWatermark id={mentor.id} />
@@ -109,7 +110,13 @@ const Badge: React.FC<{ mentor: MentorCard }> = ({ mentor }) => (
 
 export const TrainersMentors: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
-  useBadgeMotion(sectionRef);
+  const { line, ends } = useBadgeMotion(sectionRef);
+  const [paused, setPaused] = useState(false);
+
+  const togglePause = () => {
+    line.current.setPaused(!paused);
+    setPaused(!paused);
+  };
 
   return (
     <section ref={sectionRef} id="mentors" className="mentors" aria-labelledby="mentors-title">
@@ -129,10 +136,38 @@ export const TrainersMentors: React.FC = () => {
               Practitioners who <em>build</em> every day
             </h2>
           </div>
-          <p className="mentors__lead">
-            Ctrl+Data+Grow connects campuses with verified senior industry leaders. More
-            mentors will join the line as they are confirmed.
-          </p>
+          <div className="mentors__aside">
+            <p className="mentors__lead">
+              Ctrl+Data+Grow connects campuses with verified senior industry leaders.
+            </p>
+            <div className="mentors__controls">
+              {/* aria-disabled, not disabled, so the keyboard keeps its place when the row ends. */}
+              <button
+                type="button"
+                aria-label="Previous mentor"
+                aria-disabled={ends.first}
+                onClick={() => !ends.first && line.current.step(-1)}
+              >
+                <ChevronLeft aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="mentors__pause"
+                aria-label={paused ? 'Move the cards' : 'Pause the cards'}
+                onClick={togglePause}
+              >
+                {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+              </button>
+              <button
+                type="button"
+                aria-label="Next mentor"
+                aria-disabled={ends.last}
+                onClick={() => !ends.last && line.current.step(1)}
+              >
+                <ChevronRight aria-hidden="true" />
+              </button>
+            </div>
+          </div>
         </div>
         <MentorRope count={MENTORS.length} />
         <ul className="badges">

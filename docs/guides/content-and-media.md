@@ -10,6 +10,7 @@ Where each piece of public content lives. Everything except learning resources n
 | Articles | `ARTICLES_DATA` for cards; body text in [`Insights.tsx`](../../src/components/Insights.tsx) |
 | Trainers and mentors | [`mentors.ts`](../../src/data/mentors.ts). See [Mentor badges](#mentor-badges) |
 | FAQ | `FAQ_DATA` |
+| Testimonials | `TESTIMONIALS` in [`testimonials.ts`](../../src/data/testimonials.ts). Real, approved quotes only; the section stays off the live site while the list is empty |
 | Session formats | [`TwelveWays.tsx`](../../src/components/TwelveWays.tsx) |
 | Statistics | [`StatsStrip.tsx`](../../src/components/StatsStrip.tsx) |
 | Founder profile | [`FounderVision.tsx`](../../src/components/FounderVision.tsx) |
@@ -19,7 +20,7 @@ Where each piece of public content lives. Everything except learning resources n
 
 ## Mentor badges
 
-Each entry in `MENTORS` is one badge. Two of the four are still placeholders ([KI-25](../handoff/status-and-roadmap.md#ki-25)).
+Each entry in `MENTORS` is one badge. The sixth is still a placeholder ([KI-25](../handoff/status-and-roadmap.md#ki-25)).
 
 | Field | Shows |
 | --- | --- |

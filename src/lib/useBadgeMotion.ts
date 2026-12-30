@@ -1,4 +1,4 @@
-import { type RefObject, useEffect } from 'react';
+import { type RefObject, useEffect, useRef, useState } from 'react';
 
 const clamp = (min: number, max: number, value: number) => Math.min(max, Math.max(min, value));
 
@@ -11,6 +11,15 @@ const SWING: Array<[number, number]> = [
 ];
 const REACH = [1, 0.8, 1.1, 0.9];
 const DROP = 70;
+// The line glides this many pixels a second, and waits this long after somebody moves it by hand.
+const GLIDE = 32;
+const REST_MS = 3500;
+
+export interface BadgeLine {
+  /** Moves the line by whole cards: 1 brings in the next mentor, -1 the previous. */
+  step: (cards: number) => void;
+  setPaused: (paused: boolean) => void;
+}
 
 /** 0 when the element's top is at `from` of the viewport height, 1 when it reaches `to`. */
 const scrollProgress = (top: number, from: number, to: number) =>
@@ -19,10 +28,15 @@ const scrollProgress = (top: number, from: number, to: number) =>
 /**
  * Hanging badges: they drop in and settle with the scroll, then swing on a damped
  * spring that answers scroll speed and the pointer. On wide screens a cable is
- * drawn through the lanyards. Runs only while the section is on screen, and not
- * at all for visitors who ask for reduced motion.
+ * drawn through the lanyards. The badges glide sideways along it from the first to
+ * the last and back, waiting at each end and while somebody points at, focuses or drags a card. Runs only while the section is on screen, and not
+ * at all for visitors who ask for reduced motion: they get a row to scroll by hand.
  */
 export const useBadgeMotion = (sectionRef: RefObject<HTMLElement>) => {
+  const line = useRef<BadgeLine>({ step: () => {}, setPaused: () => {} });
+  // Which ends of the row are showing, so the arrow that leads nowhere can be switched off.
+  const [ends, setEnds] = useState({ first: true, last: false });
+
   useEffect(() => {
     const section = sectionRef.current;
     const list = section?.querySelector<HTMLElement>('.badges');
@@ -47,20 +61,72 @@ export const useBadgeMotion = (sectionRef: RefObject<HTMLElement>) => {
     let lastPath = '';
     let frame = 0;
 
+    // Sideways travel, in pixels. `owed` is what a button or a focused card still asks for.
+    let travel = 0;
+    let glide = 0;
+    let heading = 1;
+    let owed = 0;
+    let restUntil = 0;
+    let paused = false;
+    let hovered = false;
+    let drag: { id: number; from: number; last: number; moved: boolean } | null = null;
+    const centres = badges.map(() => 0);
+
+    const cardStep = () => badges[1].offsetLeft - badges[0].offsetLeft;
+
+    /** The furthest the row can travel: the last card then touches the right edge. */
+    const reach = () => {
+      const last = badges[badges.length - 1];
+      return Math.max(0, last.offsetLeft + last.offsetWidth - badges[0].offsetLeft - list.offsetWidth);
+    };
+
+    let shownEnds = '';
+    const reportEnds = (at: number) => {
+      const first = at <= 4;
+      const last = at >= reach() - 4;
+      if (shownEnds === `${first}${last}`) return;
+      shownEnds = `${first}${last}`;
+      setEnds({ first, last });
+    };
+
+    /** Settles the row with a whole card at its left edge, `cards` further along. */
+    const settle = (cards: number) => {
+      const step = cardStep();
+      owed = clamp(0, reach(), (Math.round((travel + owed) / step) + cards) * step) - travel;
+      if (cards) heading = Math.sign(cards);
+      restUntil = performance.now() + REST_MS;
+    };
+
+    /** Notes where every badge hangs, and fades an edge only while more cards wait behind it. */
+    const placeBadges = (end: number) => {
+      badges.forEach((badge, i) => {
+        centres[i] = badge.offsetLeft - travel + badge.offsetWidth / 2;
+      });
+      list.style.setProperty('--fade-left', `${Math.min(36, travel).toFixed(0)}px`);
+      list.style.setProperty('--fade-right', `${Math.min(36, end - travel).toFixed(0)}px`);
+    };
+
     const drawRope = (y: number, k: number) => {
       const width = rope.offsetWidth;
       if (!width || !crest) return;
       slack += (Math.min(14, Math.abs(velocity) * 0.25) - slack) * Math.min(1, 0.05 * k);
 
-      const knots = badges.map((badge): [number, number] => [badge.offsetLeft + badge.offsetWidth / 2, 4 + y]);
+      const left = list.offsetLeft;
+      const right = left + list.offsetWidth;
+      const step = cardStep();
+      const knots = centres.map((x): [number, number] => [left + x, 4 + y]);
+      // The cable is held at both edges of the row, so a lanyard can join or leave without a jump.
+      const held = knots.filter(([x]) => x > left && x < right).sort((a, b) => a[0] - b[0]);
+      held.unshift([left, 4 + y]);
+      held.push([right, 4 + y]);
       const points: Array<[number, number]> = [[-60, 18]];
-      knots.forEach((knot, i) => {
+      held.forEach((knot, i) => {
         points.push(knot);
-        const next = knots[i + 1];
-        if (next) points.push([(knot[0] + next[0]) / 2, (knot[1] + next[1]) / 2 + 24 + slack]);
+        const next = held[i + 1];
+        if (next) points.push([(knot[0] + next[0]) / 2, knot[1] + (24 + slack) * Math.min(1, (next[0] - knot[0]) / step)]);
       });
-      // Without room beside the last strap, the cable runs off the page and the crest stays out.
-      const crestFits = width - 128 > knots[knots.length - 1][0] + 24;
+      // Without room beside the row, the cable runs off the page and the crest stays out.
+      const crestFits = width - 128 > right + 24;
       crest.style.display = crestFits ? '' : 'none';
       points.push(crestFits ? [width - 128, 16] : [width + 60, 18]);
 
@@ -85,7 +151,8 @@ export const useBadgeMotion = (sectionRef: RefObject<HTMLElement>) => {
       nodes.forEach((node, i) => {
         const [x, ny] = knots[i];
         node.setAttribute('transform', `translate(${x.toFixed(1)} ${ny.toFixed(1)})`);
-        node.style.opacity = drawn >= clamp(0, 1, x / width) * 0.85 ? '1' : '0';
+        const nearEdge = clamp(0, 1, Math.min(x - left, right - x) / 40);
+        node.style.opacity = drawn >= clamp(0, 1, x / width) * 0.85 ? nearEdge.toFixed(2) : '0';
       });
       const length = lines[0].getTotalLength();
       const end = lines[0].getPointAtLength(length * drawn);
@@ -117,6 +184,24 @@ export const useBadgeMotion = (sectionRef: RefObject<HTMLElement>) => {
       drawn += (scrollProgress(rope.getBoundingClientRect().top, 1.04, 0.42) - drawn) * follow;
       if (drawn > 0.9995) drawn = 1;
 
+      const waits = paused || hovered || drag !== null || now < restUntil || list.querySelector(':focus-visible') !== null;
+      const before = travel;
+      const end = reach();
+      glide += ((waits ? 0 : GLIDE * heading) - glide) * (1 - Math.exp(-dt / 220));
+      const paid = owed * (1 - Math.exp(-dt / 150));
+      owed = Math.abs(owed) < 0.3 ? 0 : owed - paid;
+      travel = clamp(0, end, travel + (glide * dt) / 1000 + paid);
+      owed = clamp(-travel, end - travel, owed);
+      // At either end the row waits, then sets off the other way.
+      if (heading > 0 ? travel >= end - 0.5 : travel <= 0.5) {
+        heading = -heading;
+        glide = 0;
+        restUntil = Math.max(restUntil, now + REST_MS);
+      }
+      placeBadges(end);
+      reportEnds(travel + owed);
+      const pull = clamp(-20, 20, (travel - before) / k);
+
       const y = (1 - drop) * DROP;
       // Narrow cards sit closer together, so they rest straighter and stay clear of each other.
       const rest = badges[0].offsetWidth < 240 ? 0.35 : 1;
@@ -125,12 +210,13 @@ export const useBadgeMotion = (sectionRef: RefObject<HTMLElement>) => {
       badges.forEach((badge, i) => {
         const from = SWING[i % SWING.length][0];
         const to = SWING[i % SWING.length][1] * rest;
-        badge.style.transform = `translateY(${y.toFixed(2)}px) rotate(${(from + (to - from) * drop).toFixed(3)}deg)`;
+        badge.style.transform = `translate(${(-travel).toFixed(2)}px, ${y.toFixed(2)}px) rotate(${(from + (to - from) * drop).toFixed(3)}deg)`;
 
         const spring = springs[i];
         spring.speed +=
           (-spring.angle * 0.011 +
             clamp(-6, 6, change) * 0.008 * REACH[i % REACH.length] +
+            pull * 0.0009 * REACH[i % REACH.length] +
             Math.sin(now * 0.0011 + i * 1.7) * 0.0035) *
           k;
         spring.speed *= Math.pow(0.965, k);
@@ -165,6 +251,8 @@ export const useBadgeMotion = (sectionRef: RefObject<HTMLElement>) => {
     const start = () => {
       if (frame) return;
       lastScroll = window.scrollY;
+      // Time to read the first card before the line moves off.
+      restUntil = performance.now() + REST_MS;
       frame = requestAnimationFrame(tick);
     };
 
@@ -177,6 +265,10 @@ export const useBadgeMotion = (sectionRef: RefObject<HTMLElement>) => {
 
     const applyPreference = () => {
       section.classList.toggle('mentors--motion', !reduced.matches);
+      list.scrollLeft = 0;
+      travel = 0;
+      owed = 0;
+      reportEnds(0);
       if (reduced.matches) {
         stop();
         badges.forEach((badge) => badge.style.removeProperty('transform'));
@@ -192,6 +284,77 @@ export const useBadgeMotion = (sectionRef: RefObject<HTMLElement>) => {
       return () => badge.removeEventListener('pointermove', push);
     });
 
+    line.current = {
+      step: (cards) => {
+        if (reduced.matches) {
+          list.scrollBy({ left: cards * cardStep() });
+          return;
+        }
+        settle(cards);
+      },
+      setPaused: (value) => {
+        paused = value;
+      },
+    };
+
+    const onEnter = (event: PointerEvent) => {
+      hovered = event.pointerType === 'mouse';
+    };
+    const onLeave = () => {
+      hovered = false;
+    };
+    const onDown = (event: PointerEvent) => {
+      if (reduced.matches || event.button !== 0) return;
+      drag = { id: event.pointerId, from: event.clientX, last: event.clientX, moved: false };
+    };
+    const onMove = (event: PointerEvent) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      if (!drag.moved && Math.abs(event.clientX - drag.from) > 6) {
+        drag.moved = true;
+        owed = 0;
+        list.setPointerCapture(event.pointerId);
+      }
+      if (drag.moved) travel -= event.clientX - drag.last;
+      drag.last = event.clientX;
+    };
+    const onUp = (event: PointerEvent) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      if (drag.moved) {
+        settle(0);
+        // Letting go over a ribbon after a drag must not open its link.
+        const swallow = (click: MouseEvent) => {
+          click.preventDefault();
+          click.stopPropagation();
+        };
+        list.addEventListener('click', swallow, { capture: true, once: true });
+        window.setTimeout(() => list.removeEventListener('click', swallow, true), 0);
+      }
+      drag = null;
+    };
+    // With reduced motion the browser scrolls the row, so the arrows follow that instead.
+    const onScroll = () => {
+      if (reduced.matches) reportEnds(list.scrollLeft);
+    };
+    const onDragStart = (event: DragEvent) => event.preventDefault();
+    // A ribbon reached with the keyboard may be on a card that is out of view.
+    const onFocus = (event: FocusEvent) => {
+      const i = badges.findIndex((badge) => badge.contains(event.target as Node));
+      if (i < 0 || reduced.matches || drag) return;
+      const half = badges[i].offsetWidth / 2;
+      const past = centres[i] + half - list.offsetWidth;
+      if (centres[i] < half) owed = centres[i] - half;
+      else if (past > 0) owed = past;
+    };
+    list.addEventListener('pointerenter', onEnter);
+    list.addEventListener('pointerleave', onLeave);
+    list.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+    list.addEventListener('scroll', onScroll, { passive: true });
+    list.addEventListener('dragstart', onDragStart);
+    list.addEventListener('focusin', onFocus);
+
     applyPreference();
     observer.observe(section);
     reduced.addEventListener('change', applyPreference);
@@ -200,6 +363,17 @@ export const useBadgeMotion = (sectionRef: RefObject<HTMLElement>) => {
       observer.disconnect();
       reduced.removeEventListener('change', applyPreference);
       removePointer.forEach((remove) => remove());
+      list.removeEventListener('pointerenter', onEnter);
+      list.removeEventListener('pointerleave', onLeave);
+      list.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      list.removeEventListener('scroll', onScroll);
+      list.removeEventListener('dragstart', onDragStart);
+      list.removeEventListener('focusin', onFocus);
     };
   }, [sectionRef]);
+
+  return { line, ends };
 };

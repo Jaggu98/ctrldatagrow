@@ -141,15 +141,33 @@
 }
 
 /* Badges. Strap, clasp and card swing together from the hanging point (--a, degrees). */
+/* One row of cards. With motion they glide along the cable; without it the row scrolls by hand. */
 .badges {
-  display: grid;
-  grid-template-columns: repeat(4,minmax(0,1fr));
-  gap: clamp(14px,2vw,28px);
+  --gap: clamp(14px,2vw,28px);
+  --card: calc((100% - 3*var(--gap))/4);
+  position: relative;
+  display: flex;
+  gap: var(--gap);
   padding-top: calc(var(--strap) + 16px);
+  overflow-x: auto;
+}
+
+.mentors--motion .badges {
+  overflow: clip visible;
+  touch-action: pan-y;
+  cursor: grab;
+  -webkit-mask: linear-gradient(90deg,transparent,#000 var(--fade-left,0px),#000 calc(100% - var(--fade-right,36px)),transparent) no-clip;
+  mask: linear-gradient(90deg,transparent,#000 var(--fade-left,0px),#000 calc(100% - var(--fade-right,36px)),transparent) no-clip;
+}
+
+.mentors--motion .badges:active {
+  cursor: grabbing;
+  user-select: none;
 }
 
 .badge {
   position: relative;
+  flex: 0 0 var(--card);
   container-type: inline-size;
   transform-origin: 50% calc(-6px - var(--strap));
 }
@@ -339,8 +357,7 @@
 
 @media (max-width:1000px) {
   .badges {
-    grid-template-columns: repeat(2,minmax(0,1fr));
-    row-gap: calc(var(--strap) + 32px);
+    --card: 270px;
   }
 }
 
@@ -521,14 +538,62 @@
 }
 
 .mentors__head {
-  grid-template-columns: auto minmax(0,27em);
+  grid-template-columns: auto auto;
   justify-content: space-between;
   margin-bottom: calc(10px + var(--spare)*.12);
 }
 
+.mentors__aside {
+  display: flex;
+  align-items: flex-end;
+  gap: 24px;
+}
+
 .mentors__lead {
+  max-width: 19em;
   font-size: 15px;
   line-height: 1.5;
+}
+
+.mentors__controls {
+  display: flex;
+  gap: 8px;
+}
+
+.mentors__controls button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--teal);
+  color: #fff;
+  transition: background-color .2s,color .2s;
+}
+
+.mentors__controls button[aria-disabled=true] {
+  background: #d3e0e8;
+  color: #5b7382;
+  cursor: not-allowed;
+}
+
+.mentors__controls button:not([aria-disabled=true]):hover {
+  background: var(--ink);
+}
+
+.mentors__controls button:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.mentors__controls svg {
+  width: 23px;
+  height: 23px;
+  stroke-width: 2.5;
+}
+
+.mentors:not(.mentors--motion) .mentors__pause {
+  display: none;
 }
 
 .badge__band {
@@ -563,11 +628,9 @@
   padding-bottom: 10px;
 }
 
-@media (min-width:641px) {
-  .badge__photo {
-    height: calc(208px + var(--spare)*.17);
-    aspect-ratio: auto;
-  }
+.badge__photo {
+  height: calc(208px + var(--spare)*.17);
+  aspect-ratio: auto;
 }
 
 @media (min-width:1001px) {
@@ -618,65 +681,6 @@
   }
   .ribbon a {
     padding: 2px 6px 2px 17px;
-  }
-  .ribbon span {
-    font-size: 11px;
-  }
-}
-
-/* Phones: two cards side by side. The label sits under the slot, the ribbons under the photo */
-@container (max-width:214px) {
-  .badge__band {
-    justify-content: center;
-  }
-  .badge__org {
-    display: none;
-  }
-  .badge__photo {
-    height: 146px;
-    aspect-ratio: auto;
-  }
-  .badge__photo {
-    margin: 10px 10px 0;
-  }
-  .badge__holo {
-    right: 7px;
-    bottom: 7px;
-    width: 26px;
-    height: 26px;
-  }
-  .monogram {
-    padding-bottom: 24px;
-    gap: 6px;
-  }
-  .monogram__circle {
-    width: 66px;
-    height: 66px;
-  }
-  .badge__name,.badge__role,.badge__langs {
-    padding-inline: 14px;
-  }
-  .badge__role {
-    margin-top: 4px;
-    line-height: 1.4;
-  }
-  .badge__media--ribbons {
-    grid-template-columns: minmax(0,1fr);
-    padding-right: 0;
-  }
-  .badge__media--ribbons .badge__photo {
-    margin-right: 10px;
-    box-shadow: none;
-  }
-  .ribbons {
-    grid-template-columns: 1fr 1fr;
-    margin: 5px 6px 0 10px;
-  }
-  .ribbon a {
-    padding: 6px 7px;
-  }
-  .ribbon strong {
-    font-size: 16px;
   }
   .ribbon span {
     font-size: 11px;
