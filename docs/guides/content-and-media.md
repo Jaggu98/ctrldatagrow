@@ -54,10 +54,13 @@ Captions live in [`src/data/gallery-meta.json`](../../src/data/gallery-meta.json
     "institution": "College, city",
     "attendees": "Audience, if known",
     "category": "Workshops",
-    "tag": "WORKSHOP"
+    "tag": "WORKSHOP",
+    "focus": "50% 30%"
   }
 }
 ```
+
+Frames are wider than most phone photos, so they crop. `focus` is the point to keep, across then down: use a low second number when faces are near the top. Set `"whole": true` instead for newspaper cuttings, collages and wide groups, which are then shown uncropped.
 
 Leave out what you do not know; empty fields are hidden. A photo with no entry gets a neutral title and nothing invented. Categories: `Keynotes`, `Workshops`, `Guest Lectures`, `Institutional`, `Leadership`.
 

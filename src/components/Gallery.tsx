@@ -33,9 +33,38 @@ export interface GalleryItem {
   description: string;
   institution?: string;
   attendees?: string;
+  /** CSS object-position of the part that must stay visible when cropped, usually a face. */
+  focus?: string;
+  /** Show the entire picture, for cuttings, collages and wide groups. */
+  whole?: boolean;
   featured?: boolean;
   order: number;
 }
+
+/** Fills its frame without cutting faces; a `whole` picture sits on a blurred copy of itself. */
+const FramedPhoto: React.FC<{ item: GalleryItem; zoom: string; lazy?: boolean }> = ({ item, zoom, lazy }) => (
+  <>
+    {item.whole && (
+      <img
+        src={item.src}
+        alt=""
+        aria-hidden="true"
+        loading={lazy ? 'lazy' : undefined}
+        className="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-60"
+      />
+    )}
+    <img
+      src={item.src}
+      alt={item.title}
+      loading={lazy ? 'lazy' : undefined}
+      decoding="async"
+      style={{ objectPosition: item.focus }}
+      className={`absolute inset-0 w-full h-full ${
+        item.whole ? 'object-contain' : `object-cover transition-transform duration-500 ${zoom}`
+      }`}
+    />
+  </>
+);
 
 interface GalleryProps {
   onOpenPartnerModal: () => void;
@@ -335,20 +364,22 @@ export const Gallery: React.FC<GalleryProps> = ({
               className="mb-10 rounded-3xl bg-white border border-[#C6E0E2] shadow-[0_18px_46px_-20px_rgba(2,29,65,0.16)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 focus:outline-none focus:ring-2 focus:ring-[#027B6F]/40"
             >
               {/* Left Half: Featured Photo + Arrows + Counter Pill */}
-              <div className="lg:col-span-6 relative bg-[#021D41] min-h-[290px] sm:min-h-[380px] lg:min-h-[440px] group overflow-hidden">
-                <img
+              <div className="lg:col-span-6 relative bg-[#021D41] aspect-[6/5] sm:aspect-[3/2] lg:aspect-auto lg:min-h-[440px] group overflow-hidden">
+                <div
                   key={activeSlide.id}
-                  src={activeSlide.src}
-                  alt={activeSlide.title}
                   onClick={() => openLightbox(activeSlide)}
-                  className="absolute inset-0 w-full h-full object-cover cursor-zoom-in transition-transform duration-500 group-hover:scale-[1.03]"
-                />
+                  className="absolute inset-0 overflow-hidden cursor-zoom-in"
+                >
+                  <FramedPhoto item={activeSlide} zoom="group-hover:scale-[1.03]" />
+                </div>
 
                 {/* Subtle bottom gradient for pill legibility */}
-                <div
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#021D41]/55 to-transparent"
-                  aria-hidden="true"
-                />
+                {!activeSlide.whole && (
+                  <div
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#021D41]/55 to-transparent"
+                    aria-hidden="true"
+                  />
+                )}
 
                 {/* Previous Arrow */}
                 {totalSlides > 1 && (
@@ -499,13 +530,7 @@ export const Gallery: React.FC<GalleryProps> = ({
               >
                 {/* Image Container with Aspect Ratio */}
                 <div className="relative w-full aspect-[4/3] bg-slate-100 overflow-hidden">
-                  <img
-                    src={item.src}
-                    alt={item.title}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500"
-                  />
+                  <FramedPhoto item={item} zoom="group-hover:scale-108" lazy />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3">
                     <span className="text-[11px] font-semibold text-white inline-flex items-center gap-1">
                       <Maximize2 className="w-3.5 h-3.5" /> Full view

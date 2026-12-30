@@ -17,7 +17,7 @@ All components are named exports in [`src/components/`](../../src/components). P
 | `StudentResources` | `onOpenAmbassadorModal?` (unused) | `resources` table or `DEFAULT_RESOURCES` | Type, category and text filters; detail overlay |
 | `HackathonSponsorship` | `onRequestSponsorship?` | Inline | Two tabs and an inquiry form saved in `hackathon_inquiries` |
 | `TrustSafety` | none | Inline | Four pillars |
-| `Gallery` | `onOpenPartnerModal`, `onOpenSpeakerModal?` | `galleryManifest.json` | Three featured photos, category filter, first 15 then all, lightbox with arrow and Escape keys |
+| `Gallery` | `onOpenPartnerModal`, `onOpenSpeakerModal?` | `galleryManifest.json` | Category filter, one-at-a-time carousel, optional photo grid (first 12, then all), lightbox with arrow and Escape keys |
 | `Insights` | none | `ARTICLES_DATA` | Article overlay with the same body text for each article |
 | `FaqSection` | `onContactClick` | `FAQ_DATA` | One answer open at a time |
 | `FinalCta` | `onOpenPartnerModal` | Inline | Closing call to action |

@@ -19,6 +19,7 @@
       "title": "Microsoft Faculty Development Session",
       "description": "A full room follows the session at New Horizon.",
       "institution": "New Horizon, Bengaluru",
+      "focus": "0% 50%",
       "featured": true,
       "order": 1
     },
@@ -32,6 +33,7 @@
       "title": "Advanced Excel, Hands-on",
       "description": "B.Tech students work through a live spreadsheet, projected across the auditorium.",
       "institution": "Vignan's Institute of Information Technology, Visakhapatnam",
+      "focus": "50% 69%",
       "featured": true,
       "order": 2
     },
@@ -57,6 +59,7 @@
       "tag": "Guest lecture",
       "title": "Guest Lecture in Progress",
       "description": "Speaking with students between the rows.",
+      "focus": "50% 30%",
       "featured": false,
       "order": 4
     },
@@ -121,6 +124,7 @@
       "title": "Data Analytics Workshop",
       "description": "B.Tech students in the auditorium, seen from the back row.",
       "institution": "Vignan's Institute of Information Technology, Visakhapatnam",
+      "focus": "50% 32%",
       "featured": false,
       "order": 9
     },
@@ -131,9 +135,10 @@
       "fullResolutionSrc": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.08%20PM%20(2).jpeg",
       "category": "Institutional",
       "tag": "In the news",
-      "title": "Workshop in the Telugu Press",
+      "title": "Telugu Media Coverage on Data Analytics Workshop",
       "description": "A newspaper report on the three-day advanced data analytics workshop.",
       "institution": "Vignan's Institute of Information Technology, Visakhapatnam",
+      "whole": true,
       "featured": false,
       "order": 10
     },
@@ -146,6 +151,7 @@
       "tag": "Felicitation",
       "title": "Guest of Honour, Faculty Development",
       "description": "A thank-you after the Microsoft faculty development session.",
+      "focus": "50% 47%",
       "featured": false,
       "order": 11
     },
@@ -159,6 +165,7 @@
       "title": "Agentic AI, Speaker Announcement",
       "description": "The event poster with its four speakers.",
       "institution": "Microsoft, Bengaluru",
+      "focus": "50% 48%",
       "featured": false,
       "order": 12
     },
@@ -184,6 +191,7 @@
       "tag": "Recognition",
       "title": "Gold Medal in Data Analytics",
       "description": "Jagadeesh Pondara with the medal.",
+      "focus": "50% 27%",
       "featured": false,
       "order": 14
     },
@@ -197,6 +205,7 @@
       "title": "Agentic AI Guest Speaker",
       "description": "Taking the microphone at the Agentic AI event.",
       "institution": "Microsoft, Bengaluru",
+      "focus": "50% 66%",
       "featured": false,
       "order": 15
     },
@@ -210,6 +219,7 @@
       "title": "Advanced SQL Workshop",
       "description": "Working through queries on the classroom board.",
       "institution": "REVA University, Bengaluru",
+      "focus": "50% 31%",
       "featured": false,
       "order": 16
     },
@@ -223,6 +233,7 @@
       "title": "At Jyoti Nivas College",
       "description": "Outside the college on the day of the visit.",
       "institution": "Jyoti Nivas College Autonomous, Bengaluru",
+      "focus": "50% 55%",
       "featured": false,
       "order": 17
     },
@@ -235,6 +246,7 @@
       "tag": "Guest lecture",
       "title": "Explaining It on the Screen",
       "description": "A guest lecture seen from the student benches.",
+      "focus": "50% 82%",
       "featured": false,
       "order": 18
     },
@@ -284,6 +296,7 @@
       "tag": "Certificates",
       "title": "Certificates for Students",
       "description": "Students receive their certificates one by one.",
+      "whole": true,
       "featured": false,
       "order": 22
     },
@@ -308,6 +321,7 @@
       "tag": "Office visit",
       "title": "Team Visit",
       "description": "A stop to meet the team during a visit.",
+      "whole": true,
       "featured": false,
       "order": 24
     },
@@ -320,6 +334,7 @@
       "tag": "Felicitation",
       "title": "A Thank-you from the Department",
       "description": "Faculty and students gather after the session.",
+      "whole": true,
       "featured": false,
       "order": 25
     },
@@ -330,9 +345,10 @@
       "fullResolutionSrc": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.17%20PM%20(1).jpeg",
       "category": "Institutional",
       "tag": "In the news",
-      "title": "Training Camp in the Telugu Press",
+      "title": "Telugu Media Coverage on Analytics Workshop",
       "description": "A newspaper report on the Excel, SQL and Power BI training at Vignan.",
       "institution": "Vignan's Institute of Information Technology, Visakhapatnam",
+      "whole": true,
       "featured": false,
       "order": 26
     },
@@ -345,6 +361,7 @@
       "tag": "Small group",
       "title": "Whiteboard Session",
       "description": "A small group works through ideas on the whiteboard.",
+      "focus": "35% 50%",
       "featured": false,
       "order": 27
     },
@@ -357,7 +374,7 @@
       "tag": "Guest lecture",
       "title": "Session in the Electrical Laboratory",
       "description": "Students of the college during the session.",
-      "institution": "NRI College Road, Bheemunipatnam",
+      "institution": "ANITS, Bheemunipatnam, Vizag",
       "featured": false,
       "order": 28
     },
@@ -370,6 +387,7 @@
       "tag": "Certificates",
       "title": "Workshop Certificate",
       "description": "A student receives a certificate after the workshop.",
+      "focus": "50% 46%",
       "featured": false,
       "order": 29
     },
@@ -407,6 +425,7 @@
       "tag": "Small group",
       "title": "Questions and Answers",
       "description": "Working through questions with a small group.",
+      "focus": "40% 50%",
       "featured": false,
       "order": 32
     }

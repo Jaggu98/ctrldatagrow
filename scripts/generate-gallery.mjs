@@ -79,6 +79,9 @@ export function generateGalleryManifest() {
       description: caption.description,
       ...(caption.institution ? { institution: caption.institution } : {}),
       ...(caption.attendees ? { attendees: caption.attendees } : {}),
+      // How the photo sits in a frame of another shape: the point to keep, or show all of it.
+      ...(caption.focus ? { focus: caption.focus } : {}),
+      ...(caption.whole ? { whole: true } : {}),
       featured: index < 3,
       order: index + 1
     };
