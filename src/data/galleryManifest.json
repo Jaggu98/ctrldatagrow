@@ -1,5 +1,5 @@
 {
-  "totalImages": 27,
+  "totalImages": 26,
   "categories": [
     "All Milestones",
     "Keynotes",
@@ -184,19 +184,6 @@
     },
     {
       "id": "gallery-img-14",
-      "filename": "WhatsApp Image 2026-11-27 at 12.16.10 PM (1).jpeg",
-      "src": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.10%20PM%20(1).jpeg",
-      "fullResolutionSrc": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.10%20PM%20(1).jpeg",
-      "category": "Institutional",
-      "tag": "Recognition",
-      "title": "Gold Medal in Data Analytics",
-      "description": "Jagadeesh Pondara with the medal.",
-      "focus": "50% 27%",
-      "featured": false,
-      "order": 14
-    },
-    {
-      "id": "gallery-img-15",
       "filename": "WhatsApp Image 2026-11-27 at 12.16.10 PM.jpeg",
       "src": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.10%20PM.jpeg",
       "fullResolutionSrc": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.10%20PM.jpeg",
@@ -207,10 +194,10 @@
       "institution": "Microsoft, Bengaluru",
       "focus": "50% 66%",
       "featured": false,
-      "order": 15
+      "order": 14
     },
     {
-      "id": "gallery-img-16",
+      "id": "gallery-img-15",
       "filename": "WhatsApp Image 2026-11-27 at 12.16.11 PM (1).jpeg",
       "src": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.11%20PM%20(1).jpeg",
       "fullResolutionSrc": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.11%20PM%20(1).jpeg",
@@ -221,10 +208,10 @@
       "institution": "REVA University, Bengaluru",
       "focus": "50% 31%",
       "featured": false,
-      "order": 16
+      "order": 15
     },
     {
-      "id": "gallery-img-17",
+      "id": "gallery-img-16",
       "filename": "WhatsApp Image 2026-11-27 at 12.16.11 PM (2).jpeg",
       "src": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.11%20PM%20(2).jpeg",
       "fullResolutionSrc": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.11%20PM%20(2).jpeg",
@@ -235,10 +222,10 @@
       "institution": "Jyoti Nivas College Autonomous, Bengaluru",
       "focus": "50% 55%",
       "featured": false,
-      "order": 17
+      "order": 16
     },
     {
-      "id": "gallery-img-18",
+      "id": "gallery-img-17",
       "filename": "WhatsApp Image 2026-11-27 at 12.16.11 PM (3).jpeg",
       "src": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.11%20PM%20(3).jpeg",
       "fullResolutionSrc": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.11%20PM%20(3).jpeg",
@@ -248,10 +235,10 @@
       "description": "A guest lecture seen from the student benches.",
       "focus": "50% 82%",
       "featured": false,
-      "order": 18
+      "order": 17
     },
     {
-      "id": "gallery-img-19",
+      "id": "gallery-img-18",
       "filename": "WhatsApp Image 2026-11-27 at 12.16.12 PM (1).jpeg",
       "src": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.12%20PM%20(1).jpeg",
       "fullResolutionSrc": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.12%20PM%20(1).jpeg",
@@ -261,10 +248,10 @@
       "description": "At the lectern for the business intelligence session.",
       "institution": "NSRIT, Visakhapatnam",
       "featured": false,
-      "order": 19
+      "order": 18
     },
     {
-      "id": "gallery-img-20",
+      "id": "gallery-img-19",
       "filename": "WhatsApp Image 2026-11-27 at 12.16.12 PM.jpeg",
       "src": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.12%20PM.jpeg",
       "fullResolutionSrc": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.12%20PM.jpeg",
@@ -273,10 +260,10 @@
       "title": "A Full Classroom",
       "description": "Students fill the room for a guest lecture.",
       "featured": false,
-      "order": 20
+      "order": 19
     },
     {
-      "id": "gallery-img-21",
+      "id": "gallery-img-20",
       "filename": "WhatsApp Image 2026-11-27 at 12.16.14 PM.jpeg",
       "src": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.14%20PM.jpeg",
       "fullResolutionSrc": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.14%20PM.jpeg",
@@ -286,10 +273,10 @@
       "description": "Students receive their certificates one by one.",
       "whole": true,
       "featured": false,
-      "order": 21
+      "order": 20
     },
     {
-      "id": "gallery-img-22",
+      "id": "gallery-img-21",
       "filename": "WhatsApp Image 2026-11-27 at 12.16.15 PM.jpeg",
       "src": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.15%20PM.jpeg",
       "fullResolutionSrc": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.15%20PM.jpeg",
@@ -298,10 +285,10 @@
       "title": "Advanced Data Analytics Workshop",
       "description": "Students and faculty at the close of the advanced data analytics workshop.",
       "featured": false,
-      "order": 22
+      "order": 21
     },
     {
-      "id": "gallery-img-23",
+      "id": "gallery-img-22",
       "filename": "WhatsApp Image 2026-11-27 at 12.16.16 PM.jpeg",
       "src": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.16%20PM.jpeg",
       "fullResolutionSrc": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.16%20PM.jpeg",
@@ -311,10 +298,10 @@
       "description": "Faculty and students gather after the session.",
       "whole": true,
       "featured": false,
-      "order": 23
+      "order": 22
     },
     {
-      "id": "gallery-img-24",
+      "id": "gallery-img-23",
       "filename": "WhatsApp Image 2026-11-27 at 12.16.17 PM (1).jpeg",
       "src": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.17%20PM%20(1).jpeg",
       "fullResolutionSrc": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.17%20PM%20(1).jpeg",
@@ -325,10 +312,10 @@
       "institution": "Vignan's Institute of Information Technology, Visakhapatnam",
       "whole": true,
       "featured": false,
-      "order": 24
+      "order": 23
     },
     {
-      "id": "gallery-img-25",
+      "id": "gallery-img-24",
       "filename": "WhatsApp Image 2026-11-27 at 12.16.17 PM (3).jpeg",
       "src": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.17%20PM%20(3).jpeg",
       "fullResolutionSrc": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.17%20PM%20(3).jpeg",
@@ -338,10 +325,10 @@
       "description": "Students of the college during the session.",
       "institution": "ANITS, Bheemunipatnam, Vizag",
       "featured": false,
-      "order": 25
+      "order": 24
     },
     {
-      "id": "gallery-img-26",
+      "id": "gallery-img-25",
       "filename": "WhatsApp Image 2026-11-27 at 12.16.18 PM (1).jpeg",
       "src": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.18%20PM%20(1).jpeg",
       "fullResolutionSrc": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.18%20PM%20(1).jpeg",
@@ -350,10 +337,10 @@
       "title": "Learning Around the Whiteboard",
       "description": "A round-table session with a small group.",
       "featured": false,
-      "order": 26
+      "order": 25
     },
     {
-      "id": "gallery-img-27",
+      "id": "gallery-img-26",
       "filename": "WhatsApp Image 2026-11-27 at 12.16.18 PM (2).jpeg",
       "src": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.18%20PM%20(2).jpeg",
       "fullResolutionSrc": "/gallery/WhatsApp%20Image%202026-11-27%20at%2012.16.18%20PM%20(2).jpeg",
@@ -363,7 +350,7 @@
       "description": "Opening a session for students in the auditorium.",
       "institution": "Vignan's Institute of Information Technology, Visakhapatnam",
       "featured": false,
-      "order": 27
+      "order": 26
     }
   ]
 }
