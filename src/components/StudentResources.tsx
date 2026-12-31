@@ -1,9 +1,7 @@
 import React, { useMemo, useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
 import {
   Search,
   Eye,
-  X,
   BookOpen,
   Lock,
   FileText,
@@ -15,43 +13,16 @@ import {
 } from 'lucide-react';
 import { ResourceItem } from '../types/database';
 import { fetchPublicResources, getResourceLink, toDirectImageUrl, DEFAULT_RESOURCES } from '../services/resourceService';
-import { useDialog } from '../lib/useDialog';
+import { ResourceReader } from './ResourceReader';
 
 interface StudentResourcesProps {
   onOpenAmbassadorModal?: () => void;
 }
 
-/**
- * Convert a direct PDF or Google Drive link into an inline read-only embed URL.
- * Hides native browser PDF toolbar/download controls where supported.
- */
-const toEmbedViewerUrl = (rawUrl: string): string | null => {
-  const url = rawUrl.trim();
-
-  // Google Drive folders cannot be embedded in an iframe (Google returns 403 / blocks framing)
-  if (/drive\.google\.com\/.*\/folders\//i.test(url)) {
-    return null;
-  }
-
-  // Google Drive file share link -> /preview embed
-  const driveMatch = url.match(/drive\.google\.com\/file\/d\/([^/?#]+)/i);
-  if (driveMatch?.[1]) {
-    return `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
-  }
-
-  // Google Docs/Slides/Sheets -> preview
-  const docsMatch = url.match(/docs\.google\.com\/(document|presentation|spreadsheets)\/d\/([^/?#]+)/i);
-  if (docsMatch?.[1] && docsMatch?.[2]) {
-    return `https://docs.google.com/${docsMatch[1]}/d/${docsMatch[2]}/preview`;
-  }
-
-  // Direct PDF link -> suppress built-in toolbar & navigation panes
-  if (/\.pdf(\?.*)?$/i.test(url)) {
-    const base = url.split('#')[0];
-    return `${base}#toolbar=0&navpanes=0&scrollbar=1&view=FitH`;
-  }
-
-  return url;
+/** An open resource has its own address, /read/<id>, so Back works and the page can be shared. */
+const openIdFromAddress = () => {
+  const id = window.location.pathname.match(/^\/read\/([^/]+)\/?$/)?.[1];
+  return id ? decodeURIComponent(id) : null;
 };
 
 const ResourceFallbackThumb: React.FC<{ category: ResourceItem['category'] }> = ({ category }) => {
@@ -88,17 +59,32 @@ export const StudentResources: React.FC<StudentResourcesProps> = () => {
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [activeType, setActiveType] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [selectedResource, setSelectedResource] = useState<ResourceItem | null>(null);
+  const [openId, setOpenId] = useState<string | null>(openIdFromAddress);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
-  const dialog = useDialog(
-    selectedResource !== null,
-    () => setSelectedResource(null),
-    selectedResource?.title ?? 'Resource Reader'
-  );
-  const selectedLink = selectedResource ? getResourceLink(selectedResource) : null;
-  const embedUrl = selectedLink ? toEmbedViewerUrl(selectedLink) : null;
-  const isGoogleEmbed = Boolean(embedUrl && /\/preview$/i.test(embedUrl));
+  const openResource = resources.find((r) => r.id === openId) ?? null;
+
+  useEffect(() => {
+    const followAddress = () => setOpenId(openIdFromAddress());
+    window.addEventListener('popstate', followAddress);
+    return () => window.removeEventListener('popstate', followAddress);
+  }, []);
+
+  const readResource = (res: ResourceItem) => {
+    window.history.pushState({ fromResources: true }, '', `/read/${encodeURIComponent(res.id)}`);
+    setOpenId(res.id);
+  };
+
+  const leaveReader = () => {
+    if (window.history.state?.fromResources) {
+      window.history.back();
+      return;
+    }
+    // Arrived by a shared link: there is no list behind this page to go back to, so show it.
+    window.history.replaceState(null, '', '/');
+    setOpenId(null);
+    requestAnimationFrame(() => document.getElementById('resources')?.scrollIntoView());
+  };
 
   useEffect(() => {
     let isMounted = true;
@@ -266,7 +252,7 @@ export const StudentResources: React.FC<StudentResourcesProps> = () => {
                 {/* Top: Left Cover Thumbnail + Right Meta */}
                 <div className="flex items-start gap-3 min-w-0">
                   <div
-                    onClick={() => setSelectedResource(res)}
+                    onClick={() => readResource(res)}
                     className="w-[66px] h-[82px] rounded-lg overflow-hidden shrink-0 border border-[#E5F2F2] bg-[#F0F6FA] cursor-pointer"
                   >
                     {showImage ? (
@@ -302,7 +288,7 @@ export const StudentResources: React.FC<StudentResourcesProps> = () => {
                     </div>
 
                     <h3
-                      onClick={() => setSelectedResource(res)}
+                      onClick={() => readResource(res)}
                       className="text-[13px] font-extrabold text-[#021D41] group-hover:text-[#027B6F] transition-colors leading-snug line-clamp-2 cursor-pointer"
                     >
                       {res.title}
@@ -324,7 +310,7 @@ export const StudentResources: React.FC<StudentResourcesProps> = () => {
                 <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E5F2F2]">
                   <button
                     type="button"
-                    onClick={() => setSelectedResource(res)}
+                    onClick={() => readResource(res)}
                     className="inline-flex items-center justify-center gap-1.5 bg-[#027B6F] hover:bg-[#026258] text-white text-[10.5px] font-bold px-3 py-1.5 rounded-lg transition-colors shadow-xs cursor-pointer whitespace-nowrap"
                   >
                     <BookOpen className="w-3 h-3 shrink-0" />
@@ -371,120 +357,11 @@ export const StudentResources: React.FC<StudentResourcesProps> = () => {
           </p>
           <p className="inline-flex items-center gap-1.5 font-medium">
             <Lock className="w-3.5 h-3.5 text-[#027B6F]" />
-            <span>Resources are curated by admins for in-website reading only</span>
+            <span>Read here, or open any resource in a new tab</span>
           </p>
         </div>
 
-        {/* Modal: In-Website Read-Only PDF Reader */}
-        {selectedResource &&
-          createPortal(
-            <div
-              className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#021D41]/75 backdrop-blur-sm animate-in fade-in duration-200"
-              onClick={() => setSelectedResource(null)}
-              onContextMenu={(e) => e.preventDefault()}
-            >
-              <div
-                {...dialog}
-                onClick={(e) => e.stopPropagation()}
-                className={`bg-white rounded-2xl sm:rounded-3xl w-full outline-none shadow-2xl border border-[#C6E0E2] relative flex flex-col overflow-hidden ${
-                  embedUrl ? 'max-w-5xl h-[88vh]' : 'max-w-lg max-h-[90vh]'
-                }`}
-              >
-                {/* Reader Header Bar */}
-                <div className="px-5 py-4 bg-[#F0F6FA] border-b border-[#C6E0E2] flex items-center justify-between gap-4 shrink-0">
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <span className="text-[10px] font-bold text-[#027B6F] tracking-wider uppercase bg-[#E5F2F2] border border-[#C6E0E2] px-2 py-0.5 rounded-full">
-                        {selectedResource.tag}
-                      </span>
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#0A2C56]/75 uppercase tracking-wider">
-                        <Lock className="w-3 h-3 text-[#027B6F]" />
-                        <span>Read-only · No download</span>
-                      </span>
-                    </div>
-                    <h3 className="text-base sm:text-lg font-extrabold text-[#021D41] leading-[1.24] truncate">
-                      {selectedResource.title}
-                    </h3>
-                    {selectedResource.author && (
-                      <p className="text-[11px] text-[#027B6F] font-medium mt-0.5 truncate">
-                        By {selectedResource.author}
-                      </p>
-                    )}
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setSelectedResource(null)}
-                    aria-label="Close reader"
-                    className="p-2 rounded-full text-[#1E3E66] hover:text-[#021D41] hover:bg-white border border-transparent hover:border-[#C6E0E2] transition-colors cursor-pointer shrink-0"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-
-                {/* Reader Body */}
-                {embedUrl ? (
-                  <div
-                    className="flex-1 bg-slate-100 relative overflow-hidden select-none"
-                    onContextMenu={(e) => e.preventDefault()}
-                  >
-                    <iframe
-                      src={embedUrl}
-                      title={selectedResource.title}
-                      className="w-full h-full border-0 bg-white"
-                      referrerPolicy="no-referrer"
-                    />
-                    {/* Prevent clicking Google Drive's top-right pop-out/download corner button */}
-                    {isGoogleEmbed && (
-                      <div
-                        className="absolute top-0 right-0 w-16 h-14 z-10"
-                        aria-hidden="true"
-                      />
-                    )}
-                  </div>
-                ) : (
-                  <div className="p-6 sm:p-7 overflow-y-auto space-y-4">
-                    {selectedResource.cover_image_url && toDirectImageUrl(selectedResource.cover_image_url) && !failedImages[selectedResource.id] && (
-                      <div className="w-full h-44 rounded-xl overflow-hidden border border-[#C6E0E2]">
-                        <img
-                          src={toDirectImageUrl(selectedResource.cover_image_url)!}
-                          alt={selectedResource.title}
-                          className="w-full h-full object-cover select-none pointer-events-none"
-                          draggable={false}
-                        />
-                      </div>
-                    )}
-
-                    <p className="text-xs sm:text-sm text-[#3D5B7E] leading-relaxed">
-                      {selectedResource.description}
-                    </p>
-
-                    <div className="bg-[#F0F6FA] p-4 rounded-xl border border-[#C6E0E2]">
-                      <h4 className="text-[11px] font-bold text-[#021D41] uppercase tracking-wider mb-1.5">
-                        What is included in this resource:
-                      </h4>
-                      <p className="text-xs text-slate-600 leading-relaxed">
-                        {selectedResource.content_preview ||
-                          'Comprehensive guide material, code patterns, and practical execution frameworks.'}
-                      </p>
-                    </div>
-
-                    <div className="flex items-start gap-2 p-3.5 rounded-xl bg-[#E5F2F2]/70 border border-[#C6E0E2] text-xs text-[#0A2C56]">
-                      <Lock className="w-4 h-4 text-[#027B6F] shrink-0 mt-0.5" />
-                      <span>
-                        {selectedResource.price > 0
-                          ? 'This resource is coming soon and is not yet available for reading.'
-                          : selectedLink && /drive\.google\.com\/.*\/folders\//i.test(selectedLink)
-                          ? 'This entry uses a Google Drive folder link, which cannot open inside the reader. In Admin Portal, replace it with the individual PDF file share link (/file/d/.../view) set to "Anyone with the link → Viewer".'
-                          : 'This handbook is being prepared for online reading right here on Ctrl+Data+Grow.'}
-                      </span>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>,
-            document.body
-          )}
+        {openResource && <ResourceReader key={openResource.id} resource={openResource} onBack={leaveReader} />}
       </div>
     </section>
   );

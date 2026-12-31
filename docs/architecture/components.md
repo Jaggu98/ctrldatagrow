@@ -14,7 +14,7 @@ All components are named exports in [`src/components/`](../../src/components). P
 | `FounderVision` | `onOpenPartnerModal?` (unused) | Inline | Founder profile and external links |
 | `mentors/TrainersMentors` | none | [`mentors.ts`](../../src/data/mentors.ts) | Hanging ID badges, described [below](#trainersmentors) |
 | `ProcessSteps` | none | Inline | Four illustrative tiles |
-| `StudentResources` | `onOpenAmbassadorModal?` (unused) | `resources` table or `DEFAULT_RESOURCES` | Type, category and text filters; detail overlay |
+| `StudentResources` | `onOpenAmbassadorModal?` (unused) | `resources` table or `DEFAULT_RESOURCES` | Type, category and text filters; opens `ResourceReader` at `/read/<id>`: the notes as a full page, with Back; Google's viewer brings its own new-tab button, other files get one in the bar |
 | `HackathonSponsorship` | `onRequestSponsorship?` | Inline | Two tabs and an inquiry form saved in `hackathon_inquiries` |
 | `TrustSafety` | none | Inline | Four pillars |
 | `Gallery` | `onOpenPartnerModal`, `onOpenSpeakerModal?` | `galleryManifest.json` | Category filter, one-at-a-time carousel, optional photo grid (first 12, then all), lightbox with arrow and Escape keys |
