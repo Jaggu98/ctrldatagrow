@@ -33,7 +33,7 @@ export const PlanCard: React.FC<PlanCardProps> = ({ onPlanSession }) => {
   };
 
   return (
-    <section id="plan" className="relative z-20 pt-16 pb-24 sm:pb-28 md:pb-32 bg-[#ECF5F7] overflow-hidden border-t border-[#C6E0E2]">
+    <section id="plan" className="relative z-20 pt-16 pb-36 sm:pb-32 md:pb-32 bg-[#ECF5F7] overflow-hidden border-t border-[#C6E0E2]">
       {/* Decorative Background Elements */}
       {/* Left organic wave overlay */}
       <div className="pointer-events-none absolute -top-24 -left-20 w-[420px] h-[420px] rounded-full bg-gradient-to-br from-[#C6E0E2]/60 via-[#E5F2F2]/40 to-transparent blur-3xl" />

@@ -91,12 +91,14 @@ export const StatsStrip: React.FC = () => {
   return (
     <div
       id="stats"
-      ref={containerRef}
-      className="relative z-30 -translate-y-1/2 -mb-8 sm:-mb-10 md:-mb-12 pointer-events-none"
+      className="relative z-30 h-0 flex items-center justify-center pointer-events-none"
     >
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pointer-events-auto">
-        {/* Floating Rounded Card Overlapping 50% on light-blue section and 50% on white section */}
-        <div className="bg-[#021D41] rounded-2xl sm:rounded-3xl border border-white/25 shadow-2xl shadow-sky-950/25 px-5 sm:px-8 lg:px-10 py-5 sm:py-6 text-white">
+      <div className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pointer-events-auto">
+        {/* Floating Rounded Card Overlapping 50% on light-blue section and 50% on Engagement Catalog */}
+        <div
+          ref={containerRef}
+          className="bg-[#021D41] rounded-2xl sm:rounded-3xl border border-white/25 shadow-2xl shadow-sky-950/25 px-5 sm:px-8 lg:px-10 py-5 sm:py-6 text-white"
+        >
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 sm:gap-6 lg:gap-6 items-center justify-between">
             {stats.map((stat, idx) => (
               <div
