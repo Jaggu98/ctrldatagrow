@@ -19,6 +19,7 @@ import {
   BookOpen,
   Lightbulb,
   Rocket,
+  ChevronUp,
 } from 'lucide-react';
 import { pressable } from '../lib/pressable';
 
@@ -27,6 +28,7 @@ type CategoryId = 'all' | 'interactive' | 'knowledge' | 'career' | 'innovation';
 interface EngagementFormat {
   id: string;
   name: string;
+  bookingFormat?: string;
   icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
   iconBg: string;
   iconColor: string;
@@ -202,28 +204,104 @@ const FORMATS: EngagementFormat[] = [
   },
 ];
 
-const INITIAL_VISIBLE_COUNT = 6;
+const GROUPED_FORMATS: EngagementFormat[] = [
+  {
+    id: 'guest-lectures-talks',
+    name: 'Guest Lectures & Talks',
+    bookingFormat: 'Guest Lectures',
+    icon: Mic,
+    iconBg: '#DBEAFE',
+    iconColor: '#2563EB',
+    categories: ['knowledge', 'career'],
+    audience: '100–300+ Students',
+    duration: '60–120 min',
+    description:
+      'Keynote guest lectures and leadership talks from senior industry practitioners.',
+  },
+  {
+    id: 'tech-business-workshops',
+    name: 'Tech & Business Workshops',
+    bookingFormat: 'Technical Workshops',
+    icon: Wrench,
+    iconBg: '#DCFCE7',
+    iconColor: '#16A34A',
+    categories: ['interactive', 'innovation'],
+    audience: '40–80 Students',
+    duration: 'Half to Full Day',
+    description:
+      'Hands-on technical labs and business analytics workshops covering SQL, Python, Power BI, and Excel.',
+  },
+  {
+    id: 'masterclasses-case-studies',
+    name: 'Masterclasses & Case Studies',
+    bookingFormat: 'Corporate Masterclasses',
+    icon: Crown,
+    iconBg: '#F3E8FF',
+    iconColor: '#9333EA',
+    categories: ['knowledge', 'career', 'innovation'],
+    audience: 'Final Year, Engineering & MBA',
+    duration: '2–4 Hours',
+    description:
+      'Corporate masterclasses and walkthroughs of real industry data dilemmas and strategic trade-offs.',
+  },
+  {
+    id: 'data-science-hackathons',
+    name: 'Data Science & Hackathons',
+    bookingFormat: 'Data Science & BI Sessions',
+    icon: Database,
+    iconBg: '#ECFCCB',
+    iconColor: '#65A30D',
+    categories: ['interactive', 'knowledge', 'innovation'],
+    audience: 'CS, IT, AI & Competitive Teams',
+    duration: '2 Hours – 2 Days',
+    description:
+      'Data Science & BI sessions plus industry-judged hackathons and innovation sprints.',
+  },
+  {
+    id: 'career-interview-prep',
+    name: 'Career & Interview Prep',
+    bookingFormat: 'Career Guidance Sessions',
+    icon: Compass,
+    iconBg: '#E0F2FE',
+    iconColor: '#0284C7',
+    categories: ['interactive', 'career'],
+    audience: '2nd Year to Placement Batch',
+    duration: '90 min – 4 Hours',
+    description:
+      'Career roadmaps, ATS resume critiques, coding rounds, and mock interview evaluations.',
+  },
+  {
+    id: 'mentorship-panel-discussions',
+    name: 'Mentorship & Panel Discussions',
+    bookingFormat: 'Industry Mentorship',
+    icon: Users,
+    iconBg: '#CCFBF1',
+    iconColor: '#0D9488',
+    categories: ['interactive', 'knowledge', 'career', 'innovation'],
+    audience: 'Students & Faculty',
+    duration: '2 Hours – Multi-week',
+    description:
+      '1-on-1 or small-group mentorship and multi-expert panel discussions on modern tech careers.',
+  },
+];
 
 export const TwelveWays: React.FC<TwelveWaysProps> = ({ onSelectFormat }) => {
   const [activeCategory, setActiveCategory] = useState<CategoryId>('all');
   const [showAllFormats, setShowAllFormats] = useState(false);
 
-  const filteredFormats = useMemo(() => {
-    if (activeCategory === 'all') return FORMATS;
-    return FORMATS.filter((item) => item.categories.includes(activeCategory));
-  }, [activeCategory]);
-
   const visibleFormats = useMemo(() => {
-    if (activeCategory === 'all' && !showAllFormats) {
-      return filteredFormats.slice(0, INITIAL_VISIBLE_COUNT);
+    if (activeCategory !== 'all') {
+      return GROUPED_FORMATS.filter((item) =>
+        item.categories.includes(activeCategory)
+      );
     }
-    return filteredFormats;
-  }, [activeCategory, filteredFormats, showAllFormats]);
+    return showAllFormats ? FORMATS : GROUPED_FORMATS;
+  }, [activeCategory, showAllFormats]);
 
   const handleSelectCategory = (id: CategoryId) => {
     setActiveCategory(id);
     if (id !== 'all') {
-      setShowAllFormats(true);
+      setShowAllFormats(false);
     }
   };
 
@@ -474,19 +552,20 @@ export const TwelveWays: React.FC<TwelveWaysProps> = ({ onSelectFormat }) => {
             <div className="lg:col-span-9">
               <div
                 key={`${activeCategory}-${showAllFormats}`}
-                className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5 sm:gap-4 animate-in fade-in"
+                className="grid grid-cols-1 sm:grid-cols-2 gap-4 animate-in fade-in"
               >
                 {visibleFormats.map((item) => {
                   const Icon = item.icon;
+                  const targetFormat = item.bookingFormat ?? item.name;
                   return (
                     <div
                       key={item.id}
                       title={`${item.audience} · ${item.duration} — ${item.description}`}
                       {...pressable(
-                        () => onSelectFormat?.(item.name),
+                        () => onSelectFormat?.(targetFormat),
                         `Book ${item.name} (${item.audience}, ${item.duration})`
                       )}
-                      className="group flex items-center gap-3.5 rounded-2xl bg-[#F4F8FC] hover:bg-white border border-[#E3EDF4] hover:border-[#027B6F]/55 px-4 py-4 shadow-[0_2px_10px_-6px_rgba(2,29,65,0.1)] hover:shadow-[0_14px_28px_-14px_rgba(1,93,77,0.28)] transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+                      className="group flex items-center gap-4 rounded-2xl bg-[#F5F9FC] hover:bg-white border border-[#DCEAF2] hover:border-[#027B6F]/55 px-5 py-[18px] shadow-[0_2px_10px_-6px_rgba(2,29,65,0.08)] hover:shadow-[0_14px_28px_-14px_rgba(1,93,77,0.24)] transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
                     >
                       <div
                         className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105"
@@ -499,7 +578,7 @@ export const TwelveWays: React.FC<TwelveWaysProps> = ({ onSelectFormat }) => {
                       </div>
 
                       <div className="flex-1 min-w-0 text-left">
-                        <span className="block text-[13.5px] sm:text-[14px] font-bold text-[#021D41] group-hover:text-[#015D4D] transition-colors leading-snug">
+                        <span className="block text-[14.5px] sm:text-[15px] font-bold text-[#021D41] group-hover:text-[#015D4D] transition-colors leading-snug">
                           {item.name}
                         </span>
                       </div>
@@ -521,11 +600,11 @@ export const TwelveWays: React.FC<TwelveWaysProps> = ({ onSelectFormat }) => {
             className="inline-flex items-center gap-2 bg-white hover:bg-[#F1FAF7] text-[#021D41] hover:text-[#015D4D] text-sm font-bold px-7 py-3 rounded-full border-[1.5px] border-[#015D4D]/75 shadow-[0_10px_28px_-12px_rgba(2,29,65,0.25)] hover:shadow-[0_12px_30px_-10px_rgba(1,93,77,0.3)] transition-all duration-200 active:scale-[0.98] cursor-pointer"
           >
             <span>{bottomButtonLabel}</span>
-            <ArrowRight
-              className={`w-4 h-4 text-[#015D4D] transition-transform duration-200 ${
-                activeCategory === 'all' && showAllFormats ? '-rotate-90' : ''
-              }`}
-            />
+            {activeCategory === 'all' && showAllFormats ? (
+              <ChevronUp className="w-4 h-4 text-[#015D4D] transition-transform duration-200" />
+            ) : (
+              <ArrowRight className="w-4 h-4 text-[#015D4D] transition-transform duration-200" />
+            )}
           </button>
         </div>
       </div>
